@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://refweir.dev">
+  <a href="https://refweir-site.vercel.app">
     <img src="assets/readme/hero.svg" alt="Refweir — The Self-Hosted Git Forge for Coding Agents" width="100%" />
   </a>
 </p>
@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/RavaniRoshan/refweir/actions/workflows/ci-dev.yml"><img src="https://img.shields.io/github/actions/workflow/status/RavaniRoshan/refweir/ci-dev.yml?branch=main&style=flat-square&label=CI&color=10B981" alt="CI Status"></a>
-  <a href="https://refweir.dev/docs/"><img src="https://img.shields.io/badge/Docs-refweir.dev%2Fdocs-2563EB?style=flat-square" alt="Documentation"></a>
+  <a href="https://github.com/RavaniRoshan/refweir/tree/main/docs"><img src="https://img.shields.io/badge/Docs-GitHub-2563EB?style=flat-square" alt="Documentation"></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/github/v/release/RavaniRoshan/refweir?include_prereleases&style=flat-square&label=Release&color=0F172A" alt="Version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square" alt="License"></a>
   <img src="https://img.shields.io/badge/Go-Pure--Go%20(Zero%20CGO)-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Pure-Go">
@@ -21,9 +21,9 @@
 </p>
 
 <p align="center">
-  <a href="https://refweir.dev/docs/"><strong>Documentation</strong></a> &nbsp;&bull;&nbsp;
-  <a href="https://refweir.dev/docs/getting-started/"><strong>Getting Started</strong></a> &nbsp;&bull;&nbsp;
-  <a href="https://refweir.dev/docs/architecture/"><strong>Architecture</strong></a> &nbsp;&bull;&nbsp;
+  <a href="https://github.com/RavaniRoshan/refweir/tree/main/docs"><strong>Documentation</strong></a> &nbsp;&bull;&nbsp;
+  <a href="#-5-minute-quickstart"><strong>Getting Started</strong></a> &nbsp;&bull;&nbsp;
+  <a href="#-measured-concurrency-benchmarks"><strong>Benchmarks</strong></a> &nbsp;&bull;&nbsp;
   <a href="ROADMAP.md"><strong>Roadmap</strong></a> &nbsp;&bull;&nbsp;
   <a href="CLAIMS.md"><strong>Claims Ledger</strong></a> &nbsp;&bull;&nbsp;
   <a href="CONTRIBUTING.md"><strong>Contributing</strong></a>
