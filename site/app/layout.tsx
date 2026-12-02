@@ -2,11 +2,11 @@ import '@fontsource-variable/mona-sans';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Provider } from '@/components/provider';
-import { siteUrl } from '@/lib/shared';
+import { siteOrigin } from '@/lib/shared';
 import './global.css';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(`${siteUrl}/`),
+  metadataBase: new URL(`${siteOrigin}/`),
   title: {
     default: 'refweir.dev — the self-hosted forge for coding agents',
     template: '%s · refweir.dev',

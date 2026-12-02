@@ -42,6 +42,17 @@ function resolvesToFile(pathname) {
 }
 
 let checked = 0;
+let canonicals = 0;
+
+// Canonical URLs must be absolute production URLs that match the page being
+// rendered. Building them from a path-bearing base silently produced
+// https://refweir.dev/docs/ for the homepage and /docs/docs/ for docs pages.
+const siteOrigin = 'https://refweir.dev';
+
+function publicPath(file) {
+  const rel = relative(outDir, file).split(/[\\/]/).join('/');
+  return `/${rel.replace(/index\.html$/, '')}`;
+}
 
 for (const file of pages) {
   const html = readFileSync(file, 'utf8');
@@ -64,6 +75,63 @@ for (const file of pages) {
       failures.push(`${page}: broken link ${value}`);
     }
   }
+
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/);
+  const isRedirectStub = html.includes('http-equiv="refresh"');
+  const isNextInternal = page.startsWith('/_') || /^\/404(\.html|\/|$)/.test(page);
+
+  if (canonical && isRedirectStub) {
+    // Legacy URL stubs intentionally point at the moved docs page; assert the
+    // target is both internally consistent and actually built.
+    canonicals += 1;
+    const refresh = html.match(/http-equiv="refresh" content="0; url=([^"]+)"/);
+    if (!refresh || refresh[1] !== canonical[1]) {
+      failures.push(`${page}: redirect stub canonical and refresh target disagree`);
+    } else if (!resolvesToFile(new URL(canonical[1]).pathname)) {
+      failures.push(`${page}: redirect stub target ${canonical[1]} does not resolve`);
+    }
+  } else if (canonical && !isNextInternal) {
+    canonicals += 1;
+    const expected = `${siteOrigin}${publicPath(file)}`;
+    if (canonical[1] !== expected) {
+      failures.push(`${page}: canonical ${canonical[1]} should be ${expected}`);
+    }
+  }
+}
+
+// The sitemap is generated metadata, not page HTML, so it needs its own check.
+const sitemapPath = join(outDir, 'sitemap.xml');
+if (existsSync(sitemapPath)) {
+  const sitemap = readFileSync(sitemapPath, 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+
+  if (locs.length === 0) {
+    failures.push('/sitemap.xml: no <loc> entries');
+  }
+
+  const seen = new Set();
+  for (const loc of locs) {
+    if (seen.has(loc)) failures.push(`/sitemap.xml: duplicate entry ${loc}`);
+    seen.add(loc);
+
+    if (!loc.startsWith(`${siteOrigin}/`)) {
+      failures.push(`/sitemap.xml: ${loc} is not on ${siteOrigin}`);
+      continue;
+    }
+
+    const path = loc.slice(siteOrigin.length);
+    const segments = path.split('/').filter(Boolean);
+    if (segments.some((segment, index) => index > 0 && segment === segments[index - 1])) {
+      failures.push(`/sitemap.xml: ${loc} has a doubled path segment`);
+      continue;
+    }
+
+    if (!resolvesToFile(path)) {
+      failures.push(`/sitemap.xml: ${loc} does not resolve to a built page`);
+    }
+  }
+
+  checked += locs.length;
 }
 
 if (failures.length) {
@@ -72,4 +140,6 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log(`check-links: ${pages.length} pages, ${checked} internal links verified`);
+console.log(
+  `check-links: ${pages.length} pages, ${checked} internal links, ${canonicals} canonical(s), sitemap verified`,
+);

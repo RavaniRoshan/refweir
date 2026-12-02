@@ -7,6 +7,7 @@ import {
   DocsTitle,
 } from 'fumadocs-ui/layouts/docs/page';
 import { getMDXComponents } from '@/components/mdx';
+import { siteOrigin } from '@/lib/shared';
 import { source } from '@/lib/source';
 
 interface PageProps {
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const page = source.getPage(slug);
   if (!page) notFound();
 
-  const canonical = page.url === '/' ? '/' : `${page.url}/`;
+  const canonical = `${siteOrigin}${page.url}/`;
 
   return {
     title: page.data.title,
