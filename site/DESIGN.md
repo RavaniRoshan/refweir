@@ -194,22 +194,38 @@ Order is fixed unless a reader would notice the change:
    server refuses instead. No carousel and no clock — the rail and the footer
    already own those. Unlike the footer this field is a surface, not a mode:
    the tokens stay literal rather than becoming a second theme.
-9. **Evidence grid** — five artefacts in the repository, not testimonials.
-10. **Team** — a deep-blue band (`--ink-blue`), the darker sibling of the
+9. **The loop** — right after the capture stage: the same forge at scale,
+   playing one agent session on its own instead of waiting to be scrolled. A
+   near-black field a step cooler than the bento's neutral charcoal, one
+   headline whose last line is the only lime on the band, then a five-beat rail
+   on the left and one product window on the right. The beats are the loop the
+   product enforces: lease → push → checks bound to the head → a push refused
+   by the pre-receive hook → merge. The window keeps its chrome still while the
+   screen inside it crossfades, so it reads as one product advancing rather
+   than five screenshots; all five screens stay mounted and grid-stacked, so
+   the window never resizes mid-loop and no transcript clips at 360px. The
+   reader can stop it, step through it by hand, or leave it to loop. Under
+   `prefers-reduced-motion` it becomes a still walkthrough — every screen
+   stacked and labelled, nothing on a timer — and the `<noscript>` block does
+   the same without JavaScript. It is a surface, not a second theme: literals,
+   like the bento and the footer, because it paints its own dark field in both
+   modes.
+10. **Evidence grid** — five artefacts in the repository, not testimonials.
+11. **Team** — a deep-blue band (`--ink-blue`), the darker sibling of the
    cobalt client band, holding a
    statement top-left and a single portrait card on the right. The portrait is
    the owner's own avatar duotoned with `mix-blend-mode: luminosity`, so it
    takes the band's hue and keeps its own luminance. Name, role and bio sit
    below the frame, with links to the profile the facts came from. No invented
    illustration of a person, no "trusted by" wall.
-11. **Questions** — six numbered rows as an exclusive `<details>` accordion: the
+12. **Questions** — six numbered rows as an exclusive `<details>` accordion: the
    open row inverts to ink with a cobalt index chip, and a sticky ink card
    carries the release number in large mono with one filled and one outline
    pill. Numbering is the point: a reader can see how much is being asked. The
    card is the only price-panel-shaped object on the page, and it carries a
    version rather than a price.
-12. **Closing CTA** — sky wash, right-aligned, headline in `--ink-blue`.
-13. **Footer** — near-black. A dominant left block (eyebrow, oversized
+13. **Closing CTA** — sky wash, right-aligned, headline in `--ink-blue`.
+14. **Footer** — near-black. A dominant left block (eyebrow, oversized
     `refweir` mark, one-line positioning, the ask-an-AI tiles) beside a site map
     of mono-labelled groups — three narrow columns on a desktop, two below it,
     one on a phone. A bottom bar carries the visitor's live local clock,
@@ -238,6 +254,7 @@ still read with JavaScript disabled.
 | rail | native `scroll-snap`, `scrollTo` with `smooth` unless reduced motion |
 | active dot | width 6px → 18px, 200ms, so position reads without colour |
 | section reveal | `[data-reveal]` → opacity + 10px, 520ms, 40–80ms stagger |
+| loop beat | crossfade + 10px, 400ms; transcript lines stagger 60ms apart |
 
 Unknowns are never animated: no skeleton may imply data that has not arrived,
 and no transition may stand in for a successful write.
@@ -249,10 +266,16 @@ strikes through the blockers it has resolved. Under `prefers-reduced-motion`
 the global 1ms override flattens every one of them to an instant state change,
 which is correct — each control still reports its state in text.
 
-`[data-reveal]` is the only place where content starts invisible. Three guards
-make it visible without the observer: the `<noscript>` style block in the page,
-the `prefers-reduced-motion` block, and the `@media print` block in
-`landing.css`.
+`[data-reveal]` and the loop are the only two places where content starts
+invisible. Both are guarded so that nothing depends on the animation: three
+guards make `[data-reveal]` visible without the observer (the `<noscript>` style
+block in the page, the `prefers-reduced-motion` block and the `@media print`
+block in `landing.css`), and the loop carries the same `<noscript>` guard plus a
+still mode — `data-mode="still"`, set after mount so the server and client trees
+agree — under which all five screens are drawn and labelled and the timer is
+never started. The loop is the one place on the page that uses `motion/react`:
+five screens and one progress bar have to advance together against a clock,
+which is coordination no CSS transition can express. Everything else stays CSS.
 
 ---
 

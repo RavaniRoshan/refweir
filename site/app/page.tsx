@@ -19,6 +19,7 @@ import {
 import { ChecksMock, DiffMock, LeaseMock, MergeMock } from '@/components/marketing/review-mocks';
 import Hero62 from '@/components/originkit/hero-62';
 import { Bento } from '@/components/marketing/bento';
+import { DemoLoop } from '@/components/marketing/demo-loop';
 import { Faq } from '@/components/marketing/faq';
 import { Rail } from '@/components/marketing/rail';
 import { Reveal } from '@/components/marketing/reveal';
@@ -187,6 +188,18 @@ export default function Home() {
     <div className="rw-page" id="top">
       <noscript>
         <style>{'[data-reveal]{opacity:1!important;transform:none!important}'}</style>
+        {/* The loop is a client component. Without JavaScript it must still
+            read as five screens, not one frozen frame — the same guard
+            `[data-reveal]` uses above. */}
+        <style>
+          {`.rw-demo__panels{grid-template-areas:none;gap:1.5rem}
+            .rw-demo__panel{grid-area:auto!important;opacity:1!important;transform:none!important;pointer-events:auto}
+            .rw-demo__panel+.rw-demo__panel{padding-top:1.5rem;border-top:1px solid oklch(1 0 0/.08)}
+            .rw-demo__panel-tag{display:block!important}
+            .rw-demo__progress,.rw-demo__counter,.rw-demo__control{display:none!important}
+            .rw-demo__line,.rw-demo__body{opacity:1!important;transform:none!important}
+            .rw-demo__beat{pointer-events:none}`}
+        </style>
       </noscript>
 
       <a href="#main" className="rw-skip">
@@ -238,6 +251,9 @@ export default function Home() {
             labels={VIEWS.map((view) => view.tag)}
           />
         </section>
+
+        {/* ── The loop — one agent session, played back ─────────────────── */}
+        <DemoLoop />
 
         {/* ── One binary band ──────────────────────────────────────────── */}
         <section className="rw-band" id="one-binary">
