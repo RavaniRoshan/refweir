@@ -32,30 +32,52 @@ any copy that a visitor reads before installing anything. Not for docs pages
   latency numbers, or fake customer logos. The audit calls this out as a defect
   class (F03/F05/F09).
 - **Two paths, never four.** Primary CTA is the quickstart
-  (`/docs/getting-started/`). Secondary is the walkthrough (`#workflow`).
-  Additional links belong in the header or footer.
+  (`/docs/getting-started/`). Secondary is the review walkthrough
+  (`#walkthrough`). Additional links belong in the header or footer.
+- **The page has one shape.** Centred hero → full-bleed wash with the real
+  capture → off-white statement band → editorial pair + colour-stepped
+  accordion → three-step numerals with the install commands → client tiles →
+  pastel evidence rail → evidence grid → sky closing CTA → dark footer. Reorder
+  only with a reason a reader would notice.
 
 ## Procedure
 
 1. Read `site/DESIGN.md` for the current surface decision, then
-   `site/app/global.css` for the live tokens. Tokens are `--canvas`, `--slab`,
-   `--raised`, `--hairline`, `--text-1..3`, `--patina*`, `--brass*`,
-   `--danger`, `--ease-out`, `--ease-spring`, `--radius`. Never hard-code a
-   hex or OKLCH value in the landing stylesheet.
+   `site/app/global.css` for the live tokens. Structure tokens are `--canvas`,
+   `--slab`, `--raised`, `--hairline`, `--text-1..3` and the accent ramp
+   `--patina`, `--patina-hover`, `--patina-ink`, `--patina-soft`,
+   `--patina-bright`. Marketing-only tokens are the washes `--wash-band`,
+   `--wash-sky`, `--wash-lilac`, `--wash-cream`, `--wash-butter-1..4` plus
+   `--ink-blue`, the two radii `--pill` and `--card-radius`, the `--shell` /
+   `--gutter` measure and the type ramp `--t-display` … `--t-label`. Never
+   hard-code a hex or OKLCH value in `landing.css`; if a value is missing, add a
+   token to `global.css` and mirror it from `web/src/styles/tokens.css` when the
+   forge needs it too.
+2. Money and metric claims do not belong here. The proof band lists artefact
+   files in the repository (changelog, threat model, readiness report), not
+   customer logos or quotes, because neither exists yet.
 2. Confirm the capture you plan to use is one of the five distinct originals in
    `site/public/product/`: `forge-home.png` (= `repo-overview.png`),
    `forge-agents.png` (= `agent-console.png`), `forge-audit.png`
    (= `audit-log.png`), `forge-mcp.png` (= `mcp-config.png`), `forge-pr.png`
    (= `pr-checks.png`). Ten filenames, five blobs — do not treat them as ten
    different screens.
-3. Write the page order before writing markup: hero → workflow → features →
-   limits → install → closing band → footer. Each section answers one question
-   a skeptical reader asks, in that order.
+3. Write the copy before writing markup. Every section answers one question in
+   order: what is this → what does the merge screen actually show → why one
+   binary → how does an agent get access → how do I install it → what does it
+   work with → what evidence can I read → where do I start. Keep section
+   headings in sentence case and the eyebrow labels in mono uppercase.
 4. Build the responsive hierarchy at 360 / 768 / 1440 CSS pixels. On mobile the
-   headline, lede, and CTAs stack above the capture; the capture never shrinks
-   below a legible crop — prefer a tighter crop over a scaled-down full page.
-5. Route every internal link through `asset()` from `site/lib/shared.ts` so the
-   `/refweir` base path and the root deployment both resolve.
+   headline, lede, and CTAs stack above the capture; the capture keeps a
+   `--gutter` margin instead of bleeding to the edge, and the accordion becomes
+   one column. The `--t-display` clamp must keep the headline to two lines at
+   1440 and three at 390 — if it breaks to four, the measure is wrong, not the
+   copy.
+5. Route links two ways and never mix them up: page navigation goes through
+   `next/link` (it applies the base path itself), while a raw `src` or `href`
+   for an absolute file (`/product/forge-pr.png`) goes through `asset()` from
+   `site/lib/asset.ts`. A hard-coded `/product/...` in an `<img>` breaks the
+   `/refweir` export.
 6. Check the copy against the machine-enforced forbidden phrase list at the
    bottom of `CLAIMS.md`, then run the gates (see Checks).
 
@@ -64,7 +86,9 @@ any copy that a visitor reads before installing anything. Not for docs pages
 | Need | File |
 |---|---|
 | Page structure and copy | `site/app/page.tsx` |
-| Landing-only styles | `site/app/landing.css` |
+| Marketing styles (home + changelog) | `site/app/landing.css` |
+| Header, footer, rail, reveal | `site/components/marketing/` |
+| Second marketing route | `site/app/changelog/page.tsx` |
 | Shared tokens (light + dark) | `site/app/global.css` |
 | Base-path helper, canonical origin | `site/lib/shared.ts` |
 | Design decisions and surface split | `site/DESIGN.md` |
@@ -89,5 +113,12 @@ any copy that a visitor reads before installing anything. Not for docs pages
   neither theme may lose contrast on the accent line.
 - Reduced motion: `prefers-reduced-motion: reduce` removes every entrance and
   scroll animation (see `refweir-ui-motion`).
-- No-JS: the h1, the lede, both CTAs, all four walkthrough panels, and the
-  install command must be readable in the static HTML.
+- No-JS: the h1, the lede, both CTAs, the four step summaries, the first step's
+  panel, both install commands and every rail card must be readable in the
+  static HTML. `[data-reveal]` is forced visible by the page's `<noscript>`
+  block — check it, because a missing guard hides a whole section.
+- Print: `@media print` must force `[data-reveal]` visible, drop the fixed
+  header and the pills, and paint the washes white.
+- Both routes: `/` and `/changelog/` must each carry their own canonical
+  (`https://refweir.dev/` and `https://refweir.dev/changelog/`) and appear once
+  in `sitemap.xml`.

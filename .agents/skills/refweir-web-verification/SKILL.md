@@ -79,12 +79,12 @@ gate, base path, canonical URL, or link question comes up.
 | Claims | `go test ./internal/claims/` |
 | Deterministic links | `python scripts/check_links.py --no-external` |
 | Heading anchors | included in the deterministic link phase |
-| Sitemap | every `<loc>` unique, no `/docs/docs/`, resolves to a built page |
+| Sitemap | every `<loc>` unique, no `/docs/docs/`, resolves to a built page; `/` and `/changelog/` are both listed |
 | Canonicals | homepage canonical is the site origin; docs canonicals carry `/docs/` |
 | Docs search | `Ctrl/Cmd+K` → a term returns results; a network failure shows an error, not "no results" |
 | Theme | `getComputedStyle(document.body).backgroundColor` differs between light and dark |
 | Reduced motion | named animations report `animationName: 'none'` and `opacity: 1` |
-| No-JS | h1, lede, CTAs, all walkthrough panels, install command present in static HTML |
+| No-JS | h1, lede, CTAs, all four step summaries, the first step's panel, both install commands and every rail card present in static HTML; `[data-reveal]` forced visible by the `<noscript>` block |
 | Narrow view | at 360 px, `document.documentElement.scrollWidth <= window.innerWidth` |
 | Keyboard | skip link first; every control reachable with a visible focus ring |
 

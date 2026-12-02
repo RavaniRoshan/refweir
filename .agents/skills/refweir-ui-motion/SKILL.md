@@ -18,10 +18,15 @@ or a `motion/react` component. Applies to `site/` (marketing and docs) and
 
 - **CSS first.** Hover, focus, pressed, disclosure, and reveal belong in CSS.
   Add `motion/react` only when one element must coordinate with another's
-  measured position (the walkthrough marker's `layoutId` is the reference case).
+  measured position. Nothing on the current homepage needs it: the reveal is an
+  observer writing a data attribute, the rail is native scroll-snap, and the
+  accordion is a native `<details>`.
 - **Never gate content on animation.** Do not park text at `opacity: 0` and
   depend on a script, an intersection observer, or a scroll timeline to reveal
-  it. Reduced motion, print, and no-JS all bypass the animation.
+  it. `[data-reveal]` is the one sanctioned exception, and only because three
+  guards make the same content visible without it: the `<noscript>` style block
+  in the page, the `prefers-reduced-motion` block, and the `@media print` block
+  in `landing.css`. Add a fourth reveal mechanism only with the same guards.
 - **Focus is instant.** Never animate focus rings, never move focus to follow a
   visual transition, and never delay `:focus-visible`.
 - **Do not animate a successful write.** A toast or a fade must not be the only
@@ -62,8 +67,9 @@ between pages, which this is not.
    (`import { motion, useReducedMotion } from 'motion/react'`) and gate the
    decorative part on `useReducedMotion()`. Keep the element in the DOM and
    keep its text static.
-5. For a tab/step indicator, `layoutId` is allowed; position the marker without
-   animating the panel's height.
+5. Position an indicator with `transform`, never by animating layout. The rail's
+   active dot grows with `width` on a 140ms transition because it is 8px wide;
+   anything larger moves with `translate`.
 6. Re-check the whole page, not just the element you touched.
 
 ## Repo-relative references
@@ -71,7 +77,9 @@ between pages, which this is not.
 | Need | File |
 |---|---|
 | Reveal + reduced-motion + print blocks | `site/app/landing.css` (bottom of file) |
-| Walkthrough marker (`layoutId`) | `site/components/walkthrough.tsx` |
+| Reveal observer | `site/components/marketing/reveal.tsx` |
+| Rail arrows, dots, scroll snapping | `site/components/marketing/rail.tsx` |
+| Accordion `grid-template-rows` 0fr → 1fr | `.rw-step__reveal` in `site/app/landing.css` |
 | Forge UI motion tokens | `web/src/styles/tokens.css` |
 | Shared easing | `--ease-out`, `--ease-spring` in `site/app/global.css` |
 
