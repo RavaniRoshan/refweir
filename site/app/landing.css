@@ -69,10 +69,6 @@
   margin: 0;
 }
 
-.rw-eyebrow--ink {
-  color: var(--text-1);
-}
-
 /* A short rule before a left-aligned eyebrow reads as a section index. */
 .rw-eyebrow--rule::before {
   content: '';
@@ -434,7 +430,7 @@
   top: calc(100% + 0.5rem);
   padding: 0.5rem;
   border: 1px solid color-mix(in oklab, var(--slab) 9%, transparent);
-  border-radius: 1.5rem;
+  border-radius: var(--radius-xl);
   background: var(--text-1);
   box-shadow: 0 24px 48px -22px color-mix(in oklab, var(--text-1) 62%, transparent);
   display: grid;
@@ -443,7 +439,7 @@
 
 .rw-menu__panel .rw-nav__link {
   padding: 0.75rem 1rem;
-  border-radius: calc(1.5rem - 0.5rem);
+  border-radius: var(--radius-lg);
   font-size: 1rem;
 }
 
@@ -487,15 +483,15 @@
      own literals, like the bento and the loop — inheriting --canvas here put
      the light half's dark ink on a black plate and left the title unreadable
      whenever the device asked for light. */
-  background: oklch(0.148 0.012 265);
-  color: oklch(0.76 0.01 265);
+  background: var(--plate);
+  color: var(--plate-ink-2);
   font-family: var(--font-sans);
 }
 
 /* Full-bleed: the hero is the top of the page, so it has no frame to round. */
 .rw-hero62 .hero__frame {
   border-radius: 0;
-  background: oklch(0.148 0.012 265);
+  background: var(--plate);
   min-height: max(40rem, 88vh);
 }
 
@@ -516,7 +512,7 @@
   font-weight: 760;
   font-stretch: 108%;
   letter-spacing: -0.03em;
-  color: oklch(0.97 0.004 265);
+  color: var(--plate-ink-1);
 }
 
 .rw-hero62 .hero-62 .hero__cta {
@@ -573,12 +569,10 @@
   }
 }
 
-/* ── 5. Hero ──────────────────────────────────────────────────────────── */
-
-.rw-hero {
-  padding-block: 4.5rem 5rem;
-  text-align: center;
-}
+/* ── 5. Pairs and heads ─────────────────────────────────────────────────
+   The fold is Originkit's hero-62 (§4b). What is left of the old hero is the
+   head block every section below shares: an index line, a heading and a lead
+   on one left edge, one gap apart. */
 
 .rw-hero__inner {
   display: grid;
@@ -614,14 +608,10 @@
 /* Section headings reuse the hero's rhythm, aligned to the left edge. */
 .rw-hero__inner--start {
   justify-items: start;
-  gap: 1.25rem;
+  gap: var(--head-gap);
 }
 
 @media (min-width: 62rem) {
-  .rw-hero {
-    padding-block: 4.75rem 4.5rem;
-  }
-
   .rw-hero__inner {
     gap: 1.75rem;
   }
@@ -631,7 +621,7 @@
 
 .rw-stage {
   position: relative;
-  padding-top: 3rem;
+  padding-block: var(--section-y-tight) 0;
   background: var(--wash-sky);
   overflow: hidden;
 }
@@ -885,7 +875,7 @@
 .rw-forge__mark {
   width: 0.875rem;
   height: 0.875rem;
-  border-radius: 0.1875rem;
+  border-radius: var(--radius-2xs);
   background: var(--patina);
 }
 
@@ -907,7 +897,7 @@
   margin-inline: auto;
   padding: 0.1875rem 0.5rem;
   border: 1px solid var(--hairline);
-  border-radius: 0.375rem;
+  border-radius: var(--radius-xs);
   background: var(--wash-band);
   color: var(--text-3);
   font-size: 0.6875rem;
@@ -1084,7 +1074,7 @@
 
 .rw-forge__meta code {
   padding: 0.0625rem 0.25rem;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-2xs);
   background: var(--raised);
   color: var(--text-1);
 }
@@ -1107,7 +1097,7 @@
   gap: 0.125rem;
   padding: 0.4375rem 0.5rem;
   border: 1px solid var(--hairline);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--slab);
 }
 
@@ -1125,7 +1115,7 @@
   align-items: baseline;
   gap: 0.5rem;
   padding: 0.1875rem 0.25rem;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-2xs);
   font-family: var(--font-mono);
   font-size: 0.625rem;
 }
@@ -1152,7 +1142,7 @@
 
 .rw-forge__diff {
   border: 1px solid var(--hairline);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--slab);
   overflow: hidden;
   font-family: var(--font-mono);
@@ -1233,7 +1223,7 @@
 .rw-forge__panel {
   padding: 0.5rem 0.5625rem;
   border: 1px solid var(--hairline);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--slab);
 }
 
@@ -1344,7 +1334,7 @@
 .rw-forge__merge {
   padding: 0.5625rem;
   border: 1px solid color-mix(in oklab, var(--danger) 34%, var(--hairline));
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--danger-soft);
 }
 
@@ -1367,7 +1357,7 @@
   align-items: center;
   justify-content: center;
   padding: 0.3125rem 0.625rem;
-  border-radius: 0.375rem;
+  border-radius: var(--radius-xs);
   background: color-mix(in oklab, var(--text-1) 22%, var(--slab));
   color: color-mix(in oklab, var(--slab) 62%, var(--text-1));
   font-size: 0.625rem;
@@ -1416,13 +1406,13 @@
 
 .rw-forge__page-note code {
   padding: 0.0625rem 0.25rem;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-2xs);
   background: var(--raised);
 }
 
 .rw-forge__table {
   border: 1px solid var(--hairline);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--slab);
   overflow: hidden;
 }
@@ -1475,7 +1465,7 @@
   margin-bottom: 0.6875rem;
   padding: 0.3125rem 0.5rem;
   border: 1px solid var(--hairline);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--slab);
   overflow: hidden;
 }
@@ -1717,40 +1707,40 @@
      field in both modes, so it may not inherit the page's polarity — the
      neutral and status tokens flip under `prefers-color-scheme: light` and
      dark ink on a near-black field would vanish. */
-  --d-ink: oklch(0.945 0.006 265);
-  --d-ink-2: oklch(0.74 0.01 265);
-  --d-ink-3: oklch(0.62 0.01 265);
-  --d-pass: oklch(0.8 0.15 150);
-  --d-fail: oklch(0.76 0.16 27);
-  --d-pass-soft: oklch(0.28 0.06 152);
-  --d-fail-soft: oklch(0.3 0.08 27);
-  --d-lime-soft: oklch(0.3 0.07 120);
+  --d-ink: var(--plate-ink-1);
+  --d-ink-2: var(--plate-ink-2);
+  --d-ink-3: var(--plate-ink-3);
+  --d-pass: var(--plate-pass);
+  --d-fail: var(--plate-fail);
+  --d-pass-soft: var(--plate-pass-soft);
+  --d-fail-soft: var(--plate-fail-soft);
+  --d-lime-soft: var(--plate-lime-soft);
 
-  padding-block: clamp(4.5rem, 8vw, 7rem);
-  background: oklch(0.148 0.012 265);
+  padding-block: var(--section-y);
+  background: var(--plate);
   color: var(--d-ink);
 }
 
 .rw-demo__head {
   display: flex;
   flex-direction: column;
-  gap: 1.125rem;
+  gap: var(--head-gap);
   margin-bottom: clamp(2.25rem, 4vw, 3.5rem);
 }
 
 .rw-demo__head .rw-eyebrow {
-  color: oklch(0.66 0.01 265);
+  color: var(--plate-ink-3);
 }
 
 .rw-demo__title {
   margin: 0;
   max-width: 22ch;
-  font-size: clamp(2rem, 4.4vw, 3.5rem);
-  line-height: 1.02;
-  font-weight: 760;
-  font-stretch: 106%;
-  letter-spacing: -0.034em;
-  color: oklch(0.97 0.004 265);
+  font-size: var(--t-statement);
+  line-height: 1.05;
+  font-weight: 740;
+  font-stretch: 105%;
+  letter-spacing: -0.03em;
+  color: var(--plate-ink-1);
   text-wrap: balance;
 }
 
@@ -1766,7 +1756,7 @@
   max-width: 52ch;
   font-size: var(--t-lead);
   line-height: 1.55;
-  color: oklch(0.73 0.01 265);
+  color: var(--plate-ink-2);
   text-wrap: pretty;
 }
 
@@ -1789,7 +1779,7 @@
 
 .rw-demo__beat-item {
   padding-bottom: 0.25rem;
-  border-bottom: 1px solid oklch(1 0 0 / 0.07);
+  border-bottom: 1px solid var(--plate-hairline);
 }
 
 .rw-demo__beat {
@@ -1799,7 +1789,7 @@
   width: 100%;
   padding: 0.6875rem 0.25rem;
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: none;
   color: inherit;
   font: inherit;
@@ -1809,7 +1799,7 @@
 }
 
 .rw-demo__beat:hover {
-  background: oklch(1 0 0 / 0.035);
+  background: var(--plate-hairline-soft);
 }
 
 .rw-demo__beat:focus-visible {
@@ -1823,9 +1813,9 @@
   width: 1.625rem;
   height: 1.625rem;
   flex: none;
-  border-radius: 0.375rem;
-  background: oklch(1 0 0 / 0.06);
-  color: oklch(0.72 0.008 265);
+  border-radius: var(--radius-xs);
+  background: var(--plate-hairline);
+  color: var(--plate-ink-2);
   font-family: var(--font-mono);
   font-size: 0.625rem;
   font-weight: 600;
@@ -1841,7 +1831,7 @@
 }
 
 .rw-demo__beat[data-done] .rw-demo__num {
-  color: oklch(0.86 0.06 265);
+  color: var(--plate-ink-1);
 }
 
 .rw-demo__beat-text {
@@ -1857,19 +1847,19 @@
   font-weight: 500;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: oklch(0.6 0.01 265);
+  color: var(--plate-ink-3);
 }
 
 .rw-demo__beat-title {
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: -0.012em;
-  color: oklch(0.86 0.006 265);
+  color: var(--plate-ink-1);
   transition: color 240ms var(--ease-out);
 }
 
 .rw-demo__beat[data-active] .rw-demo__beat-title {
-  color: oklch(0.98 0.004 265);
+  color: var(--plate-ink-1);
 }
 
 .rw-demo__body {
@@ -1879,7 +1869,7 @@
   min-height: 6.5rem;
   font-size: 0.875rem;
   line-height: 1.6;
-  color: oklch(0.72 0.01 265);
+  color: var(--plate-ink-2);
   text-wrap: pretty;
 }
 
@@ -1887,10 +1877,10 @@
 
 .rw-demo__stage {
   border-radius: var(--card-radius);
-  border: 1px solid oklch(1 0 0 / 0.09);
-  background: oklch(0.196 0.013 265);
+  border: 1px solid var(--plate-hairline);
+  background: var(--plate-raised);
   box-shadow:
-    0 1px 0 0 oklch(1 0 0 / 0.05) inset,
+    0 1px 0 0 var(--plate-hairline-soft) inset,
     0 32px 64px -32px oklch(0 0 0 / 0.55);
   overflow: hidden;
 }
@@ -1900,26 +1890,26 @@
   align-items: center;
   gap: 1rem;
   padding: 0.75rem 0.875rem;
-  background: oklch(0.168 0.012 265);
-  border-bottom: 1px solid oklch(1 0 0 / 0.07);
+  background: var(--plate);
+  border-bottom: 1px solid var(--plate-hairline);
 }
 
 .rw-demo__bar .rw-chrome__url {
-  background: oklch(1 0 0 / 0.05);
-  color: oklch(0.66 0.01 265);
+  background: var(--plate-hairline-soft);
+  color: var(--plate-ink-3);
 }
 
 .rw-demo__counter {
   font-family: var(--font-mono);
   font-size: 0.625rem;
   letter-spacing: 0.1em;
-  color: oklch(0.6 0.01 265);
+  color: var(--plate-ink-3);
   white-space: nowrap;
 }
 
 .rw-demo__progress {
   height: 2px;
-  background: oklch(1 0 0 / 0.06);
+  background: var(--plate-hairline);
 }
 
 .rw-demo__progress-fill {
@@ -1961,7 +1951,7 @@
   align-items: center;
   gap: 0.625rem;
   padding-bottom: 0.75rem;
-  border-bottom: 1px solid oklch(1 0 0 / 0.07);
+  border-bottom: 1px solid var(--plate-hairline);
 }
 
 .rw-demo__screen-head h4 {
@@ -1975,7 +1965,7 @@
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: oklch(0.68 0.01 265);
+  color: var(--plate-ink-3);
 }
 
 .rw-demo__screen-head h4 code {
@@ -1984,7 +1974,7 @@
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
-  color: oklch(0.9 0.006 265);
+  color: var(--plate-ink-1);
 }
 
 .rw-demo__chip {
@@ -2026,12 +2016,12 @@
   font-size: 1.125rem;
   font-weight: 620;
   letter-spacing: -0.01em;
-  color: oklch(0.97 0.004 265);
+  color: var(--plate-ink-1);
 }
 
 .rw-demo__lease .rw-demo__line[data-tone='dim'] {
   font-size: 0.75rem;
-  color: oklch(0.66 0.01 265);
+  color: var(--plate-ink-3);
 }
 
 .rw-demo__kv {
@@ -2052,7 +2042,7 @@
   font-size: 0.625rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: oklch(0.6 0.01 265);
+  color: var(--plate-ink-3);
 }
 
 .rw-demo__kv dd {
@@ -2081,7 +2071,7 @@
   font-size: 0.625rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: oklch(0.6 0.01 265);
+  color: var(--plate-ink-3);
 }
 
 .rw-demo__scope-row {
@@ -2098,7 +2088,7 @@
 }
 
 .rw-demo__scope-row[data-state='block'] code {
-  color: oklch(0.88 0.006 265);
+  color: var(--plate-ink-1);
 }
 
 @media (min-width: 48rem) {
@@ -2115,9 +2105,9 @@
   flex-direction: column;
   gap: 0.4375rem;
   padding: 1rem 1.125rem;
-  border-radius: 0.75rem;
-  background: oklch(0.142 0.012 265);
-  border: 1px solid oklch(1 0 0 / 0.06);
+  border-radius: var(--radius-md);
+  background: var(--plate-sunken);
+  border: 1px solid var(--plate-hairline);
   font-family: var(--font-mono);
   font-size: 0.75rem;
   line-height: 1.45;
@@ -2130,16 +2120,16 @@
 }
 
 .rw-demo__term .rw-demo__line {
-  color: oklch(0.82 0.006 265);
+  color: var(--plate-ink-2);
 }
 
 .rw-demo__line[data-tone='cmd'] {
-  color: oklch(0.97 0.004 265);
+  color: var(--plate-ink-1);
   font-weight: 600;
 }
 
 .rw-demo__line[data-tone='dim'] {
-  color: oklch(0.62 0.01 265);
+  color: var(--plate-ink-3);
 }
 
 .rw-demo__line[data-tone='ok'] {
@@ -2158,16 +2148,16 @@
 
 .rw-demo__screen > .rw-demo__line[data-tone='ok'] {
   padding-top: 0.875rem;
-  border-top: 1px solid oklch(1 0 0 / 0.07);
+  border-top: 1px solid var(--plate-hairline);
   font-size: 0.75rem;
-  color: oklch(0.78 0.09 150);
+  color: var(--plate-pass);
 }
 
 .rw-demo__screen > .rw-demo__line[data-tone='dim'] {
   padding-top: 0.75rem;
-  border-top: 1px solid oklch(1 0 0 / 0.07);
+  border-top: 1px solid var(--plate-hairline);
   font-size: 0.75rem;
-  color: oklch(0.64 0.01 265);
+  color: var(--plate-ink-3);
 }
 
 /* ── Check lists and the merge gate ──────────────────────────────────── */
@@ -2188,9 +2178,9 @@
 
 .rw-demo__gate {
   padding: 1rem 1.125rem;
-  border-radius: 0.75rem;
-  background: oklch(0.142 0.012 265);
-  border: 1px solid oklch(1 0 0 / 0.06);
+  border-radius: var(--radius-md);
+  background: var(--plate-sunken);
+  border: 1px solid var(--plate-hairline);
 }
 
 .rw-forge__dot {
@@ -2209,7 +2199,7 @@
 
 .rw-demo__row .rw-forge__check-meta,
 .rw-demo__gate-row .rw-forge__check-meta {
-  color: oklch(0.62 0.01 265);
+  color: var(--plate-ink-3);
   font-size: 0.625rem;
 }
 
@@ -2228,10 +2218,10 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 0.9375rem;
-  border: 1px solid oklch(1 0 0 / 0.16);
+  border: 1px solid var(--plate-hairline-strong);
   border-radius: var(--pill);
   background: none;
-  color: oklch(0.9 0.006 265);
+  color: var(--plate-ink-1);
   font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
@@ -2241,8 +2231,8 @@
 }
 
 .rw-demo__control:hover {
-  background: oklch(1 0 0 / 0.06);
-  border-color: oklch(1 0 0 / 0.28);
+  background: var(--plate-hairline);
+  border-color: var(--plate-hairline-strong);
 }
 
 .rw-demo__control:focus-visible {
@@ -2261,12 +2251,12 @@
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1.5;
-  color: oklch(0.58 0.01 265);
+  color: var(--plate-ink-3);
 }
 
 .rw-demo__note code {
   font-family: var(--font-mono);
-  color: oklch(0.78 0.008 265);
+  color: var(--plate-ink-2);
 }
 
 @media (min-width: 62rem) {
@@ -2296,7 +2286,7 @@
   font-size: 0.625rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: oklch(0.66 0.01 265);
+  color: var(--plate-ink-3);
 }
 
 .rw-demo[data-mode='still'] .rw-demo__panels {
@@ -2310,7 +2300,7 @@
 
 .rw-demo[data-mode='still'] .rw-demo__panel + .rw-demo__panel {
   padding-top: 1.5rem;
-  border-top: 1px solid oklch(1 0 0 / 0.08);
+  border-top: 1px solid var(--plate-hairline);
 }
 
 .rw-demo[data-mode='still'] .rw-demo__panel-tag {
@@ -2337,8 +2327,7 @@
 /* ── 7. Statement band (off-white promo row) ──────────────────────────── */
 
 .rw-band {
-  background: var(--wash-band);
-  padding-block: 4.5rem;
+  padding-block: var(--section-y);
 }
 
 .rw-band__grid {
@@ -2369,7 +2358,7 @@
 .rw-receipt {
   width: min(22rem, 88%);
   padding: 0.875rem 1rem;
-  border-radius: 0.875rem;
+  border-radius: var(--radius-md);
   background: var(--slab);
   box-shadow: 0 8px 24px -12px oklch(0 0 0 / 0.28);
   font-family: var(--font-mono);
@@ -2389,10 +2378,6 @@
 }
 
 @media (min-width: 62rem) {
-  .rw-band {
-    padding-block: 5.5rem;
-  }
-
   .rw-band__grid {
     grid-template-columns: 0.9fr 1.1fr 1fr;
     gap: 3rem;
@@ -2426,7 +2411,7 @@
 /* The walkthrough is the one section that is not a padded block: its intro
    sits directly under the capture band, so it owns the top space itself. */
 #walkthrough {
-  padding-block: 6rem 0;
+  padding-block: var(--section-y) 0;
 }
 
 #walkthrough .rw-pair {
@@ -2583,7 +2568,7 @@
 
 .rw-mock {
   border: 1px solid var(--hairline);
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
   background: var(--slab);
   overflow: hidden;
   font-size: 0.8125rem;
@@ -2688,7 +2673,7 @@
   align-items: center;
   gap: 0.625rem;
   padding: 0.5rem 0.625rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--wash-band);
   font-size: 0.75rem;
 }
@@ -2727,7 +2712,7 @@
 /* diff */
 .rw-diff {
   border: 1px solid var(--hairline);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-md);
   overflow: hidden;
   font-family: var(--font-mono);
   font-size: 0.6875rem;
@@ -2778,7 +2763,7 @@
   gap: 0.75rem;
   padding: 1rem;
   border: 1px solid var(--hairline);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-md);
   background: var(--wash-band);
 }
 
@@ -2911,14 +2896,15 @@
   font-family: var(--font-mono);
   font-size: 0.75rem;
   padding: 0.0625rem 0.3125rem;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-2xs);
   background: var(--raised);
 }
 
 @media (min-width: 62rem) {
+  /* One command per row rather than two columns: at 576px the curl URL has to
+     break mid-word to clear the copy pill, which reads as a malformed box. */
   .rw-install {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2rem;
+    gap: 1.5rem;
   }
 
   .rw-install__note--wide {
@@ -2929,7 +2915,7 @@
 /* ── 12. Trio — three numbered steps ─────────────────────────────────── */
 
 .rw-trio {
-  padding-block: 5rem;
+  padding-block: var(--section-y);
   border-top: 1px solid var(--hairline);
 }
 
@@ -2997,7 +2983,7 @@
    cards, so the row reads as a list of tools and not as a product grid. */
 
 .rw-clients {
-  padding-block: clamp(4rem, 7vw, 6.5rem);
+  padding-block: var(--section-y);
   background: var(--patina);
   color: var(--patina-ink);
 }
@@ -3011,10 +2997,11 @@
 .rw-clients__statement {
   max-width: 50rem;
   margin: 0;
-  font-size: clamp(1.375rem, 2.9vw, 2.375rem);
-  font-weight: 600;
-  line-height: 1.22;
-  letter-spacing: -0.022em;
+  font-size: var(--t-statement);
+  font-weight: 740;
+  font-stretch: 105%;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -3082,7 +3069,7 @@
 .rw-client:focus-visible {
   outline: 2px solid var(--patina-ink);
   outline-offset: 4px;
-  border-radius: 0.375rem;
+  border-radius: var(--radius-xs);
 }
 
 @media (min-width: 40rem) {
@@ -3111,9 +3098,9 @@
    are the only colour on the band, so the eye reads refusals before prose. */
 
 .rw-bento {
-  padding-block: clamp(4rem, 7vw, 6rem);
-  background: oklch(0.15 0 0);
-  color: oklch(0.86 0 0);
+  padding-block: var(--section-y);
+  background: var(--plate);
+  color: var(--plate-ink-2);
 }
 
 .rw-bento__grid {
@@ -3129,8 +3116,8 @@
   gap: 0.875rem;
   padding: 1.5rem;
   border-radius: var(--card-radius);
-  background: oklch(0.222 0 0);
-  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.055);
+  background: var(--plate-raised);
+  box-shadow: inset 0 0 0 1px var(--plate-hairline-soft);
 }
 
 /* The tall and wide cards stretch to the height of the two stacked beside
@@ -3147,7 +3134,7 @@
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: oklch(0.625 0 0);
+  color: var(--plate-ink-3);
 }
 
 .rw-bento__statement {
@@ -3156,14 +3143,14 @@
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.022em;
-  color: oklch(0.97 0 0);
+  color: var(--plate-ink-1);
   text-wrap: balance;
 }
 
 /* Lighter than --patina-bright: the accent has to survive on charcoal, and a
    cobalt that reads on paper turns to mud at this lightness. */
 .rw-bento__statement b {
-  color: oklch(0.78 0.135 258);
+  color: var(--plate-cobalt);
   font-weight: 600;
 }
 
@@ -3173,7 +3160,7 @@
   font-weight: 620;
   line-height: 1.25;
   letter-spacing: -0.012em;
-  color: oklch(0.94 0 0);
+  color: var(--plate-ink-1);
 }
 
 .rw-bento__body {
@@ -3181,7 +3168,7 @@
   max-width: 46ch;
   font-size: 0.875rem;
   line-height: 1.6;
-  color: oklch(0.74 0 0);
+  color: var(--plate-ink-2);
   text-wrap: pretty;
 }
 
@@ -3189,8 +3176,8 @@
   align-self: flex-start;
   padding: 0.6875rem 1.25rem;
   border-radius: var(--pill);
-  background: oklch(0.97 0 0);
-  color: oklch(0.18 0 0);
+  background: var(--plate-ink-1);
+  color: var(--plate);
   font-size: 0.8125rem;
   font-weight: 560;
   text-decoration: none;
@@ -3200,7 +3187,7 @@
 }
 
 .rw-bento__pill:hover {
-  background: oklch(1 0 0);
+  background: var(--plate-ink-1);
 }
 
 .rw-bento__pill:active {
@@ -3214,7 +3201,7 @@
   font-size: 0.625rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: oklch(0.625 0 0);
+  color: var(--plate-ink-3);
 }
 
 /* Refusals and events share one row rhythm: a fixed mono column, then the
@@ -3234,7 +3221,7 @@
   align-items: baseline;
   gap: 0.25rem 0.75rem;
   padding-block: 0.6875rem;
-  border-top: 1px solid oklch(1 0 0 / 0.07);
+  border-top: 1px solid var(--plate-hairline);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1.45;
@@ -3246,19 +3233,19 @@
 
 .rw-bento__refusals code {
   font-family: inherit;
-  color: oklch(0.92 0 0);
+  color: var(--plate-ink-1);
   overflow-wrap: anywhere;
 }
 
 .rw-bento__refusals span {
   grid-column: 1 / -1;
   grid-row: 2;
-  color: oklch(0.625 0 0);
+  color: var(--plate-ink-3);
 }
 
 .rw-bento__refusals b {
   font-weight: 500;
-  color: oklch(0.74 0.135 25);
+  color: var(--plate-fail);
 }
 
 .rw-bento__events li {
@@ -3266,16 +3253,16 @@
 }
 
 .rw-bento__events time {
-  color: oklch(0.625 0 0);
+  color: var(--plate-ink-3);
 }
 
 .rw-bento__events b {
   font-weight: 500;
-  color: oklch(0.92 0 0);
+  color: var(--plate-ink-1);
 }
 
 .rw-bento__events span {
-  color: oklch(0.625 0 0);
+  color: var(--plate-ink-3);
   overflow-wrap: anywhere;
 }
 
@@ -3289,22 +3276,22 @@
   font-size: 0.6875rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: oklch(0.86 0 0);
+  color: var(--plate-ink-2);
   text-decoration: none;
-  border-bottom: 1px solid oklch(1 0 0 / 0.28);
+  border-bottom: 1px solid var(--plate-hairline-strong);
   transition:
     color 140ms var(--ease-out),
     border-color 140ms var(--ease-out);
 }
 
 .rw-bento__link:hover {
-  color: oklch(1 0 0);
-  border-bottom-color: oklch(1 0 0);
+  color: var(--plate-ink-1);
+  border-bottom-color: var(--plate-ink-1);
 }
 
 .rw-bento__pill:focus-visible,
 .rw-bento__link:focus-visible {
-  outline: 2px solid oklch(0.78 0.135 258);
+  outline: 2px solid var(--plate-cobalt);
   outline-offset: 4px;
 }
 
@@ -3315,13 +3302,13 @@
   font-size: 0.625rem;
   line-height: 1.7;
   letter-spacing: 0.04em;
-  color: oklch(0.625 0 0);
+  color: var(--plate-ink-3);
   text-wrap: pretty;
 }
 
 .rw-bento__note code {
   font-family: inherit;
-  color: oklch(0.74 0 0);
+  color: var(--plate-ink-2);
 }
 
 /* Tablet: the reference is a desktop composition, so below the three-column
@@ -3378,7 +3365,7 @@
 /* ── 13. Pastel evidence panels ──────────────────────────────────────── */
 
 .rw-panels {
-  padding-block: 5rem 4rem;
+  padding-block: var(--section-y);
   border-top: 1px solid var(--hairline);
 }
 
@@ -3435,7 +3422,7 @@
 
 .rw-panel__title {
   margin: 0;
-  font-size: 1.4375rem;
+  font-size: var(--t-h4);
   line-height: 1.15;
   font-weight: 720;
   font-stretch: 104%;
@@ -3478,7 +3465,7 @@
 /* ── 14. Evidence band ──────────────────────────────────────────────── */
 
 .rw-evidence {
-  padding-block: 5rem;
+  padding-block: var(--section-y);
   border-top: 1px solid var(--hairline);
 }
 
@@ -3547,13 +3534,15 @@
 
 /* ── 15. Team ────────────────────────────────────────────────────────── */
 
-/* One deep-blue band near the end, carrying a single person. The portrait is
-   the owner's own avatar duotoned with `luminosity`, so it takes the band's hue
-   and keeps its own luminance — a plate on the page rather than a photo on it. */
+/* One deep-blue band near the end, carrying a single person, on the same
+   brand indigo as the client band — two saturated fields, one colour. The
+   portrait is the owner's own avatar duotoned with `luminosity`, so it takes
+   the band's hue and keeps its own luminance — a plate on the page rather
+   than a photo on it. */
 .rw-team {
-  background: var(--ink-blue);
+  background: var(--patina);
   color: var(--patina-ink);
-  padding-block: 5.5rem;
+  padding-block: var(--section-y);
 }
 
 .rw-team__inner {
@@ -3566,13 +3555,13 @@
 }
 
 .rw-team__title {
-  margin: 1rem 0 0;
+  margin: var(--head-gap) 0 0;
   max-width: 15ch;
-  font-size: clamp(2rem, 4.4vw, 3.25rem);
-  line-height: 1.02;
-  font-weight: 760;
-  font-stretch: 106%;
-  letter-spacing: -0.035em;
+  font-size: var(--t-statement);
+  line-height: 1.05;
+  font-weight: 740;
+  font-stretch: 105%;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -3692,13 +3681,13 @@
    inverts to ink, which is the same move the review accordion makes and keeps
    one vocabulary for "this is the record you are looking at". */
 .rw-faq {
-  padding-block: 5rem;
+  padding-block: var(--section-y);
   border-top: 1px solid var(--hairline);
 }
 
 .rw-faq__head {
   display: grid;
-  gap: 1rem;
+  gap: var(--head-gap);
   max-width: 46rem;
 }
 
@@ -3763,7 +3752,7 @@
   width: 1.75rem;
   height: 1.75rem;
   border: 1px solid var(--hairline);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   font-family: var(--font-mono);
   font-size: 0.625rem;
   font-weight: 600;
@@ -3984,22 +3973,22 @@
 
 .rw-cta {
   background: var(--wash-sky);
-  padding-block: 5.5rem;
+  padding-block: var(--section-y);
 }
 
 .rw-cta__inner {
   display: grid;
-  gap: 1.5rem;
+  gap: var(--head-gap);
   justify-items: start;
 }
 
 .rw-cta__title {
   margin: 0;
-  font-size: var(--t-h2);
-  line-height: 1.02;
-  font-weight: 760;
-  font-stretch: 108%;
-  letter-spacing: -0.035em;
+  font-size: var(--t-statement);
+  line-height: 1.05;
+  font-weight: 740;
+  font-stretch: 105%;
+  letter-spacing: -0.03em;
   color: var(--cta-ink);
   max-width: 16ch;
 }
@@ -4021,10 +4010,6 @@
 }
 
 @media (min-width: 62rem) {
-  .rw-cta {
-    padding-block: 7rem;
-  }
-
   .rw-cta__inner {
     justify-items: end;
     text-align: right;
@@ -4049,9 +4034,9 @@
 .rw-footer {
   position: relative;
   overflow: hidden;
-  background: oklch(0.205 0 0);
-  color: oklch(0.72 0 0);
-  padding-block: 4.5rem 0;
+  background: var(--plate);
+  color: var(--plate-ink-2);
+  padding-block: var(--section-y) 0;
   font-size: 0.875rem;
 }
 
@@ -4076,14 +4061,14 @@
   font-size: 0.6875rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: oklch(0.6 0 0);
+  color: var(--plate-ink-3);
 }
 
 .rw-footer__dot {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: oklch(0.86 0 0);
+  background: var(--plate-ink-2);
 }
 
 /* The mark itself. Solid, not the faded crop the old footer used, because it
@@ -4100,9 +4085,9 @@
   color: transparent;
   background-image: linear-gradient(
     170deg,
-    oklch(0.99 0 0) 0%,
-    oklch(0.99 0 0) 46%,
-    oklch(0.66 0 0) 100%
+    var(--plate-ink-1) 0%,
+    var(--plate-ink-1) 46%,
+    var(--plate-ink-3) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
@@ -4116,7 +4101,7 @@
 .rw-footer__tagline {
   margin: 0;
   max-width: 34ch;
-  color: oklch(0.66 0 0);
+  color: var(--plate-ink-3);
   line-height: 1.55;
 }
 
@@ -4134,7 +4119,7 @@
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: oklch(0.625 0 0);
+  color: var(--plate-ink-3);
 }
 
 .rw-footer__links {
@@ -4146,19 +4131,19 @@
 }
 
 .rw-footer__links a {
-  color: oklch(0.76 0 0);
+  color: var(--plate-ink-2);
   text-decoration: none;
   transition: color 120ms var(--ease-out);
 }
 
 .rw-footer__links a:hover {
-  color: oklch(0.98 0 0);
+  color: var(--plate-ink-1);
 }
 
 .rw-footer__arrow {
   margin-inline-start: 0.25rem;
   font-size: 0.75em;
-  color: oklch(0.55 0 0);
+  color: var(--plate-ink-3);
 }
 
 /* Ask-an-AI tiles, sitting under the mark so the left column carries the
@@ -4181,10 +4166,10 @@
   place-items: center;
   width: 2.5rem;
   height: 2.5rem;
-  border: 1px solid oklch(1 0 0 / 0.12);
-  border-radius: 0.625rem;
-  background: oklch(1 0 0 / 0.05);
-  color: oklch(0.82 0 0);
+  border: 1px solid var(--plate-hairline-strong);
+  border-radius: var(--radius-sm);
+  background: var(--plate-hairline-soft);
+  color: var(--plate-ink-2);
   transition:
     background-color 140ms var(--ease-out),
     border-color 140ms var(--ease-out),
@@ -4193,9 +4178,9 @@
 }
 
 .rw-footer__tiles a:hover {
-  background: oklch(1 0 0 / 0.12);
-  border-color: oklch(1 0 0 / 0.24);
-  color: oklch(1 0 0);
+  background: var(--plate-hairline-strong);
+  border-color: var(--plate-hairline-strong);
+  color: var(--plate-ink-1);
   transform: translateY(-2px);
 }
 
@@ -4210,11 +4195,11 @@
   gap: 1.25rem;
   margin-top: 3rem;
   padding-block: 1.5rem 2rem;
-  border-top: 1px solid oklch(1 0 0 / 0.1);
+  border-top: 1px solid var(--plate-hairline-strong);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   letter-spacing: 0.04em;
-  color: oklch(0.6 0 0);
+  color: var(--plate-ink-3);
 }
 
 .rw-footer__clock {
@@ -4225,7 +4210,7 @@
 
 .rw-footer__clock b {
   font-weight: 500;
-  color: oklch(0.95 0 0);
+  color: var(--plate-ink-1);
   font-variant-numeric: tabular-nums;
 }
 
@@ -4240,7 +4225,7 @@
   align-items: center;
   gap: 0.375rem;
   width: fit-content;
-  color: oklch(0.95 0 0);
+  color: var(--plate-ink-1);
   text-decoration: none;
   transition: color 120ms var(--ease-out);
 }
@@ -4254,7 +4239,7 @@
 }
 
 .rw-footer__status {
-  color: oklch(0.625 0 0);
+  color: var(--plate-ink-3);
 }
 
 .rw-footer__legal {
@@ -4268,20 +4253,20 @@
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  color: oklch(0.78 0 0);
+  color: var(--plate-ink-2);
   text-decoration: none;
 }
 
 .rw-footer__mini:hover {
-  color: oklch(1 0 0);
+  color: var(--plate-ink-1);
 }
 
 .rw-footer a:focus-visible,
 .rw-footer__links a:focus-visible,
 .rw-footer__tiles a:focus-visible {
-  outline: 2px solid oklch(0.85 0.12 258);
+  outline: 2px solid var(--plate-cobalt);
   outline-offset: 3px;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-2xs);
 }
 
 @media (min-width: 40rem) {
@@ -4336,8 +4321,8 @@
   gap: 0.5rem 0.75rem;
   padding: 0.625rem 0.625rem 0.625rem 0.875rem;
   border: 1px solid var(--hairline);
-  border-radius: 0.75rem;
-  background: var(--wash-band);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
 }
 
 .rw-copy__command {

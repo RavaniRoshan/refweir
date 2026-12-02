@@ -352,7 +352,7 @@ export function DemoLoop() {
       >
         <div className="rw-shell" ref={ref}>
           <header className="rw-demo__head">
-            <p className="rw-eyebrow rw-eyebrow--ink">The loop</p>
+            <p className="rw-eyebrow">The loop</p>
             <h2 className="rw-demo__title" id="rw-demo-title">
               Normally you take the diff on trust.
               <br />

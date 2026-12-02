@@ -80,6 +80,27 @@ Three tokens exist because a token can only mean one thing:
 - `--cta-ink` — the closing CTA. On the dark half it is page ink, because
   `--ink-blue` is a band fill there and would vanish into the wash.
 
+### Plate — the four bands that stay dark in both modes
+
+The fold, the demo loop, the bento and the footer paint their own field
+whatever the device prefers, so their ink may not follow the page's polarity
+either. They all read one ramp, which is why the page has one dark instead of
+four near-blacks, and why the raised and sunken steps are the same distance
+apart in every one of them.
+
+| Token | Value | Role |
+|---|---|---|
+| `--plate` | `oklch(0.148 0.012 265)` | the field |
+| `--plate-raised` | `oklch(0.196 0.013 265)` | windows, cards on the field |
+| `--plate-sunken` | `oklch(0.142 0.012 265)` | transcripts, gates |
+| `--plate-ink-1/2/3` | `0.97 / 0.75 / 0.64` at the same hue | heading, body, label |
+| `--plate-hairline-soft/–/strong` | white at `5 / 8 / 14%` | rules on the field |
+| `--plate-cobalt` | `oklch(0.78 0.135 258)` | the accent that survives charcoal |
+| `--plate-pass` / `--plate-fail` | `0.8 0.15 150` / `0.76 0.16 27` | state dots, verdicts |
+
+Anything that reads a `--plate-*` token is a plate; anything that reads
+`--text-*` follows the device. A section may not mix the two.
+
 Contrast commitments, measured through canvas-resolved computed colours rather
 than by parsing `getComputedStyle` strings: **zero** text roles below 4.5:1 (or
 3:1 at display sizes) in either mode, across every section of the landing page.
@@ -96,8 +117,13 @@ dark page rather than a hole punched in it.
 | `--wash-band` | `oklab(21.5% -0.01 -0.022)` | `oklab(98% -0.002 -0.004)` | statement band, mock bars |
 | `--wash-sky` | `oklch(0.315 0.045 250)` | `oklch(0.93 0.038 245)` | capture stage, closing CTA |
 | `--wash-lilac` | `oklch(0.335 0.05 300)` | `oklch(0.94 0.042 300)` | band art, checks panel |
-| `--wash-cream` | `oklch(0.3 0.022 75)` | `oklch(0.955 0.022 75)` | diff panel |
-| `--wash-butter-1..4` | `oklch(0.36 0.09 120)` → `oklch(0.285 0.075 114)` | `oklch(0.965 0.1 120)` → `oklch(0.875 0.145 116)` | accordion steps |
+| `--wash-cream` | `oklch(0.325 0.048 60)` | `oklch(0.955 0.022 75)` | diff panel |
+| `--wash-butter-1..4` | `oklch(0.325 0.055 258)` → `oklch(0.256 0.046 258)` | `oklch(0.94 0.045 258)` → `oklch(0.865 0.052 258)` | accordion steps |
+
+The accordion is four steps of the brand indigo in both modes. It used to be
+four steps of the lime accent, which loses its chroma at low lightness and
+turns olive — the one green on a page whose accents are cobalt and lime, and a
+different object in each mode.
 
 A wash is a background, never a text colour. The dark ramp stops at 0.285
 rather than inverting the light one, because body ink on a wash has to clear
@@ -113,6 +139,7 @@ SHA, ref and command.
 | Token | Spec | Use |
 |---|---|---|
 | `--t-display` | `clamp(2.75rem, 6.4vw, 4.5rem)` / 0.97 / 760 / `-0.035em` / stretch 108% | hero |
+| `--t-statement` | `clamp(2.25rem, 3.4vw, 3.25rem)` / 1.05 / 740 / `-0.03em` | full-bleed band statements |
 | `--t-h2` | `clamp(2rem, 3.9vw, 2.75rem)` / 1.05 / 740 / `-0.03em` | section leads |
 | `--t-h3` | `1.9375rem` / 1.10 / 720 | accordion row titles |
 | `--t-h4` | `1.4375rem` / 1.15 / 700 | panel titles, band heading |
@@ -120,6 +147,11 @@ SHA, ref and command.
 | `--t-body` | `1rem` / 1.55 / 400 | prose |
 | `--t-ui` | `0.875rem` / 1.4 / 500 | inline links, controls |
 | `--t-label` | `0.75rem` / 1 / 500 / `0.12–0.18em` uppercase, mono | eyebrows, pills |
+
+Two steps of heading, no more: a section head on the page is `--t-h2`, and the
+one statement inside a full-bleed band — the loop, the client band, the team,
+the closing CTA — is `--t-statement`. Both are 740 at 105% width with the same
+tracking, so a heading never changes weight because it moved section.
 
 The forge keeps its own 13–14px scale in `web/`; only the family and the
 palette are shared.
@@ -134,9 +166,20 @@ wherever two of them meet.
 | Token | Value | Surface |
 |---|---|---|
 | `--pill` | `999px` | buttons, tags, dots, the ref probes in the lease record |
-| `--card-radius` | `24px` | captures, panels, accordion stack, art blocks |
-| `--tile-radius` | `18px` | client tiles |
-| `--mock-radius` | `14px` | the four review records |
+| `--radius-xl` | `1.5rem` | captures, panels, accordion stack, art blocks (`--card-radius`) |
+| `--radius-lg` | `1.125rem` | client tiles (`--tile-radius`) |
+| `--radius-md` | `0.875rem` | review records, code wells (`--mock-radius`) |
+| `--radius-sm` | `0.625rem` | interior chips, step numbers |
+| `--radius-xs` | `0.375rem` | small controls |
+| `--radius-2xs` | `0.25rem` | inline tags |
+
+No rule in `landing.css` writes a radius literal: it names a step, so a new
+surface lands on the scale instead of beside it.
+
+Sections are spaced by one measure, `--section-y: clamp(4.5rem, 7vw, 7rem)`,
+and `--section-y-tight` for the two that carry a rule rather than a field. The
+page used to run 64 → 112px depending on the section, which is the difference a
+reader feels as "not settled" without being able to name it.
 
 Images inside the capture carousel use `calc(var(--card-radius) - 0.75rem)` so
 their corners sit concentrically inside the browser chrome.

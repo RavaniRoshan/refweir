@@ -258,9 +258,9 @@ export default function Home() {
         {/* ── One binary band ──────────────────────────────────────────── */}
         <section className="rw-band" id="one-binary">
           <div className="rw-shell rw-band__grid">
-            <p className="rw-eyebrow rw-eyebrow--ink">Refweir in one binary</p>
+            <p className="rw-eyebrow rw-eyebrow--rule">Refweir in one binary</p>
             <div className="rw-band__copy">
-              <h2 className="rw-h4">Your Git server, not someone else&apos;s.</h2>
+              <h2 className="rw-h3">Your Git server, not someone else&apos;s.</h2>
               <p className="rw-body">
                 One binary serves the API, the Git transport and the review UI. SQLite in WAL mode
                 is the only state store, so a backup is a file, not a database migration.
