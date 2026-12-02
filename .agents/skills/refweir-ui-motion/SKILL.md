@@ -45,6 +45,9 @@ or a `motion/react` component. Applies to `site/` (marketing and docs) and
 | Menu, tooltip, disclosure | 120–160 ms | opacity + ≤4 px travel |
 | Inspector, panel, modal | 180–220 ms | opacity + ≤16 px travel; restore focus on close |
 | Section reveal | 420–620 ms | opacity + 10–16 px rise, once |
+| Hero entrance | 700–800 ms | five children, 60 ms apart, 14 px rise, runs once on load |
+| Demo record state | 120–200 ms | switch knob, selection ring, strike-through, count change |
+| Reading progress | scroll-linked | 2 px `scaleX`; no duration, so reduced motion removes it by name |
 | Micro feedback (arrow nudge) | 120–180 ms | ≤3 px, cancelled under reduced motion |
 
 Travel stays small. Anything that moves more than ~16 px reads as a transition
@@ -68,8 +71,9 @@ between pages, which this is not.
    decorative part on `useReducedMotion()`. Keep the element in the DOM and
    keep its text static.
 5. Position an indicator with `transform`, never by animating layout. The rail's
-   active dot grows with `width` on a 140ms transition because it is 8px wide;
-   anything larger moves with `translate`.
+   active dot grows with `width` on a 200ms transition because it starts at
+   6px; anything larger moves with `translate`. The reading progress bar is a
+   `scaleX` on `scroll(root)`, so it costs one compositor layer and no layout.
 6. Re-check the whole page, not just the element you touched.
 
 ## Repo-relative references
@@ -80,14 +84,23 @@ between pages, which this is not.
 | Reveal observer | `site/components/marketing/reveal.tsx` |
 | Rail arrows, dots, scroll snapping | `site/components/marketing/rail.tsx` |
 | Accordion `grid-template-rows` 0fr → 1fr | `.rw-step__reveal` in `site/app/landing.css` |
+| Reading progress bar | `.rw-progress` in `site/app/landing.css` |
+| Demo record transitions | `.rw-switch`, `.rw-check`, `.rw-merge*` in `site/app/landing.css` |
 | Forge UI motion tokens | `web/src/styles/tokens.css` |
 | Shared easing | `--ease-out`, `--ease-spring` in `site/app/global.css` |
 
 ## Checks
 
 - Reduced motion: emulate `prefers-reduced-motion: reduce`, then assert
-  `getComputedStyle(el).animationName === 'none'` for `.rw-rise`,
-  `.rw-shot__frame`, `.rw-h1__line`, and that `opacity === '1'`.
+  `.rw-hero__title` reports `animationName === 'none'`,
+  `.rw-progress` reports `display: none`, and `[data-reveal]` reports
+  `opacity: '1'`.
+- Hero entrance: on a normal load, assert the five `.rw-hero__inner` children
+  end at `opacity: 1` and `transform: none` — the animation must not leave a
+  child parked mid-fade.
+- Demo records: click the whitespace switch, a check row and a merge gate, and
+  assert the state is expressed in **text** (`aria-checked`, the count, the
+  gate label), not only in a colour or a transform.
 - Print: emulate `print`, assert the same elements are visible — a scroll
   timeline never advances on paper.
 - Full-page screenshots do **not** prove reveals work: Playwright's `fullPage`

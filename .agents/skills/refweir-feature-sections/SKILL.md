@@ -59,8 +59,9 @@ belongs in `site/content/docs/`.
    viewport passes 62rem; keep every mock legible at both sizes.
 4. Write the copy in the order: what happens → why it is safe → what to read
    next. Three sentences maximum in the visual column.
-5. Check the section in isolation at 360, 768 and 1440, in both themes, with
-   reduced motion, and with JavaScript disabled.
+5. Check the section in isolation at 360, 768 and 1440, with reduced motion,
+   and with JavaScript disabled. The site ships one theme, so there is no dark
+   pass to run on the public pages.
 
 ## Repo-relative references
 
@@ -69,7 +70,9 @@ belongs in `site/content/docs/`.
 | Accordion steps | `site/app/page.tsx` (`STEPS`) + `.rw-steps` in `landing.css` |
 | Evidence rail | `site/app/page.tsx` (`PANELS`) + `.rw-panels` in `landing.css` |
 | Client tiles | `site/app/page.tsx` (`CLIENTS`) + `.rw-clients` in `landing.css` |
-| Diff / check / merge mocks | `.rw-diff`, `.rw-checks`, `.rw-merge`, `.rw-ttl` in `landing.css` |
+| Vendor marks for the tiles | `site/components/marketing/brand-marks.tsx` |
+| The four interactive records | `site/components/marketing/review-mocks.tsx` |
+| Record styles | `.rw-ref`, `.rw-switch`, `.rw-check`, `.rw-merge*`, `.rw-ttl` in `landing.css` |
 | Real PR capture | `site/public/product/forge-pr.png` |
 | Lease enforcement wording | `internal/security/hook.go`, `internal/gittransport/server.go` |
 | Merge policy vocabulary | `internal/engine/ruleset.go` |
@@ -86,6 +89,13 @@ belongs in `site/content/docs/`.
   this.
 - The blocked example must name the blocker and the thing that clears it.
 - Artifact text must be selectable (it is HTML), not baked into a PNG.
+- A client tile carries the vendor's real mark above its name, drawn from
+  `brand-marks.tsx` with `currentColor` (simple-icons CC0; LobeHub for Cline).
+  A mark identifies a client a reader can connect — it is not a partnership
+  badge, so never arrange the tiles as a logo wall or caption them "trusted by".
+- An interactive record must answer its question from the keyboard alone, and
+  its state must survive with JavaScript off: render the default selection, the
+  default counts and the blocked merge on the server.
 - At 360px the artifact must not force horizontal scroll; verify
   `document.documentElement.scrollWidth <= innerWidth`.
 - Links under each section resolve in both exports: `npm run verify` and

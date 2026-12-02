@@ -89,7 +89,10 @@ any copy that a visitor reads before installing anything. Not for docs pages
 | Marketing styles (home + changelog) | `site/app/landing.css` |
 | Header, footer, rail, reveal | `site/components/marketing/` |
 | Second marketing route | `site/app/changelog/page.tsx` |
-| Shared tokens (light + dark) | `site/app/global.css` |
+| Shared tokens, washes, type ramp | `site/app/global.css` |
+| Forced theme (site is light-only) | `site/components/provider.tsx` |
+| Client marks for the tiles | `site/components/marketing/brand-marks.tsx` |
+| Interactive demo records | `site/components/marketing/review-mocks.tsx` |
 | Base-path helper, canonical origin | `site/lib/shared.ts` |
 | Design decisions and surface split | `site/DESIGN.md` |
 | Product captures | `site/public/product/` |
@@ -108,14 +111,21 @@ any copy that a visitor reads before installing anything. Not for docs pages
   export. A later plain `npm run build` is needed before serving under
   `/refweir`. Do not mix the two when screenshotting.
 - Keyboard: tab through header → CTAs → walkthrough → install. Focus must be
-  visible on every control and the skip link must be the first tab stop.
-- Theme: light and dark via `prefers-color-scheme`; no toggle is required, and
-  neither theme may lose contrast on the accent line.
+  visible on every control, the skip link must be the first tab stop, and the
+  records inside the walkthrough must be operable without a mouse: ref probes
+  as buttons, the whitespace switch as `role="switch"`, the check rows as an
+  arrow-key radio group, the merge gates as buttons.
+- Theme: the public site is light-only and forces it in
+  `site/components/provider.tsx`. Load the page with
+  `colorScheme: 'dark'` and confirm `document.documentElement.className` is
+  still `light` — a reader's OS preference must not repaint the brand. The
+  forge in `web/` keeps its own System/Light/Dark control.
 - Reduced motion: `prefers-reduced-motion: reduce` removes every entrance and
   scroll animation (see `refweir-ui-motion`).
 - No-JS: the h1, the lede, both CTAs, the four step summaries, the first step's
-  panel, both install commands and every rail card must be readable in the
-  static HTML. `[data-reveal]` is forced visible by the page's `<noscript>`
+  panel with its default record, both install commands and every rail card must
+  be readable in the static HTML. The demo records are client components, so
+  check that their default state is server-rendered rather than blank. `[data-reveal]` is forced visible by the page's `<noscript>`
   block — check it, because a missing guard hides a whole section.
 - Print: `@media print` must force `[data-reveal]` visible, drop the fixed
   header and the pills, and paint the washes white.
