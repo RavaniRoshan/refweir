@@ -482,15 +482,20 @@
 }
 
 .rw-hero62 .hero-62 {
-  background: var(--canvas);
-  color: var(--text-2);
+  /* The vendored composition is a dark plate in both modes: its frame is
+     #0a0a0a and its drift is drawn for a black ground. So the fold pins its
+     own literals, like the bento and the loop — inheriting --canvas here put
+     the light half's dark ink on a black plate and left the title unreadable
+     whenever the device asked for light. */
+  background: oklch(0.148 0.012 265);
+  color: oklch(0.76 0.01 265);
   font-family: var(--font-sans);
 }
 
 /* Full-bleed: the hero is the top of the page, so it has no frame to round. */
 .rw-hero62 .hero__frame {
   border-radius: 0;
-  background: var(--slab);
+  background: oklch(0.148 0.012 265);
   min-height: max(40rem, 88vh);
 }
 
@@ -511,7 +516,7 @@
   font-weight: 760;
   font-stretch: 108%;
   letter-spacing: -0.03em;
-  color: var(--text-1);
+  color: oklch(0.97 0.004 265);
 }
 
 .rw-hero62 .hero-62 .hero__cta {
@@ -542,6 +547,30 @@
 .rw-hero62 .hero-62 .hero__cta:focus-visible {
   outline: 2px solid var(--lime);
   outline-offset: 4px;
+}
+
+/* The fold arrives rather than appearing. Three title lines and the pill rise
+   in sequence, 760ms and 60ms apart — the same entrance the rest of the page
+   uses, and the same reason it is CSS rather than JavaScript: if the animation
+   never runs (no motion preference, no script, paper) the copy is simply
+   already there. */
+@media (prefers-reduced-motion: no-preference) {
+  .rw-hero62 .hero__title > span,
+  .rw-hero62 .hero__cta {
+    animation: rw-rise 760ms var(--ease-out) both;
+  }
+
+  .rw-hero62 .hero__title > span:nth-child(2) {
+    animation-delay: 60ms;
+  }
+
+  .rw-hero62 .hero__title > span:nth-child(3) {
+    animation-delay: 120ms;
+  }
+
+  .rw-hero62 .hero__cta {
+    animation-delay: 220ms;
+  }
 }
 
 /* ── 5. Hero ──────────────────────────────────────────────────────────── */
@@ -2845,6 +2874,9 @@
 .rw-install__step {
   display: grid;
   gap: 0.625rem;
+  /* The two commands wrap by different amounts; the row stretches the shorter
+     box so both bottoms line up instead of leaving the strip ragged. */
+  grid-template-rows: auto 1fr;
   /* Without this the step's min-content width is the un-broken command, so in
      the two-column layout the pill grows past its column and its copy button
      lands on top of the next command. */
@@ -4298,6 +4330,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  align-content: center;
+  height: 100%;
   min-width: 0;
   gap: 0.5rem 0.75rem;
   padding: 0.625rem 0.625rem 0.625rem 0.875rem;
@@ -4322,10 +4356,13 @@
   user-select: none;
 }
 
+/* A long command wraps rather than clipping under the copy button: the point
+   of the strip is that the reader can read the command they are about to run,
+   and a hidden scrollbar makes a clipped command look like a broken one. */
 .rw-copy__text {
-  overflow-x: auto;
-  white-space: nowrap;
-  scrollbar-width: none;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .rw-copy__button {
@@ -4362,13 +4399,6 @@
 
 .rw-copy[data-state='failed'] .rw-copy__button {
   background: var(--danger);
-}
-
-@media (max-width: 30rem) {
-  .rw-copy__text {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
 }
 
 .rw-copy__hint {
@@ -5026,5 +5056,59 @@
   .rw-step__reveal > div {
     overflow: visible;
     content-visibility: visible;
+  }
+
+  /* The fold prints as a white page, so its white ink flips back and the
+     grid and drift are dropped: they are screen texture, not content. */
+  .rw-hero62,
+  .rw-hero62 .hero-62,
+  .rw-hero62 .hero__frame {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .rw-hero62 .hero__title,
+  .rw-hero62 .hero__title span {
+    color: #000 !important;
+  }
+
+  .rw-hero62 .hero__grid,
+  .rw-hero62 .hero__drift {
+    display: none !important;
+  }
+
+  /* The loop paints its own dark field, so on paper its ink has to flip with
+     it — including the status dots, which are literals rather than tokens. */
+  .rw-demo,
+  .rw-demo__stage,
+  .rw-demo__term,
+  .rw-demo__gate {
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    border-color: rgb(0 0 0 / 0.25) !important;
+  }
+
+  .rw-demo * {
+    color: #000 !important;
+  }
+
+  .rw-demo__bar,
+  .rw-demo__screen-head,
+  .rw-demo__beat-item,
+  .rw-demo__panel + .rw-demo__panel {
+    background: #fff !important;
+    border-color: rgb(0 0 0 / 0.2) !important;
+  }
+
+  .rw-demo__progress,
+  .rw-demo__counter,
+  .rw-demo__control {
+    display: none !important;
+  }
+
+  /* One screen on paper, not five superimposed ones. */
+  .rw-demo__panel[aria-hidden='true'] {
+    display: none !important;
   }
 }

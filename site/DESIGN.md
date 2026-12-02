@@ -164,8 +164,10 @@ Order is fixed unless a reader would notice the change:
    bar and Michroma display type; the site keeps the composition and drops the
    rest — the capsule header already owns navigation, the display type is the
    site's own sans at 760 weight, and the drifting grid is filtered to
-   monochrome so the lime CTA is the only colour on the fold. Copy is the
-   page's own: give agents a branch, keep the merge.
+   monochrome so the lime CTA is the only colour on the fold. The plate stays
+   dark in both modes — its frame is a vendored black, so its ink is literal
+   too, never a token that flips. Copy is the page's own: give agents a branch,
+   keep the merge, set in caps the way the composition sets it.
 2. **Capture stage** — full-bleed sky wash holding a browser-chrome frame with
    the Forge drawn in markup (`forge-mock.tsx`), not a screenshot; dots and
    arrows below; captions state that the data is seeded.
