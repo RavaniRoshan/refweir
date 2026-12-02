@@ -11,6 +11,11 @@ import {
   GitMark,
   McpMark,
 } from '@/components/marketing/brand-marks';
+import {
+  LeasesMock,
+  PullRequestMock,
+  RepositoryMock,
+} from '@/components/marketing/forge-mock';
 import { ChecksMock, DiffMock, LeaseMock, MergeMock } from '@/components/marketing/review-mocks';
 import { Faq } from '@/components/marketing/faq';
 import { Rail } from '@/components/marketing/rail';
@@ -18,7 +23,6 @@ import { Reveal } from '@/components/marketing/reveal';
 import { SiteFooter } from '@/components/marketing/site-footer';
 import { SiteHeader } from '@/components/marketing/site-header';
 import { Team } from '@/components/marketing/team';
-import { asset } from '@/lib/asset';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -33,24 +37,26 @@ const GITHUB = 'https://github.com/RavaniRoshan/refweir';
 /** CSS custom properties are not part of React's style type. */
 const delay = (ms: number) => ({ '--reveal-delay': `${ms}ms` }) as React.CSSProperties;
 
-const SLIDES = [
+/**
+ * The capture stage renders the forge as markup, not as a screenshot, so it
+ * reflows, stays readable by a screen reader and cannot drift from the
+ * product's own tokens. Fixture values, labelled as such under each view.
+ */
+const VIEWS = [
   {
-    src: asset('/product/forge-pr.png'),
-    alt: 'Pull request for acme/checkout-service: the lease scope and the checks recorded on the current head sit beside the diff, with a merge decision panel that states why the merge is blocked.',
     tag: 'Pull request',
-    caption: 'Lease scope, checks on 9f2c1ab, and the merge decision in one view.',
+    caption: 'Lease scope, the checks recorded on 9f2c1ab, and why the merge is blocked.',
+    View: PullRequestMock,
   },
   {
-    src: asset('/product/forge-agents.png'),
-    alt: 'Agent console listing issued capability leases with the repository, allowed ref family and expiry for each agent.',
     tag: 'Agent leases',
     caption: 'Every agent holds a scoped, expiring lease — never repository-wide access.',
+    View: LeasesMock,
   },
   {
-    src: asset('/product/forge-home.png'),
-    alt: 'Repository overview with the review queue, recent commits and the clone URL for a self-hosted instance.',
     tag: 'Repository',
-    caption: 'The forge you run yourself: repositories, review queue and clone URLs.',
+    caption: 'The forge you run yourself: review queue, recent commits and the clone URL.',
+    View: RepositoryMock,
   },
 ];
 
@@ -217,35 +223,28 @@ export default function Home() {
         </section>
 
         {/* ── Capture stage ────────────────────────────────────────────── */}
-        <section className="rw-stage" aria-label="Product screenshots">
+        <section className="rw-stage" aria-label="Product views">
           <div className="rw-stage__frame">
             <div className="rw-chrome">
               <span className="rw-chrome__dots" aria-hidden="true">
                 <i /> <i /> <i />
               </span>
-              <span className="rw-chrome__url">localhost:8080/acme/checkout-service/pull/41</span>
+              <span className="rw-chrome__url">http://localhost:8080</span>
             </div>
 
             <div
               className="rw-carousel__track"
               id="capture-track"
               role="group"
-              aria-label="Product screenshots"
+              aria-label="Product views"
               tabIndex={0}
             >
-              {SLIDES.map((slide) => (
-                <figure className="rw-slide" key={slide.tag}>
-                  <img
-                    src={slide.src}
-                    alt={slide.alt}
-                    width={1440}
-                    height={900}
-                    loading={slide.tag === 'Pull request' ? 'eager' : 'lazy'}
-                    decoding="async"
-                  />
+              {VIEWS.map(({ tag, caption, View }) => (
+                <figure className="rw-slide" key={tag}>
+                  <View />
                   <figcaption className="rw-slide__caption">
-                    <span className="rw-slide__tag">{slide.tag}</span>
-                    <span>{slide.caption}</span>
+                    <span className="rw-slide__tag">{tag}</span>
+                    <span>{caption}</span>
                     <span>Demo data, seeded locally</span>
                   </figcaption>
                 </figure>
@@ -255,8 +254,8 @@ export default function Home() {
 
           <Rail
             trackId="capture-track"
-            trackLabel="screenshot"
-            labels={SLIDES.map((slide) => slide.tag)}
+            trackLabel="view"
+            labels={VIEWS.map((view) => view.tag)}
           />
         </section>
 

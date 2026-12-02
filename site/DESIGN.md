@@ -140,8 +140,8 @@ Order is fixed unless a reader would notice the change:
 1. **Hero** — centred, mono eyebrow, display headline, standfirst, one ink pill
    and one quiet link, then a mono metadata line.
 2. **Capture stage** — full-bleed sky wash holding a browser-chrome frame with
-   the real Forge capture; dots and arrows below; captions state that the data
-   is seeded.
+   the Forge drawn in markup (`forge-mock.tsx`), not a screenshot; dots and
+   arrows below; captions state that the data is seeded.
 3. **Statement band** — off-white, eyebrow / copy / outline pill, with a
    terminal receipt as the art. The receipt repeats the install output so the
    sentence stays checkable.
@@ -213,6 +213,20 @@ the `prefers-reduced-motion` block, and the `@media print` block in
 ---
 
 ## Product captures
+
+The homepage does not ship screenshots. `site/components/marketing/forge-mock.tsx`
+renders three views as ordinary HTML — tables, headings, diff rows — so they
+reflow at 360px, keep their text selectable and stay readable by a screen reader.
+Each caption says `Demo data, seeded locally`; every value is invented; nothing
+calls the network. The diff tints are `color-mix` of `--success`/`--danger` and
+the status tokens come from `web/src/styles/tokens.css`.
+
+To change a view, edit the component and the `.rw-forge*` block in
+`landing.css`. Do not replace it with an image: an image cannot reflow, cannot be
+read aloud, and silently drifts from the product.
+
+The PNGs below predate this and are now used only by the docs and the Open Graph
+image (`site/app/layout.tsx`). They were captured with:
 
 ```bash
 bash scripts/capture/seed.sh /tmp/refweir-capture 18081

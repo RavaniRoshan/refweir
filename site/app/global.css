@@ -33,7 +33,10 @@
   --brass-hover: oklch(0.58 0.15 78);
   --brass-soft: oklch(0.95 0.045 85);
   --danger: oklch(0.55 0.21 27);
+  --danger-soft: oklch(0.95 0.035 27);
   --success: oklch(0.53 0.13 152);
+  --success-soft: oklch(0.95 0.03 152);
+  --warn: oklch(0.66 0.145 78);
 
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
