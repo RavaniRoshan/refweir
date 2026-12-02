@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"refweir.dev/internal/audit"
@@ -41,15 +42,23 @@ type Server struct {
 	leaseSecret []byte
 	leasePubKey ed25519.PublicKey
 	onPushHook  func(ctx context.Context, repoID, ownerSlug, repoName string)
+
+	// cfgMu guards leasePubKey and onPushHook, which are set at boot but read
+	// from request handlers while the server is already serving.
+	cfgMu sync.RWMutex
 }
 
 // SetPushHook registers a callback invoked after a successful git-receive-pack push.
 func (s *Server) SetPushHook(hook func(ctx context.Context, repoID, ownerSlug, repoName string)) {
+	s.cfgMu.Lock()
+	defer s.cfgMu.Unlock()
 	s.onPushHook = hook
 }
 
 // SetLeasePublicKey sets the Ed25519 public key used to verify asymmetric capability leases.
 func (s *Server) SetLeasePublicKey(pub ed25519.PublicKey) {
+	s.cfgMu.Lock()
+	defer s.cfgMu.Unlock()
 	s.leasePubKey = pub
 }
 
@@ -242,7 +251,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) getEnforcer() *agentlease.Enforcer {
-	return agentlease.NewEnforcer(s.leaseSecret, s.leasePubKey, func(repoID, leaseID string) bool {
+	s.cfgMu.RLock()
+	pub := s.leasePubKey
+	s.cfgMu.RUnlock()
+	return agentlease.NewEnforcer(s.leaseSecret, pub, func(repoID, leaseID string) bool {
 		revoked, _ := s.store.IsLeaseRevoked(context.Background(), repoID, leaseID)
 		return revoked
 	})
@@ -517,7 +529,12 @@ func (s *Server) execBackend(w http.ResponseWriter, r *http.Request, repoID, own
 	w.WriteHeader(statusCode)
 	_, _ = io.Copy(w, reader)
 	waitErr := cmd.Wait()
-	if subPath == "/git-receive-pack" && statusCode == http.StatusOK && waitErr == nil && s.onPushHook != nil {
-		s.onPushHook(r.Context(), repoID, ownerSlug, repoName)
+	if subPath == "/git-receive-pack" && statusCode == http.StatusOK && waitErr == nil {
+		s.cfgMu.RLock()
+		hook := s.onPushHook
+		s.cfgMu.RUnlock()
+		if hook != nil {
+			hook(r.Context(), repoID, ownerSlug, repoName)
+		}
 	}
 }
