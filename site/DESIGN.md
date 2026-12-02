@@ -26,7 +26,9 @@ Three surfaces:
 | Product semantics | `web/src/styles/theme.css` | shadcn-style aliases over the tokens |
 | Site tokens | `site/app/global.css` | the same values plus washes, type ramp, `--color-fd-*` |
 | Public styles | `site/app/landing.css` | the marketing grammar only (`.rw-*`) |
-| Marketing components | `site/components/marketing/` | header, footer, rail, reveal |
+| Marketing components | `site/components/marketing/` | header, footer, rail, reveal, review records |
+| Client marks | `site/components/marketing/brand-marks.tsx` | vendor glyphs for the integration tiles |
+| Demo records | `site/components/marketing/review-mocks.tsx` | the four interactive review records |
 | Fonts | `site/app/layout.tsx` | Mona Sans Variable, `standard.css` (weight + width axes) |
 | Claims gate | `site/scripts/audit-claims.mjs`, `internal/claims/coherence_test.go` | verifiable claims |
 
@@ -54,28 +56,31 @@ families so "blocked" can never be read as "accent".
 | `--brass` / `--warn` | `oklch(0.66 0.145 78)` | `oklch(0.82 0.13 78)` | stale, pending |
 | `--danger` | `oklch(0.55 0.21 27)` | `oklch(0.68 0.18 27)` | blocked, failed |
 
+The dark column belongs to the forge (`web/`) alone. The public site ships one
+theme and forces it in `site/components/provider.tsx`, so a reader's OS
+preference cannot change what the brand looks like.
+
 Contrast commitments: ink on the field is 17:1; `--text-2` is 6.4:1; white on
 `--signal` is 5.8:1; ink on `--wash-butter-3` is 15:1. `--signal-bright` is
 **never** used for body copy — only for display sizes where 3:1 is allowed.
+The 12px mono eyebrow and meta line sit at 4.58:1 on the field, above the 4.5
+AA floor for small text.
 
 ### Marketing washes (`site/` only)
 
 The forge never paints a wash; the public pages use five.
 
-| Token | Light | Dark | Used by |
-|---|---|---|---|
-| `--wash-band` | `oklch(0.984 0.0015 90)` | `oklch(0.175 0.004 260)` | statement band, mock bars |
-| `--wash-sky` | `oklch(0.928 0.043 232)` | `oklch(0.235 0.030 232)` | capture stage, closing CTA, lease panel |
-| `--wash-lilac` | `oklch(0.939 0.049 305)` | `oklch(0.245 0.032 305)` | band art, checks panel |
-| `--wash-cream` | `oklch(0.957 0.013 85)` | `oklch(0.230 0.008 85)` | diff panel |
-| `--wash-butter-1..4` | `oklch(0.964 0.145 108)` → `oklch(0.862 0.176 96)` | warm neutrals `oklch(0.215 0.006 85)` → `oklch(0.335 0.018 85)` | accordion steps, merge panel |
+| Token | Value | Used by |
+|---|---|---|
+| `--wash-band` | `oklch(0.984 0.0015 90)` | statement band, mock bars |
+| `--wash-sky` | `oklch(0.928 0.043 232)` | capture stage, closing CTA, lease panel |
+| `--wash-lilac` | `oklch(0.939 0.049 305)` | band art, checks panel |
+| `--wash-cream` | `oklch(0.957 0.013 85)` | diff panel |
+| `--wash-butter-1..4` | `oklch(0.964 0.145 108)` → `oklch(0.862 0.176 96)` | accordion steps, merge panel |
 
-The dark butter ramp is deliberately **neutral**: a saturated yellow at 25–35%
-lightness reads as olive against a near-black field. Dark keeps the step by
-value and leaves the colour identity to the accent, the tags and the diff
-states.
-
----
+A wash is a background, never a text colour: every wash carries `--text-1` or
+`--text-2` on top of it, which is why the butter ramp can run as saturated as
+it does.
 
 ## Type
 
@@ -102,12 +107,18 @@ palette are shared.
 
 ## Radii and measure
 
-Two radii and one exception:
+One radius per surface size, declared once and inherited, so corners line up
+wherever two of them meet.
 
-- `--pill: 999px` — buttons, tags, dots, chips.
-- `--card-radius: 24px` — captures, panels, accordion stack, art blocks.
-- Radius `0` — the client tile grid only. Squared tiles read as technical
-  plates next to rounded cards.
+| Token | Value | Surface |
+|---|---|---|
+| `--pill` | `999px` | buttons, tags, dots, the ref probes in the lease record |
+| `--card-radius` | `24px` | captures, panels, accordion stack, art blocks |
+| `--tile-radius` | `18px` | client tiles |
+| `--mock-radius` | `14px` | the four review records |
+
+Images inside the capture carousel use `calc(var(--card-radius) - 0.75rem)` so
+their corners sit concentrically inside the browser chrome.
 
 `--shell: 82rem` with `--gutter: 1.5rem` (4rem at ≥78rem). The forge keeps its
 own compact rhythm.
@@ -131,16 +142,22 @@ Order is fixed unless a reader would notice the change:
    `name` makes them exclusive without JavaScript.
 5. **Three-step numerals** — oversized figures joined by an accent hairline, a
    pill tag per step, then the two real commands.
-6. **Client tiles** — squared bordered plates naming only clients with a
-   tutorial in the docs.
+6. **Client tiles** — one plate per client, vendor mark above the name, naming
+   only clients with a tutorial in the docs. The marks identify a client a
+   reader is connecting; they are never arranged as a partnership wall.
 7. **Evidence rail** — horizontal scroll-snap; one pastel panel per step, each
    linking to the doc that specifies it.
 8. **Evidence grid** — five artefacts in the repository, not testimonials.
 9. **Closing CTA** — sky wash, right-aligned, headline in `--ink-blue`.
-10. **Footer** — near-black, four link columns, mono metadata row.
+10. **Footer** — near-black, four link columns (two on a phone), mono metadata
+    row, then an oversized `refweir` wordmark cropped by the footer edge. The
+    wordmark is decoration: `aria-hidden`, no pointer events, hidden in print.
 
 Rules: one accent per screen; every mock is labelled demo data; no metric
-counter, status widget, customer logo or quote until one exists.
+counter, status widget, customer logo or quote until one exists. The four
+records inside the accordion are controls, not pictures — see *Demo records*
+below — but each one renders its default state on the server, so the panels
+still read with JavaScript disabled.
 
 ---
 
@@ -148,15 +165,27 @@ counter, status widget, customer logo or quote until one exists.
 
 | Event | Treatment |
 |---|---|
-| hover / press / focus | 120–140ms colour; focus appears immediately |
+| hover / press / focus | 120–160ms colour; focus appears immediately |
 | link arrow | `translateX(2px)` on hover |
+| pill press | `scale(0.985)` on `:active` |
+| tile / panel lift | `translateY(-2px…-3px)` only under `(hover: hover)` |
+| hero entrance | five children rise 14px in sequence, 760ms, 60ms apart |
 | accordion | `grid-template-rows: 0fr → 1fr`, 220ms; plus rotates 180ms |
 | rail | native `scroll-snap`, `scrollTo` with `smooth` unless reduced motion |
+| active dot | width 6px → 18px, 200ms, so position reads without colour |
 | section reveal | `[data-reveal]` → opacity + 10px, 520ms, 40–80ms stagger |
+| reading progress | 2px hairline, `scaleX` driven by `scroll(root)`; hidden in print and reduced motion |
 | theme / header rule | scroll-driven CSS where supported, static fallback |
 
 Unknowns are never animated: no skeleton may imply data that has not arrived,
 and no transition may stand in for a successful write.
+
+The four demo records carry their own local motion, all of it 120–200ms and all
+of it reversible by the reader: the lease countdown ticks, the whitespace
+toggle moves its knob, the check rows take a selection ring, and the merge gate
+strikes through the blockers it has resolved. Under `prefers-reduced-motion`
+the global 1ms override flattens every one of them to an instant state change,
+which is correct — each control still reports its state in text.
 
 `[data-reveal]` is the only place where content starts invisible. Three guards
 make it visible without the observer: the `<noscript>` style block in the page,
@@ -184,6 +213,27 @@ bash scripts/capture/seed.sh /tmp/refweir-capture 18081
 Ten filenames resolve to five blobs (`repo-overview`, `agent-console`,
 `pr-checks`, `mcp-config`, `audit-log` are aliases). Do not treat them as ten
 screens, and do not caption a screenshot as live data.
+
+---
+
+## Demo records
+
+`site/components/marketing/review-mocks.tsx` holds four client components. Each
+answers one of the review questions by interaction rather than by illustration:
+
+| Record | Question | Interaction |
+|---|---|---|
+| `LeaseMock` | what was this agent allowed to change? | select a ref → the record says whether the lease covers it; the TTL counts down |
+| `DiffMock` | what actually changed? | an "Ignore whitespace" switch collapses the indentation-only lines and recomputes `+n −n` |
+| `ChecksMock` | what passed on this commit? | arrow-key radio group; the stale row explains which commit it ran on |
+| `MergeMock` | why is the merge allowed or blocked? | resolve each gate; the button enables only when all three pass |
+
+Every value is invented and the surrounding copy says so. No record may carry a
+real token, a real clone URL or a live host name, and none of them calls the
+network. The marks in `brand-marks.tsx` come from the vendors' published glyphs
+(simple-icons CC0, LobeHub for Cline) and are filled with `currentColor` so they
+inherit the tile. Attribution of compatibility only — never a claim of
+partnership.
 
 ---
 

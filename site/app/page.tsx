@@ -2,7 +2,16 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import './landing.css';
 import { CopyCommand } from '@/components/copy-command';
-import { IconArrowRight, IconArrowUpRight, IconCheck, IconX } from '@/components/icons';
+import { IconArrowRight, IconArrowUpRight } from '@/components/icons';
+import {
+  ClaudeMark,
+  ClineMark,
+  CodexMark,
+  CursorMark,
+  GitMark,
+  McpMark,
+} from '@/components/marketing/brand-marks';
+import { ChecksMock, DiffMock, LeaseMock, MergeMock } from '@/components/marketing/review-mocks';
 import { Rail } from '@/components/marketing/rail';
 import { Reveal } from '@/components/marketing/reveal';
 import { SiteFooter } from '@/components/marketing/site-footer';
@@ -95,12 +104,12 @@ const TRIO = [
 ];
 
 const CLIENTS = [
-  { name: 'Claude Code', href: '/docs/tutorials/claude-code/', note: 'MCP + Git' },
-  { name: 'Cursor', href: '/docs/tutorials/cursor/', note: 'MCP + Git' },
-  { name: 'Cline', href: '/docs/tutorials/cline/', note: 'MCP + Git' },
-  { name: 'Codex CLI', href: '/docs/tutorials/codex/', note: 'MCP + Git' },
-  { name: 'Any MCP client', href: '/docs/how-to/mcp-setup/', note: 'Setup guide' },
-  { name: 'Git over SSH', href: '/docs/how-to/git-transport/', note: 'Transport' },
+  { name: 'Claude Code', href: '/docs/tutorials/claude-code/', note: 'MCP + Git', mark: ClaudeMark },
+  { name: 'Cursor', href: '/docs/tutorials/cursor/', note: 'MCP + Git', mark: CursorMark },
+  { name: 'Cline', href: '/docs/tutorials/cline/', note: 'MCP + Git', mark: ClineMark },
+  { name: 'Codex CLI', href: '/docs/tutorials/codex/', note: 'MCP + Git', mark: CodexMark },
+  { name: 'Any MCP client', href: '/docs/how-to/mcp-setup/', note: 'Setup guide', mark: McpMark },
+  { name: 'Git over SSH', href: '/docs/how-to/git-transport/', note: 'Transport', mark: GitMark },
 ];
 
 const PANELS = [
@@ -173,6 +182,8 @@ export default function Home() {
       <a href="#main" className="rw-skip">
         Skip to content
       </a>
+
+      <div className="rw-progress" aria-hidden="true" />
 
       <SiteHeader />
       <Reveal />
@@ -287,7 +298,7 @@ export default function Home() {
         {/* ── Walkthrough ──────────────────────────────────────────────── */}
         <section className="rw-shell" id="walkthrough">
           <div className="rw-pair" id="features">
-            <div className="rw-hero__inner" style={{ justifyItems: 'start', gap: '1.25rem' }}>
+            <div className="rw-hero__inner rw-hero__inner--start">
               <p className="rw-eyebrow rw-eyebrow--rule">The review</p>
               <h2 className="rw-h2" data-reveal>
                 Agent access is a lease, not a login.
@@ -334,7 +345,7 @@ export default function Home() {
         {/* ── Three steps + install ────────────────────────────────────── */}
         <section className="rw-shell rw-trio" id="install">
           <div className="rw-trio__head">
-            <div className="rw-hero__inner" style={{ justifyItems: 'start', gap: '1.25rem' }}>
+            <div className="rw-hero__inner rw-hero__inner--start">
               <p className="rw-eyebrow rw-eyebrow--rule">Install</p>
               <h2 className="rw-h2" data-reveal>
                 Get to a first pull request in three steps
@@ -390,8 +401,8 @@ export default function Home() {
 
         {/* ── Client grid ──────────────────────────────────────────────── */}
         <section className="rw-shell rw-clients" id="clients">
-          <div className="rw-pair" style={{ paddingBottom: 0 }}>
-            <div className="rw-hero__inner" style={{ justifyItems: 'start', gap: '1.25rem' }}>
+          <div className="rw-pair">
+            <div className="rw-hero__inner rw-hero__inner--start">
               <p className="rw-eyebrow rw-eyebrow--rule">Clients</p>
               <h2 className="rw-h2" data-reveal>
                 Work with the tools you already use
@@ -412,7 +423,8 @@ export default function Home() {
                 data-reveal
                 style={delay(index * 40)}
               >
-                <span>
+                <client.mark className="rw-client__mark" />
+                <span className="rw-client__name">
                   {client.name}
                   <small>{client.note}</small>
                 </span>
@@ -423,8 +435,8 @@ export default function Home() {
 
         {/* ── Evidence panels ──────────────────────────────────────────── */}
         <section className="rw-shell rw-panels" id="evidence-panels">
-          <div className="rw-pair" style={{ paddingBottom: 0 }}>
-            <div className="rw-hero__inner" style={{ justifyItems: 'start', gap: '1.25rem' }}>
+          <div className="rw-pair">
+            <div className="rw-hero__inner rw-hero__inner--start">
               <p className="rw-eyebrow rw-eyebrow--rule">The flow</p>
               <h2 className="rw-h2" data-reveal>
                 From lease to merge
@@ -511,7 +523,7 @@ export default function Home() {
 
         {/* ── Evidence band ────────────────────────────────────────────── */}
         <section className="rw-shell rw-evidence" id="evidence">
-          <div className="rw-hero__inner" style={{ justifyItems: 'start', gap: '1.25rem' }}>
+          <div className="rw-hero__inner rw-hero__inner--start">
             <p className="rw-eyebrow rw-eyebrow--rule">In the open</p>
             <h2 className="rw-h2" data-reveal style={{ maxWidth: '22ch' }}>
               Claims come with their source
@@ -569,127 +581,3 @@ export default function Home() {
   );
 }
 
-/* ── Mock records ─────────────────────────────────────────────────────
-   Static HTML that mirrors the forge's own vocabulary. Every value is
-   labelled demo data in the surrounding copy. */
-
-function LeaseMock({ compact = false }: { compact?: boolean }) {
-  return (
-    <div className="rw-mock">
-      <div className="rw-mock__bar">
-        <span>lease</span>
-        <b>agl_7f3c…a91</b>
-        <span className="rw-tag rw-tag--pass" style={{ marginLeft: 'auto' }}>
-          active
-        </span>
-      </div>
-      <div className="rw-mock__body">
-        <dl className="rw-kv">
-          <dt>agent</dt>
-          <dd>claude-code · session 4c1e</dd>
-          <dt>repository</dt>
-          <dd>acme/checkout-service</dd>
-          <dt>allowed refs</dt>
-          <dd>refs/heads/agent/*</dd>
-          <dt>denied refs</dt>
-          <dd>refs/heads/main · refs/tags/*</dd>
-          {compact ? null : (
-            <>
-              <dt>issued by</dt>
-              <dd>r.ravani · admin</dd>
-            </>
-          )}
-        </dl>
-        <div className="rw-ttl">
-          <div className="rw-ttl__track">
-            <span className="rw-ttl__fill" />
-          </div>
-          <div className="rw-ttl__scale">
-            <span>issued 14:02</span>
-            <span>expires 15:02</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function DiffMock() {
-  return (
-    <div className="rw-diff">
-      <div className="rw-diff__head">
-        internal/review/gate.go · base 4c1e8a2 · head 9f2c1ab · merge-base 4c1e8a2
-      </div>
-      <div className="rw-diff__line" data-kind="meta">
-        <span className="rw-diff__n">41</span>
-        <span>{'func (g *Gate) Evaluate(ctx context.Context) Verdict {'}</span>
-      </div>
-      <div className="rw-diff__line" data-kind="del">
-        <span className="rw-diff__n">42</span>
-        <span>{'-  if len(g.reasons) == 0 {'}</span>
-      </div>
-      <div className="rw-diff__line" data-kind="del">
-        <span className="rw-diff__n">43</span>
-        <span>{'-    return Allow()'}</span>
-      </div>
-      <div className="rw-diff__line" data-kind="add">
-        <span className="rw-diff__n">42</span>
-        <span>{'+  if !g.headMatches(ctx) {'}</span>
-      </div>
-      <div className="rw-diff__line" data-kind="add">
-        <span className="rw-diff__n">43</span>
-        <span>{'+    return Blocked(ReasonStaleCheck, g.head)'}</span>
-      </div>
-      <div className="rw-diff__line" data-kind="meta">
-        <span className="rw-diff__n">44</span>
-        <span>{'  }'}</span>
-      </div>
-    </div>
-  );
-}
-
-function ChecksMock() {
-  return (
-    <ul className="rw-checks">
-      <li className="rw-check">
-        <span className="rw-check__dot rw-check__dot--pass" aria-hidden="true" />
-        <span className="rw-check__name">go test ./...</span>
-        <span className="rw-check__sha">9f2c1ab</span>
-        <span className="rw-tag rw-tag--pass">
-          <IconCheck style={{ width: '0.625rem', height: '0.625rem' }} /> passed
-        </span>
-      </li>
-      <li className="rw-check">
-        <span className="rw-check__dot rw-check__dot--pass" aria-hidden="true" />
-        <span className="rw-check__name">web build</span>
-        <span className="rw-check__sha">9f2c1ab</span>
-        <span className="rw-tag rw-tag--pass">passed</span>
-      </li>
-      <li className="rw-check">
-        <span className="rw-check__dot rw-check__dot--wait" aria-hidden="true" />
-        <span className="rw-check__name">lint</span>
-        <span className="rw-check__sha">3f8a1c0</span>
-        <span className="rw-tag rw-tag--wait">stale</span>
-      </li>
-    </ul>
-  );
-}
-
-function MergeMock() {
-  return (
-    <div className="rw-merge">
-      <p className="rw-merge__title">
-        <IconX style={{ width: '0.875rem', height: '0.875rem', color: 'var(--danger)' }} />
-        Merge blocked
-      </p>
-      <ul className="rw-merge__why">
-        <li>1 approving review required — 0 recorded</li>
-        <li>lint last passed on 3f8a1c0; head is 9f2c1ab</li>
-        <li>ruleset “protect main” requires linear history</li>
-      </ul>
-      <button type="button" className="rw-merge__button" disabled>
-        Merge pull request
-      </button>
-    </div>
-  );
-}

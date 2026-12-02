@@ -86,6 +86,10 @@ export function SiteFooter() {
           <span>Pure Go · zero CGO · one binary</span>
         </div>
       </div>
+
+      <div className="rw-footer__mark" aria-hidden="true">
+        <span>refweir</span>
+      </div>
     </footer>
   );
 }
