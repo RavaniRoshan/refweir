@@ -28,7 +28,7 @@ vi.mock('@/lib/api', async () => {
     ]),
     issueAgentLease: vi.fn().mockResolvedValue({
       id: 'lease-test-1',
-      token: 'agl_eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.dummy.sig',
+      token: 'agl_demo_token_0001',
       agentId: 'agent:refweir-worker',
       repoId: 'acme/rocket',
       refPrefixes: ['refs/heads/agent/'],
@@ -91,7 +91,7 @@ describe('AgentConsoleView Component', () => {
       expect(screen.getByText('Active Lease Credential')).toBeInTheDocument()
     })
 
-    expect(screen.getByText('agl_eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.dummy.sig')).toBeInTheDocument()
+    expect(screen.getByText('agl_demo_token_0001')).toBeInTheDocument()
   })
 
   it('switches to Tool Catalog tab and lists MCP primitives', async () => {

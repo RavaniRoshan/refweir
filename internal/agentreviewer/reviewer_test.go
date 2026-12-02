@@ -234,7 +234,7 @@ func TestAgentReviewer_FrontendAndAIKeyDetection(t *testing.T) {
 	c2, err := gs.WriteFiles(owner, repoName, "frontend-feat", []gitstore.FileChange{
 		{
 			Path:    "client.ts",
-			Content: "const apiKey = 'sk-proj-abc12345678901234567890xyz';\nconst compute = eval('2 + 2');\n",
+			Content: "const apiKey = 'sk-proj-abc12345678901234567890xyz';\nconst compute = eval('2 + 2');\n", // gitleaks:allow — fake key the reviewer's own scanner test must flag
 		},
 		{
 			Path:    "Component.tsx",

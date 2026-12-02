@@ -251,7 +251,7 @@ git clone http://localhost:8080/shiva/core-engine.git`,
         code: `REFWEIR_DATA_DIR=/var/lib/refweir
 REFWEIR_HTTP_ADDR=:8080
 REFWEIR_SSH_ADDR=:2222
-REFWEIR_JWT_SECRET=c9f7a82b3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcd
+REFWEIR_JWT_SECRET=replace-with-a-32-character-random-secret
 REFWEIR_LOG_FORMAT=json
 REFWEIR_ENABLE_BACKGROUND_REVIEWER=true`,
       },

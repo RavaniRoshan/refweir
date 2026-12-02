@@ -48,7 +48,7 @@ export interface ManagedLeaseRecord extends AgentLease {
 const INITIAL_MOCK_LEASES: ManagedLeaseRecord[] = [
   {
     id: 'lease-act-001',
-    token: 'agl_eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.worker1.sig',
+    token: 'agl_demo_token_0001',
     agentId: 'agent:refweir-autonomous-worker',
     repoId: 'acme/rocket',
     refPrefixes: ['refs/heads/agent/'],
@@ -58,7 +58,7 @@ const INITIAL_MOCK_LEASES: ManagedLeaseRecord[] = [
   },
   {
     id: 'lease-act-002',
-    token: 'agl_eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.reviewer.sig',
+    token: 'agl_demo_token_0002',
     agentId: 'agent:security-reviewer-bot',
     repoId: 'acme/rocket',
     refPrefixes: ['refs/heads/agent/review/'],
@@ -68,7 +68,7 @@ const INITIAL_MOCK_LEASES: ManagedLeaseRecord[] = [
   },
   {
     id: 'lease-act-003',
-    token: 'agl_eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.legacy.sig',
+    token: 'agl_demo_token_0003',
     agentId: 'agent:triage-daemon',
     repoId: 'acme/core-api',
     refPrefixes: ['refs/heads/agent/triage/'],
@@ -106,7 +106,7 @@ export const AgentConsoleView: React.FC = () => {
     details: 'Scoped HMAC capability lease issued for autonomous worker. Enforces strict isolation to agent/* branches.',
     status: 'active',
     allowedRefs: ['refs/heads/agent/*'],
-    token: 'agl_eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.worker1.sig',
+    token: 'agl_demo_token_0001',
   })
 
   // Timeline Filtering State

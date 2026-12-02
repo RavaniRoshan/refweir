@@ -366,7 +366,7 @@ func TestCapabilityLease_AuthorizationGating(t *testing.T) {
 		DataDir:    t.TempDir(),
 		PublicURL:  "http://127.0.0.1:8080",
 		GitURL:     "127.0.0.1:8080",
-		JWTSecret:  "test-lease-jwt-secret-key-12345",
+		JWTSecret:  "test-lease-secret-not-a-real-key-0000",
 	}
 	app, err := Open(cfg)
 	if err != nil {
