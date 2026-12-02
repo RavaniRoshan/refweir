@@ -9,9 +9,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"golang.org/x/crypto/ssh"
 	"refweir.dev/internal/config"
 	"refweir.dev/internal/store"
-	"golang.org/x/crypto/ssh"
 )
 
 func generateTestSSHAuthorizedKey(t *testing.T) string {

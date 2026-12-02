@@ -469,4 +469,3 @@ func (e *Engine) EvaluatePush(
 ) PushEvaluationResult {
 	return EvaluatePush(ctx, rulesets, defaultBranch, targetRef, actingUserID, actingAppID, isDeletion, isForcePush)
 }
-

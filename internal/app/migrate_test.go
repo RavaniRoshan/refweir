@@ -13,11 +13,11 @@ import (
 	"testing"
 	"time"
 
+	git "github.com/go-git/go-git/v6"
+	"github.com/go-git/go-git/v6/plumbing/object"
 	"refweir.dev/internal/config"
 	"refweir.dev/internal/store"
 	"refweir.dev/pkg/idgen"
-	git "github.com/go-git/go-git/v6"
-	"github.com/go-git/go-git/v6/plumbing/object"
 )
 
 // TestMigrateRequest_Validation verifies parameter validation for migration requests.

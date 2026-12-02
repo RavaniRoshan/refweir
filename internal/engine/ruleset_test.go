@@ -242,5 +242,3 @@ func TestEvaluatePush_DeletionsAndForcePushesBlocked(t *testing.T) {
 		t.Fatalf("expected normal push to be allowed when no pull_request rule, got %+v", resNormal)
 	}
 }
-
-

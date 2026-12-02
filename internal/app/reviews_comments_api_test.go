@@ -9,12 +9,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/go-git/go-git/v6/plumbing/object"
 	"refweir.dev/internal/app"
 	"refweir.dev/internal/config"
 	"refweir.dev/internal/gitstore"
 	"refweir.dev/internal/store"
 	"refweir.dev/pkg/idgen"
-	"github.com/go-git/go-git/v6/plumbing/object"
 )
 
 func TestCommentsReviewsAndAutoMergeAPI(t *testing.T) {

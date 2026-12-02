@@ -2138,7 +2138,9 @@ func (c *CLI) runAudit(args []string) error {
 		}
 
 		if outPath != "" {
-			if err := os.WriteFile(outPath, data, 0o644); err != nil {
+			// Audit exports can carry actor identities and redacted-but-sensitive
+			// records; keep them owner-only rather than world-readable.
+			if err := os.WriteFile(outPath, data, 0o600); err != nil {
 				return fmt.Errorf("write export file: %w", err)
 			}
 			fmt.Fprintf(c.Stdout, "Exported audit logs to %s (%d bytes)\n", outPath, len(data))

@@ -21,11 +21,11 @@ import (
 	"sync"
 	"time"
 
+	"golang.org/x/crypto/ssh"
 	"refweir.dev/internal/audit"
 	"refweir.dev/internal/gitstore"
 	"refweir.dev/internal/metrics"
 	"refweir.dev/internal/store"
-	"golang.org/x/crypto/ssh"
 )
 
 // Server is an embedded Git SSH server.

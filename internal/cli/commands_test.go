@@ -951,5 +951,3 @@ func TestCLI_RepoForkCommands(t *testing.T) {
 		t.Errorf("expected sync output in stdout: %s", stdout.String())
 	}
 }
-
-

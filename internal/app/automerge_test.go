@@ -688,4 +688,3 @@ func TestAutoMergeEngine_LinearHistoryRuleset(t *testing.T) {
 		t.Fatalf("expected PR to be successfully merged with squash under require_linear_history")
 	}
 }
-

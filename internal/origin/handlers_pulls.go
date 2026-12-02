@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/go-git/go-git/v6/plumbing/object"
 	"refweir.dev/internal/agentreviewer"
 	"refweir.dev/internal/auth"
 	"refweir.dev/internal/engine"
@@ -15,7 +16,6 @@ import (
 	"refweir.dev/internal/store"
 	"refweir.dev/pkg/idgen"
 	"refweir.dev/pkg/scopes"
-	"github.com/go-git/go-git/v6/plumbing/object"
 )
 
 // Scope requirements for pull requests.

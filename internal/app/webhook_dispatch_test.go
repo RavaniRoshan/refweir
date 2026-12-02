@@ -190,11 +190,11 @@ func TestWebhookDispatch_SSRFRejection(t *testing.T) {
 
 	// Direct attempt with AWS metadata IP
 	hook := &store.RepoWebhook{
-		ID:        "hook_ssrf_1",
-		RepoID:    repoID,
-		URL:       "http://169.254.169.254/latest/meta-data/",
-		Events:    `["push"]`,
-		Active:    true,
+		ID:     "hook_ssrf_1",
+		RepoID: repoID,
+		URL:    "http://169.254.169.254/latest/meta-data/",
+		Events: `["push"]`,
+		Active: true,
 	}
 
 	delivery, err := DispatchRepoWebhook(ctx, db, hook, "push", map[string]string{"ref": "refs/heads/main"})
@@ -278,4 +278,3 @@ func TestWebhookDispatcher_BackpressureDrop(t *testing.T) {
 		t.Fatalf("expected DroppedTotal() == 1, got %d", dispatcher.DroppedTotal())
 	}
 }
-

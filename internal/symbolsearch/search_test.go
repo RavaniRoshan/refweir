@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"refweir.dev/internal/gitstore"
 	"github.com/go-git/go-git/v6/plumbing/object"
+	"refweir.dev/internal/gitstore"
 )
 
 func author() object.Signature {
@@ -245,4 +245,3 @@ func TestSymbolSearch_SkipVendorAndLargeFiles(t *testing.T) {
 		t.Fatalf("expected exactly 1 result 'AppCoreFunc', got %d: %+v", len(results), results)
 	}
 }
-

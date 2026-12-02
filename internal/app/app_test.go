@@ -656,6 +656,3 @@ func TestApp_SyncForkEndpoint(t *testing.T) {
 		t.Errorf("expected merge_type 'fast-forward', got %q", res.MergeType)
 	}
 }
-
-
-

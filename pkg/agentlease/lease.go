@@ -278,4 +278,3 @@ func (e *Enforcer) AuthorizePush(token, repoID, ref string) (*Lease, error) {
 	}
 	return lease, nil
 }
-

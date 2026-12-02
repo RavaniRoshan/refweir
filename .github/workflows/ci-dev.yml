@@ -67,6 +67,11 @@ jobs:
       - name: Production bundle compilation
         run: npm run build
 
+      # Guards the Vite/Storybook adapter peer line (F01). A clean `npm ci` proves
+      # resolution; only a real build proves the addon/framework config still works.
+      - name: Storybook static build
+        run: npm run build-storybook
+
   site-dev:
     name: Marketing & Docs Verification
     runs-on: ubuntu-latest

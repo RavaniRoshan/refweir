@@ -215,4 +215,3 @@ func TestAgentLease_Enforcer(t *testing.T) {
 		t.Errorf("expected ErrRevokedLease after revocation, got %v", err)
 	}
 }
-

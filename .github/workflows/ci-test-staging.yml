@@ -104,6 +104,19 @@ jobs:
       - name: Run first-run bootstrap verification
         run: ./scripts/test_first_run.sh
 
+      # Link checks run before the lifecycle smoke so broken first-party URLs are
+      # reported before a daemon-level failure can mask them.
+      - name: Check deterministic links and anchors (no network)
+        run: ./scripts/check-links.sh --no-external
+
+      - name: Check published external link reachability
+        run: ./scripts/check-links.sh
+
+      # Non-published research/planning notes rot by design; report, never gate.
+      - name: Report archival note links (non-published, non-gating)
+        continue-on-error: true
+        run: ./scripts/check-links.sh --archival
+
       - name: Run lifecycle smoke test
         run: ./scripts/smoke_test_lifecycle.sh
 
@@ -112,6 +125,3 @@ jobs:
 
       - name: Verify quickstart script consistency
         run: ./scripts/check_quickstart_consistency.sh
-
-      - name: Run published markdown link checker
-        run: ./scripts/check-links.sh

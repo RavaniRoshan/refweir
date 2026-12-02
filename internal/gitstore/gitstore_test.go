@@ -395,6 +395,3 @@ func TestStore_SyncFork(t *testing.T) {
 		t.Errorf("expected upstream_only.txt to be merged into fork, err=%v, data=%q", err, string(dataUpstream))
 	}
 }
-
-
-

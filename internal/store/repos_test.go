@@ -246,4 +246,3 @@ func TestRepo_Forks(t *testing.T) {
 		t.Fatalf("expected 1 fork with ID %s, got %v", forkRepo.ID, forks)
 	}
 }
-

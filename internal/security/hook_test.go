@@ -186,4 +186,3 @@ func TestPreReceiveHook_RulesetEvaluation(t *testing.T) {
 		t.Fatalf("unexpected stderr output: %s", stderrDel.String())
 	}
 }
-

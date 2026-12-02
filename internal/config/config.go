@@ -76,9 +76,10 @@ func Load() (Config, error) {
 
 	var tomlMap map[string]map[string]string
 	cfgPath := getEnv("REFWEIR_CONFIG", "refweir.toml")
+	// #nosec G304 -- operator-supplied configuration path, not request input
 	if data, err := os.ReadFile(cfgPath); err == nil {
 		tomlMap = parseSimpleTOML(string(data))
-	} else if data, err := os.ReadFile(filepath.Join(dataDir, "refweir.toml")); err == nil {
+	} else if data, err := os.ReadFile(filepath.Join(dataDir, "refweir.toml")); err == nil { // #nosec G304 -- data directory is operator-supplied
 		tomlMap = parseSimpleTOML(string(data))
 	}
 
@@ -123,7 +124,7 @@ func Load() (Config, error) {
 	leasePubVal := getVal("REFWEIR_LEASE_PUBKEY", "agentlease", "pubkey", "")
 	if leasePubVal == "" {
 		if pubFile := getVal("REFWEIR_LEASE_PUBKEY_FILE", "agentlease", "pubkey_file", ""); pubFile != "" {
-			if data, err := os.ReadFile(pubFile); err == nil {
+			if data, err := os.ReadFile(pubFile); err == nil { // #nosec G304 -- operator-supplied public key path
 				leasePubVal = string(data)
 			}
 		}

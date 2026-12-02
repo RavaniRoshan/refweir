@@ -1266,5 +1266,3 @@ func TestMCP_ForkTools(t *testing.T) {
 		t.Fatalf("expected merge_type in sync_fork result, got: %s", syncContent)
 	}
 }
-
-

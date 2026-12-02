@@ -475,4 +475,3 @@ func TestGitTransport_PushEventHookTriggered(t *testing.T) {
 		t.Fatal("timed out waiting for OnPushHook to be called after git push")
 	}
 }
-

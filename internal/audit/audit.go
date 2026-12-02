@@ -246,7 +246,7 @@ func (l *Logger) FilterAdvanced(actor, action string, severity Severity, since, 
 // ReadLogFile reads an append-only JSON-lines audit log from disk and returns matching events,
 // ordered newest-first.
 func ReadLogFile(filePath string, actor, action string, severity Severity, since, until time.Time, limit int) ([]Event, error) {
-	f, err := os.Open(filePath) // #nosec G304 -- path comes from operator configuration
+	f, err := os.Open(filePath) // #nosec G304 G703 -- path is the operator-set REFWEIR_AUDIT_LOG, never request input
 	if err != nil {
 		return nil, err
 	}

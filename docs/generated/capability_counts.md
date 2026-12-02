@@ -6,7 +6,7 @@ Derived from source at the current commit. CI fails when this file drifts.
 
 | Capability | Count | Derived from |
 | :--- | ---: | :--- |
-| MCP tools | 46 | `internal/mcp.BuiltinTools()` |
-| HTTP route patterns | 128 | `mux.Handle*` registrations in `internal/app` and `internal/origin` |
-| Go packages | 36 | `go list ./...` |
-| Frontend test files | 52 | `web/src/**/*.test.{ts,tsx}` |
+| MCP tools | 58 | `internal/mcp.BuiltinTools()` |
+| HTTP route patterns | 139 | `mux.Handle*` registrations in `internal/app` and `internal/origin` |
+| Go packages | 38 | `go list ./...` |
+| Frontend test files | 54 | `web/src/**/*.test.{ts,tsx}` |

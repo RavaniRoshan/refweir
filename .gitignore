@@ -34,6 +34,7 @@ site/out/
 site/tsconfig.tsbuildinfo
 web/node_modules/
 web/dist/
+web/storybook-static/
 
 # IDE and OS files
 .DS_Store
@@ -48,7 +49,9 @@ tmp/
 scratch/
 
 # Local agent skills
-.agents/
+.agents/*
+!.agents/skills/
+!.agents/skills/**
 skills-lock.json
 
 # Internal, non-published notes

@@ -1,3 +1,19 @@
 # Gitleaks ignore list for benign historical test fixtures and documentation examples
 ac5c139cbfaed004940f6315d93fcfbf62598e6c:scripts/smoke_test_lifecycle.sh:private-key:185
 c280fad557b64995e4ab3f20ff55de023ad5462f:deploy/terraform-provider-refweir/README.md:generic-api-key:23
+
+# Triage 2026-12-01 (R00 / F02). Five historical `generic-api-key` hits, each
+# verified by inspection to be a synthetic fixture or documentation example:
+#   06739e14 internal/app/app_test.go          test-local placeholder secret
+#   c8b4b36a docsData.ts                       embedded-docs example JWT secret (not a key)
+#   832a9dec AgentConsoleView.tsx              synthetic demo lease token (F03 demo data)
+#   631afdbb configuration.mdx                 literal example "min-32-character-secret…"
+#   bb1f28a7 reviewer_test.go                  fake provider key for the reviewer's own scanner test
+# Path-wide allowlisting is deliberately avoided so a real credential in these
+# files still fails. Replacing the demo values with unmistakable placeholders is
+# tracked under R01 (F03) and R08D; the history entries remain until then.
+06739e1432f820861bc3885ee29fa47646f093b5:internal/app/app_test.go:generic-api-key:315
+c8b4b36aee51e8a1bb6151ef88488a9f6ac9123d:web/src/components/views/docs/docsData.ts:generic-api-key:260
+832a9dec1a93ff2b0a49f8c586f6184832d439ae:web/src/components/views/AgentConsoleView.tsx:generic-api-key:68
+631afdbba8b36abaa35cea030934205e074197fd:site/content/docs/reference/configuration.mdx:generic-api-key:41
+bb1f28a7a8f0ae36d6500ebe369e8c6c1c7ac709:internal/agentreviewer/reviewer_test.go:generic-api-key:237

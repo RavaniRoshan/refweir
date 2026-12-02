@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"refweir.dev/pkg/idgen"
 	"golang.org/x/crypto/ssh"
+	"refweir.dev/pkg/idgen"
 )
 
 // SSHCertificateAuthority represents an authorized SSH certificate authority.

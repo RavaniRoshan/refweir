@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"refweir.dev/pkg/idgen"
 	"golang.org/x/crypto/ssh"
+	"refweir.dev/pkg/idgen"
 )
 
 // RepoDeployKey represents an SSH public key granted read or read-write access to a specific repository.
