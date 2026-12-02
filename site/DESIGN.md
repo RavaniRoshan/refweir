@@ -150,13 +150,17 @@ Order is fixed unless a reader would notice the change:
    `name` makes them exclusive without JavaScript.
 5. **Three-step numerals** — oversized figures joined by an accent hairline, a
    pill tag per step, then the two real commands.
-6. **Client tiles** — one plate per client, vendor mark above the name, naming
-   only clients with a tutorial in the docs. The marks identify a client a
-   reader is connecting; they are never arranged as a partnership wall.
+6. **Client band** — one full-bleed cobalt field (`--patina`): a centred
+   statement in four lines, then the clients as monochrome marks on a
+   2 / 3 / 6-column grid, vendor mark above an uppercase mono name, each
+   linking to the tutorial that exists. It names only clients with a doc, and a
+   mono line beneath says there is no customer relationship and no vendor
+   endorsement. It is never arranged or worded as a partnership wall.
 7. **Evidence rail** — horizontal scroll-snap; one pastel panel per step, each
    linking to the doc that specifies it.
 8. **Evidence grid** — five artefacts in the repository, not testimonials.
-9. **Team** — the page's one deep-blue band (`--ink-blue`), holding a
+9. **Team** — a deep-blue band (`--ink-blue`), the darker sibling of the
+   cobalt client band, holding a
    statement top-left and a single portrait card on the right. The portrait is
    the owner's own avatar duotoned with `mix-blend-mode: luminosity`, so it
    takes the band's hue and keeps its own luminance. Name, role and bio sit

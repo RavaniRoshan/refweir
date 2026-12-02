@@ -398,37 +398,34 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── Client grid ──────────────────────────────────────────────── */}
-        <section className="rw-shell rw-clients" id="clients">
-          <div className="rw-pair">
-            <div className="rw-hero__inner rw-hero__inner--start">
-              <p className="rw-eyebrow rw-eyebrow--rule">Clients</p>
-              <h2 className="rw-h2" data-reveal>
-                Work with the tools you already use
-              </h2>
-            </div>
-            <p className="rw-lead rw-pair__lead" data-reveal>
-              Agents reach Refweir two ways: an MCP endpoint for repository operations, and plain
-              Git over SSH for the clone and push. Each client below has a tested path.
-            </p>
-          </div>
+        {/* ── Client band ──────────────────────────────────────────────── */}
+        <section className="rw-clients" id="clients">
+          <div className="rw-shell rw-clients__inner">
+            <h2 className="rw-clients__statement" data-reveal>
+              Any client that speaks MCP or plain Git works here. It clones a branch, pushes
+              inside a lease, and opens a pull request — never a push to main.
+            </h2>
 
-          <div className="rw-clients__grid">
-            {CLIENTS.map((client, index) => (
-              <Link
-                key={client.name}
-                href={client.href}
-                className="rw-client"
-                data-reveal
-                style={delay(index * 40)}
-              >
-                <client.mark className="rw-client__mark" />
-                <span className="rw-client__name">
-                  {client.name}
-                  <small>{client.note}</small>
-                </span>
-              </Link>
-            ))}
+            <ul className="rw-clients__grid">
+              {CLIENTS.map((client, index) => (
+                <li key={client.name}>
+                  <Link
+                    href={client.href}
+                    className="rw-client"
+                    aria-label={`${client.name} — ${client.note}`}
+                    data-reveal
+                    style={delay(index * 40)}
+                  >
+                    <client.mark className="rw-client__mark" />
+                    <span className="rw-client__name">{client.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            <p className="rw-clients__note" data-reveal style={delay(260)}>
+              Each has a tested setup guide. No customer relationship, no vendor endorsement.
+            </p>
           </div>
         </section>
 
