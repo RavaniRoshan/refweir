@@ -156,14 +156,20 @@ Order is fixed unless a reader would notice the change:
 7. **Evidence rail** — horizontal scroll-snap; one pastel panel per step, each
    linking to the doc that specifies it.
 8. **Evidence grid** — five artefacts in the repository, not testimonials.
-9. **Questions** — six numbered rows as an exclusive `<details>` accordion: the
+9. **Team** — the page's one deep-blue band (`--ink-blue`), holding a
+   statement top-left and a single portrait card on the right. The portrait is
+   the owner's own avatar duotoned with `mix-blend-mode: luminosity`, so it
+   takes the band's hue and keeps its own luminance. Name, role and bio sit
+   below the frame, with links to the profile the facts came from. No invented
+   illustration of a person, no "trusted by" wall.
+10. **Questions** — six numbered rows as an exclusive `<details>` accordion: the
    open row inverts to ink with a cobalt index chip, and a sticky ink card
    carries the release number in large mono with one filled and one outline
    pill. Numbering is the point: a reader can see how much is being asked. The
    card is the only price-panel-shaped object on the page, and it carries a
    version rather than a price.
-10. **Closing CTA** — sky wash, right-aligned, headline in `--ink-blue`.
-11. **Footer** — near-black, four link columns (two on a phone), mono metadata
+11. **Closing CTA** — sky wash, right-aligned, headline in `--ink-blue`.
+12. **Footer** — near-black, four link columns (two on a phone), mono metadata
     row, then an oversized `refweir` wordmark cropped by the footer edge. The
     wordmark is decoration: `aria-hidden`, no pointer events, hidden in print.
 

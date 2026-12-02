@@ -17,6 +17,7 @@ import { Rail } from '@/components/marketing/rail';
 import { Reveal } from '@/components/marketing/reveal';
 import { SiteFooter } from '@/components/marketing/site-footer';
 import { SiteHeader } from '@/components/marketing/site-header';
+import { Team } from '@/components/marketing/team';
 import { asset } from '@/lib/asset';
 
 export const metadata: Metadata = {
@@ -552,6 +553,8 @@ export default function Home() {
             ))}
           </div>
         </section>
+
+        <Team />
 
         <Faq />
 

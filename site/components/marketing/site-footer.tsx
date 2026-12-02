@@ -30,6 +30,7 @@ const columns = [
       { label: 'Architecture', href: '/docs/architecture/' },
       { label: 'Release status', href: '/docs/development/status/' },
       { label: 'Overview', href: '/docs/overview/' },
+      { label: 'Team', href: '/#team' },
       { label: 'Releases', href: `${GitHubUrl}/releases` },
       { label: 'Source', href: GitHubUrl },
     ],
