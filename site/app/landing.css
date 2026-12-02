@@ -639,7 +639,7 @@
   padding: 0.1875rem 0.5rem;
   border-radius: var(--pill);
   background: var(--patina-soft);
-  color: var(--patina);
+  color: var(--patina-bright);
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -787,7 +787,7 @@
   padding: 0.0625rem 0.375rem;
   border-radius: var(--pill);
   background: var(--patina-soft);
-  color: var(--patina);
+  color: var(--patina-bright);
   font-family: var(--font-mono);
   font-size: 0.5625rem;
   font-weight: 500;
@@ -919,7 +919,7 @@
 }
 
 .rw-forge__tabs span[data-active] {
-  border-bottom-color: var(--patina);
+  border-bottom-color: var(--patina-bright);
   color: var(--text-1);
   font-weight: 600;
 }
@@ -1192,7 +1192,7 @@
 .rw-forge__link {
   padding-bottom: 0.0625rem;
   border-bottom: 1px solid color-mix(in oklab, var(--patina) 40%, transparent);
-  color: var(--patina);
+  color: var(--patina-bright);
   font-size: 0.625rem;
 }
 
@@ -1430,7 +1430,7 @@
 }
 
 .rw-forge__commits code {
-  color: var(--patina);
+  color: var(--patina-bright);
   font-size: 0.5625rem;
 }
 
@@ -1486,7 +1486,7 @@
 }
 
 .rw-forge__events b[data-tone='warn'] {
-  color: var(--warn);
+  color: var(--warn-ink);
 }
 
 .rw-forge__events > li > span {
@@ -1541,7 +1541,7 @@
 }
 
 .rw-forge__branches li > span:nth-of-type(1)[data-tone='warn'] {
-  color: var(--warn);
+  color: var(--warn-ink);
 }
 
 .rw-forge__branches li > span:nth-of-type(2),
@@ -1750,7 +1750,7 @@
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: color-mix(in oklab, var(--text-1) 62%, transparent);
+  color: color-mix(in oklab, var(--text-1) 70%, transparent);
 }
 
 .rw-step__plus {
@@ -1921,7 +1921,7 @@
 
 .rw-tag--wait {
   background: color-mix(in oklab, var(--brass) 20%, var(--slab));
-  color: color-mix(in oklab, var(--brass) 62%, var(--text-1));
+  color: color-mix(in oklab, var(--brass) 42%, var(--text-1));
 }
 
 .rw-tag--neutral {
@@ -1931,7 +1931,7 @@
 
 .rw-tag--accent {
   background: var(--patina-soft);
-  color: var(--patina);
+  color: var(--patina-bright);
 }
 
 /* check rows */
@@ -2134,6 +2134,10 @@
 .rw-install__step {
   display: grid;
   gap: 0.625rem;
+  /* Without this the step's min-content width is the un-broken command, so in
+     the two-column layout the pill grows past its column and its copy button
+     lands on top of the next command. */
+  min-width: 0;
 }
 
 .rw-install__label {
@@ -2213,7 +2217,7 @@
   font-stretch: 108%;
   letter-spacing: -0.04em;
   line-height: 1;
-  color: var(--patina);
+  color: var(--patina-bright);
 }
 
 .rw-trio__index::after {
@@ -2683,7 +2687,7 @@
   font-size: 0.625rem;
   font-weight: 500;
   letter-spacing: 0.16em;
-  color: color-mix(in oklab, var(--text-1) 60%, transparent);
+  color: color-mix(in oklab, var(--text-1) 78%, transparent);
 }
 
 .rw-panel__title {
@@ -2805,7 +2809,7 @@
    and keeps its own luminance — a plate on the page rather than a photo on it. */
 .rw-team {
   background: var(--ink-blue);
-  color: var(--slab);
+  color: var(--patina-ink);
   padding-block: 5.5rem;
 }
 
@@ -2815,7 +2819,7 @@
 }
 
 .rw-team__eyebrow {
-  color: color-mix(in oklab, var(--slab) 68%, transparent);
+  color: color-mix(in oklab, var(--patina-ink) 68%, transparent);
 }
 
 .rw-team__title {
@@ -2834,7 +2838,7 @@
   max-width: 34rem;
   font-size: 1rem;
   line-height: 1.6;
-  color: color-mix(in oklab, var(--slab) 76%, transparent);
+  color: color-mix(in oklab, var(--patina-ink) 76%, transparent);
 }
 
 .rw-team__person {
@@ -2847,9 +2851,9 @@
 .rw-team__frame {
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border: 1px solid color-mix(in oklab, var(--slab) 30%, transparent);
+  border: 1px solid color-mix(in oklab, var(--patina-ink) 30%, transparent);
   border-radius: var(--card-radius);
-  background: color-mix(in oklab, var(--slab) 11%, transparent);
+  background: color-mix(in oklab, var(--patina-ink) 11%, transparent);
 }
 
 .rw-team__frame img {
@@ -2881,7 +2885,7 @@
   gap: 0.5rem;
   margin: 0;
   font-size: 0.9375rem;
-  color: color-mix(in oklab, var(--slab) 82%, transparent);
+  color: color-mix(in oklab, var(--patina-ink) 82%, transparent);
 }
 
 .rw-team__dot {
@@ -2889,14 +2893,14 @@
   height: 0.375rem;
   flex: none;
   border-radius: 50%;
-  background: var(--slab);
+  background: var(--patina-ink);
 }
 
 .rw-team__bio {
   margin: 0.375rem 0 0;
   font-size: 0.9375rem;
   line-height: 1.65;
-  color: color-mix(in oklab, var(--slab) 78%, transparent);
+  color: color-mix(in oklab, var(--patina-ink) 78%, transparent);
 }
 
 .rw-team__links {
@@ -2909,7 +2913,7 @@
 }
 
 .rw-team__links a {
-  border-bottom: 1px solid color-mix(in oklab, var(--slab) 38%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--patina-ink) 38%, transparent);
   padding-bottom: 0.125rem;
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -2920,7 +2924,7 @@
 }
 
 .rw-team__links a:hover {
-  border-bottom-color: var(--slab);
+  border-bottom-color: var(--patina-ink);
 }
 
 @media (min-width: 62rem) {
@@ -2986,8 +2990,8 @@
 }
 
 .rw-faq__item[open] {
-  background: var(--text-1);
-  border-color: var(--text-1);
+  background: var(--inverse-bg);
+  border-color: var(--inverse-bg);
 }
 
 .rw-faq__item > summary {
@@ -3032,7 +3036,7 @@
 
 .rw-faq__item[open] .rw-faq__num {
   background: var(--patina);
-  border-color: var(--patina);
+  border-color: var(--patina-bright);
   color: var(--patina-ink);
 }
 
@@ -3046,7 +3050,7 @@
 }
 
 .rw-faq__item[open] .rw-faq__q {
-  color: var(--slab);
+  color: var(--inverse-ink);
 }
 
 /* Plus that loses its vertical bar: one bar rotates into the other. */
@@ -3079,7 +3083,7 @@
 
 .rw-faq__item[open] .rw-faq__toggle::before,
 .rw-faq__item[open] .rw-faq__toggle::after {
-  background: var(--slab);
+  background: var(--inverse-ink);
 }
 
 .rw-faq__item[open] .rw-faq__toggle::after {
@@ -3121,7 +3125,7 @@
 }
 
 .rw-faq__item[open] .rw-faq__a {
-  color: color-mix(in oklab, var(--slab) 78%, transparent);
+  color: color-mix(in oklab, var(--inverse-ink) 78%, transparent);
 }
 
 .rw-faq__link {
@@ -3130,15 +3134,20 @@
   gap: 0.375rem;
   margin-top: 0.875rem;
   padding-bottom: 0.125rem;
-  border-bottom: 1px solid color-mix(in oklab, var(--slab) 34%, transparent);
-  color: var(--slab);
+  border-bottom: 1px solid color-mix(in oklab, var(--patina-bright) 40%, transparent);
+  color: var(--patina-bright);
   font-size: 0.875rem;
   text-decoration: none;
   transition: border-color 140ms var(--ease-out);
 }
 
+.rw-faq__item[open] .rw-faq__link {
+  color: var(--inverse-ink);
+  border-bottom-color: color-mix(in oklab, var(--inverse-ink) 34%, transparent);
+}
+
 .rw-faq__link:hover {
-  border-bottom-color: var(--slab);
+  border-bottom-color: var(--inverse-ink);
 }
 
 .rw-faq__link .rw-pill__arrow {
@@ -3151,8 +3160,8 @@
   gap: 0.75rem;
   padding: 1.75rem;
   border-radius: var(--card-radius);
-  background: var(--text-1);
-  color: var(--slab);
+  background: var(--inverse-bg);
+  color: var(--inverse-ink);
   align-content: start;
 }
 
@@ -3163,7 +3172,7 @@
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: color-mix(in oklab, var(--slab) 58%, transparent);
+  color: color-mix(in oklab, var(--inverse-ink) 58%, transparent);
 }
 
 .rw-faq__card-figure {
@@ -3173,7 +3182,7 @@
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1;
-  color: var(--patina-bright);
+  color: var(--inverse-accent);
 }
 
 .rw-faq__card-note {
@@ -3181,33 +3190,33 @@
   max-width: 28ch;
   font-size: 0.875rem;
   line-height: 1.6;
-  color: color-mix(in oklab, var(--slab) 72%, transparent);
+  color: color-mix(in oklab, var(--inverse-ink) 72%, transparent);
 }
 
 .rw-faq__card .rw-pill {
-  --pill-bg: var(--slab);
-  --pill-ink: var(--text-1);
-  --pill-line: var(--slab);
+  --pill-bg: var(--inverse-ink);
+  --pill-ink: var(--inverse-bg);
+  --pill-line: var(--inverse-ink);
 
   width: 100%;
   margin-top: 0.5rem;
 }
 
 .rw-faq__card .rw-pill:hover {
-  --pill-bg: color-mix(in oklab, var(--slab) 86%, var(--text-1));
-  --pill-line: color-mix(in oklab, var(--slab) 86%, var(--text-1));
+  --pill-bg: color-mix(in oklab, var(--inverse-ink) 86%, var(--text-1));
+  --pill-line: color-mix(in oklab, var(--inverse-ink) 86%, var(--text-1));
 }
 
 .rw-faq__card .rw-pill--outline {
   --pill-bg: transparent;
-  --pill-ink: var(--slab);
-  --pill-line: color-mix(in oklab, var(--slab) 34%, transparent);
+  --pill-ink: var(--inverse-ink);
+  --pill-line: color-mix(in oklab, var(--inverse-ink) 34%, transparent);
 }
 
 .rw-faq__card .rw-pill--outline:hover {
-  --pill-bg: var(--slab);
-  --pill-ink: var(--text-1);
-  --pill-line: var(--slab);
+  --pill-bg: var(--inverse-ink);
+  --pill-ink: var(--inverse-bg);
+  --pill-line: var(--inverse-ink);
 }
 
 .rw-faq__card .rw-pill .rw-pill__arrow {
@@ -3248,7 +3257,7 @@
   font-weight: 760;
   font-stretch: 108%;
   letter-spacing: -0.035em;
-  color: var(--ink-blue);
+  color: var(--cta-ink);
   max-width: 16ch;
 }
 
@@ -3257,7 +3266,7 @@
   max-width: 30rem;
   font-size: var(--t-lead);
   line-height: 1.45;
-  color: var(--ink-blue);
+  color: var(--cta-ink);
 }
 
 .rw-cta__note {
@@ -3265,7 +3274,7 @@
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   letter-spacing: 0.06em;
-  color: color-mix(in oklab, var(--ink-blue) 78%, var(--text-1));
+  color: color-mix(in oklab, var(--cta-ink) 72%, transparent);
 }
 
 @media (min-width: 62rem) {
@@ -3578,6 +3587,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  min-width: 0;
   gap: 0.5rem 0.75rem;
   padding: 0.625rem 0.625rem 0.625rem 0.875rem;
   border: 1px solid var(--hairline);
@@ -3979,7 +3989,7 @@
 }
 
 .rw-switch[aria-checked='true'] .rw-switch__track {
-  border-color: var(--patina);
+  border-color: var(--patina-bright);
   background: var(--patina);
 }
 

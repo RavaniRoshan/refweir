@@ -4,12 +4,12 @@ import SearchDialog from '@/components/search';
 import { RootProvider } from 'fumadocs-ui/provider/next';
 import type { ReactNode } from 'react';
 
-/* The public site is light-only, the way a printed manual is. Forcing the
-   theme here (rather than styling a dark variant nobody can reach) keeps the
-   marketing pages, the docs and the search dialog on one surface, so a
-   reader's OS preference cannot change what the brand looks like. The forge
+/* The site now follows the device: dark by default, light for a reader whose
+   system asks for it. The tokens do the work in `global.css`; this switch
+   only lets Fumadocs pick the matching half of its own theme so the docs
+   chrome, the search dialog and the marketing pages never disagree. The forge
    in web/ keeps its own System/Light/Dark control. */
-const theme = { forcedTheme: 'light', enableSystem: false, enableColorScheme: true } as const;
+const theme = { enableSystem: true, enableColorScheme: true } as const;
 
 export function Provider({ children }: { children: ReactNode }) {
   return (

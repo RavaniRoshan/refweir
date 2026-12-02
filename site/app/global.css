@@ -1,42 +1,66 @@
+@import url("https://fonts.googleapis.com/css2?family=Michroma&display=swap");
 @import 'tailwindcss';
+@import "./originkit-section-theme.css";
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
 
 /* ─── Refweir design system (see DESIGN.md) ─────────────────────────────
-   One palette for the landing, the docs, and the product. The values below
-   mirror web/src/styles/tokens.css byte for byte: warm-neutral structure,
-   one cobalt accent, status colours in their own hue families. The public
-   site is light-only and forces its theme in components/provider.tsx; the
-   forge in web/ carries its own dark block. The wash and type variables
-   further down are marketing-only — the forge never paints a wash, but it
-   shares every other value. */
+   One palette for the landing, the docs, and the product. The five brand
+   values are the owner's design system verbatim, in OKLab:
+
+     text        oklab(19.05% -0.013 -0.030)
+     background  oklab(96.89% -0.006 -0.010)
+     primary     oklab(39.51% -0.028 -0.100)
+     secondary   oklab(73.69%  0.080  0.070)
+     accent      oklab(78.14% -0.087  0.150)
+
+   The site is dark-first. `:root` holds the dark translation of those values
+   and `@media (prefers-color-scheme: light)` restores the literal palette, so
+   a device that asks for light gets it and everything else gets the dark
+   surface. Nothing below reads the media query: components only ever read the
+   semantic tokens, which is what keeps both modes one system instead of two
+   themes. The forge in web/ keeps its own System/Light/Dark control. */
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --canvas: oklch(0.972 0.002 90);
-  --slab: oklch(1 0 0);
-  --raised: oklch(0.955 0.002 90);
-  --hairline: oklch(0.898 0.002 90);
-  --text-1: oklch(0.18 0 0);
-  --text-2: oklch(0.50 0 0);
-  --text-3: oklch(0.545 0 0);
+  /* Neutrals — the brand text value used as the dark field, with its hue
+     carried rather than flattened to grey. */
+  --canvas: oklab(19.05% -0.013 -0.03);
+  --slab: oklab(22.4% -0.013 -0.028);
+  --raised: oklab(25.2% -0.012 -0.026);
+  --hairline: oklab(100% 0 0 / 0.13);
+  --text-1: oklab(96.89% -0.006 -0.01);
+  --text-2: oklab(75.5% -0.008 -0.016);
+  --text-3: oklab(70.5% -0.008 -0.016);
 
-  /* Cobalt — the single interactive accent shared with the forge. */
-  --patina: oklch(0.505 0.19 258);
-  --patina-hover: oklch(0.44 0.19 258);
-  --patina-ink: oklch(0.99 0 0);
-  --patina-soft: oklch(0.955 0.025 258);
-  --patina-bright: oklch(0.585 0.225 258);
+  /* Primary — the brand indigo. On a dark field it has to lift to stay ink,
+     and it stays a fill colour for the saturated bands. */
+  --patina: oklab(48% -0.055 -0.12);
+  --patina-hover: oklab(42% -0.055 -0.12);
+  --patina-ink: oklab(98% -0.004 -0.008);
+  --patina-soft: oklab(28% -0.035 -0.06);
+  --patina-bright: oklab(70% -0.08 -0.15);
 
-  --brass: oklch(0.66 0.145 78);
-  --brass-hover: oklch(0.58 0.15 78);
-  --brass-soft: oklch(0.95 0.045 85);
-  --danger: oklch(0.55 0.21 27);
-  --danger-soft: oklch(0.95 0.035 27);
-  --success: oklch(0.53 0.13 152);
-  --success-soft: oklch(0.95 0.03 152);
-  --warn: oklch(0.66 0.145 78);
+  /* Accent — the brand lime. This is the one loud colour in the system and it
+     is reserved for the thing the reader should do or notice. */
+  --lime: oklab(78.14% -0.087 0.15);
+  --lime-hover: oklab(84% -0.09 0.16);
+  --lime-ink: oklab(18% -0.02 -0.03);
+  --lime-soft: oklab(29% -0.05 0.06);
+
+  /* Secondary — the brand peach, warm against the cool neutrals. */
+  --brass: oklab(73.69% 0.08 0.07);
+  --brass-hover: oklab(66% 0.09 0.07);
+  --brass-soft: oklab(28% 0.045 0.045);
+  --warn: var(--brass);
+  /* The peach is a surface colour; as ink it needs help on paper. */
+  --warn-ink: var(--brass);
+
+  --danger: oklch(70% 0.155 25);
+  --danger-soft: oklch(28% 0.07 25);
+  --success: oklch(72% 0.14 150);
+  --success-soft: oklch(27% 0.06 150);
 
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
@@ -45,21 +69,33 @@
   /* One radius per surface, so corners line up wherever two of them meet. */
   --tile-radius: 1.125rem;
   --mock-radius: 0.875rem;
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--patina);
+  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--patina-bright);
 
   /* ── Marketing layer ────────────────────────────────────────────────
      Washes and type are used by the public pages only; the forge never
-     paints a wash. Marketing is light-first by design; the dark block
-     below is a translation of the same system, not a second theme. */
-  --wash-band: oklch(0.984 0.0015 90);
-  --wash-sky: oklch(0.928 0.043 232);
-  --wash-lilac: oklch(0.939 0.049 305);
-  --wash-cream: oklch(0.957 0.013 85);
-  --wash-butter-1: oklch(0.964 0.145 108);
-  --wash-butter-2: oklch(0.936 0.166 103);
-  --wash-butter-3: oklch(0.899 0.184 100);
-  --wash-butter-4: oklch(0.862 0.176 96);
-  --ink-blue: oklch(0.42 0.16 258);
+     paints a wash. In dark mode every wash is the same hue at a low
+     lightness, so a pastel panel reads as a lit surface on a dark page
+     rather than a hole punched in it. */
+  --wash-band: oklab(21.5% -0.01 -0.022);
+  --wash-sky: oklch(0.315 0.045 250);
+  --wash-lilac: oklch(0.335 0.05 300);
+  --wash-cream: oklch(0.3 0.022 75);
+  --wash-butter-1: oklch(0.36 0.09 120);
+  --wash-butter-2: oklch(0.335 0.085 118);
+  --wash-butter-3: oklch(0.31 0.08 116);
+  --wash-butter-4: oklch(0.285 0.075 114);
+  --ink-blue: oklab(34% -0.05 -0.1);
+  /* Ink for the closing CTA. The band paints a sky wash, so on the dark
+     half of the skin the headline has to be page ink, not band blue. */
+  --cta-ink: var(--text-1);
+
+  /* Objects that invert against the page: the open question row and the
+     release card. On a dark page they lift one step; on a light page they
+     go fully dark. `--inverse-accent` is the ink for an accent *inside*
+     one of them, which is a different job from ink on the page. */
+  --inverse-bg: var(--raised);
+  --inverse-ink: var(--text-1);
+  --inverse-accent: var(--patina-bright);
 
   --pill: 999px;
   --card-radius: 24px;
@@ -108,9 +144,59 @@
   --color-fd-secondary-foreground: var(--text-1);
   --color-fd-accent: var(--patina-soft);
   --color-fd-accent-foreground: var(--text-1);
-  --color-fd-ring: var(--patina);
+  --color-fd-ring: var(--patina-bright);
   --color-fd-warning: var(--brass);
   --color-fd-success: var(--pass);
+}
+
+/* Light — the literal palette, unchanged, for a device that asks for it. */
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+
+    --canvas: oklab(96.89% -0.006 -0.01);
+    --slab: oklab(99.4% -0.003 -0.005);
+    --raised: oklab(93.6% -0.008 -0.012);
+    --hairline: oklab(88.5% -0.006 -0.01);
+    --text-1: oklab(19.05% -0.013 -0.03);
+    --text-2: oklab(43% -0.012 -0.024);
+    --text-3: oklab(50% -0.012 -0.024);
+
+    --patina: oklab(39.51% -0.028 -0.1);
+    --patina-hover: oklab(33% -0.03 -0.1);
+    --patina-ink: oklab(98.5% -0.003 -0.006);
+    --patina-soft: oklab(93.5% -0.02 -0.04);
+    --patina-bright: oklab(50% -0.1 -0.19);
+
+    --lime: oklab(78.14% -0.087 0.15);
+    --lime-hover: oklab(72% -0.085 0.145);
+    --lime-ink: oklab(20% -0.02 -0.03);
+    --lime-soft: oklab(95% -0.06 0.11);
+
+    --brass: oklab(73.69% 0.08 0.07);
+    --brass-hover: oklab(64% 0.09 0.07);
+    --brass-soft: oklab(94% 0.04 0.05);
+    --warn-ink: color-mix(in oklab, var(--brass) 52%, var(--text-1));
+
+    --danger: oklch(55% 0.21 27);
+    --danger-soft: oklch(95% 0.035 27);
+    --success: oklch(50% 0.13 152);
+    --success-soft: oklch(95% 0.03 152);
+
+    --wash-band: oklab(98% -0.002 -0.004);
+    --wash-sky: oklch(0.93 0.038 245);
+    --wash-lilac: oklch(0.94 0.042 300);
+    --wash-cream: oklch(0.955 0.022 75);
+    --wash-butter-1: oklch(0.965 0.1 120);
+    --wash-butter-2: oklch(0.935 0.125 120);
+    --wash-butter-3: oklch(0.9 0.145 118);
+    --wash-butter-4: oklch(0.875 0.145 116);
+    --ink-blue: oklab(30% -0.05 -0.11);
+    --cta-ink: var(--ink-blue);
+    --inverse-bg: var(--text-1);
+    --inverse-ink: var(--slab);
+    --inverse-accent: var(--patina-bright);
+  }
 }
 
 /* shadcn semantic variables — aliases onto the unified tokens so registry

@@ -39,48 +39,69 @@ A colour changes in `web/src/styles/tokens.css` first, then in
 
 ## Palette
 
-Warm neutral field, one cobalt accent, status colours in their own hue
-families so "blocked" can never be read as "accent".
+Dark-first. The five brand values are the owner's design system verbatim, in
+OKLab, and every semantic token below is a translation of them rather than a
+separate choice:
 
-| Token | Light | Dark | Role |
+| Brand value | OKLab | Becomes |
+|---|---|---|
+| text | `oklab(19.05% -0.013 -0.030)` | the dark page field, and the light-mode ink |
+| background | `oklab(96.89% -0.006 -0.010)` | the dark-mode ink, and the light field |
+| primary | `oklab(39.51% -0.028 -0.100)` | `--patina`, the one interactive accent |
+| secondary | `oklab(73.69% 0.080 0.070)` | `--brass`, the warm counterweight |
+| accent | `oklab(78.14% -0.087 0.150)` | `--lime`, reserved for act-or-notice |
+
+`:root` carries the dark half; `@media (prefers-color-scheme: light)` restores
+the literal palette. Nothing in a component reads the media query, so both
+modes are one system and a section can never be half-converted.
+
+| Token | Dark (default) | Light | Role |
 |---|---|---|---|
-| `--canvas` | `oklch(0.972 0.002 90)` | `oklch(0.145 0.003 260)` | page field |
-| `--slab` | `oklch(1 0 0)` | `oklch(0.185 0.004 260)` | cards, capture chrome |
-| `--raised` | `oklch(0.955 0.002 90)` | `oklch(0.225 0.005 260)` | hover, inset |
-| `--hairline` | `oklch(0.898 0.002 90)` | `oklch(0.30 0.005 260)` | 1px rules |
-| `--text-1` | `oklch(0.18 0 0)` | `oklch(0.96 0.002 260)` | ink |
-| `--text-2` | `oklch(0.50 0 0)` | `oklch(0.72 0.006 260)` | muted copy |
-| `--signal` / `--patina` | `oklch(0.505 0.19 258)` | `oklch(0.70 0.16 258)` | accent, links, focus |
-| `--signal-bright` | `oklch(0.585 0.225 258)` | `oklch(0.78 0.17 258)` | decorative, large text only |
-| `--success` | `oklch(0.53 0.13 152)` | `oklch(0.78 0.14 152)` | passed |
-| `--brass` / `--warn` | `oklch(0.66 0.145 78)` | `oklch(0.82 0.13 78)` | stale, pending |
-| `--danger` | `oklch(0.55 0.21 27)` | `oklch(0.68 0.18 27)` | blocked, failed |
+| `--canvas` | `oklab(19.05% -0.013 -0.03)` | `oklab(96.89% -0.006 -0.01)` | page field |
+| `--slab` | `oklab(22.4% -0.013 -0.028)` | `oklab(99.4% -0.003 -0.005)` | cards, capture chrome |
+| `--raised` | `oklab(25.2% -0.012 -0.026)` | `oklab(93.6% -0.008 -0.012)` | hover, inset |
+| `--text-1` | `oklab(96.89% -0.006 -0.01)` | `oklab(19.05% -0.013 -0.03)` | ink |
+| `--text-2` | `oklab(75.5% -0.008 -0.016)` | `oklab(43% -0.012 -0.024)` | muted copy |
+| `--patina` | `oklab(48% -0.055 -0.12)` | `oklab(39.51% -0.028 -0.10)` | accent, saturated bands |
+| `--patina-bright` | `oklab(70% -0.08 -0.15)` | `oklab(50% -0.1 -0.19)` | links and accent ink |
+| `--lime` | `oklab(78.14% -0.087 0.15)` | same | the one loud colour |
+| `--brass` / `--warn` | `oklab(73.69% 0.08 0.07)` | same | pending, stale |
+| `--danger` | `oklch(70% 0.155 25)` | `oklch(55% 0.21 27)` | blocked, failed |
+| `--success` | `oklch(72% 0.14 150)` | `oklch(53% 0.13 152)` | passed |
 
-The dark column belongs to the forge (`web/`) alone. The public site ships one
-theme and forces it in `site/components/provider.tsx`, so a reader's OS
-preference cannot change what the brand looks like.
+Three tokens exist because a token can only mean one thing:
 
-Contrast commitments: ink on the field is 17:1; `--text-2` is 6.4:1; white on
-`--signal` is 5.8:1; ink on `--wash-butter-3` is 15:1. `--signal-bright` is
-**never** used for body copy — only for display sizes where 3:1 is allowed.
-The 12px mono eyebrow and meta line sit at 4.58:1 on the field, above the 4.5
-AA floor for small text.
+- `--patina-ink` — light ink for a saturated band, in both modes. The team band
+  and the client band paint their own field, so their ink may not follow the
+  page's polarity.
+- `--inverse-bg` / `--inverse-ink` / `--inverse-accent` — objects that invert
+  against the page: the open question row and the release card. On a dark page
+  they lift one step; on a light page they go fully dark.
+- `--cta-ink` — the closing CTA. On the dark half it is page ink, because
+  `--ink-blue` is a band fill there and would vanish into the wash.
+
+Contrast commitments, measured through canvas-resolved computed colours rather
+than by parsing `getComputedStyle` strings: **zero** text roles below 4.5:1 (or
+3:1 at display sizes) in either mode, across every section of the landing page.
+`--patina-bright` and `--lime` are never body copy.
 
 ### Marketing washes (`site/` only)
 
-The forge never paints a wash; the public pages use five.
+The forge never paints a wash; the public pages use five. In dark mode each is
+the same hue at a low lightness, so a pastel panel reads as a lit surface on a
+dark page rather than a hole punched in it.
 
-| Token | Value | Used by |
-|---|---|---|
-| `--wash-band` | `oklch(0.984 0.0015 90)` | statement band, mock bars |
-| `--wash-sky` | `oklch(0.928 0.043 232)` | capture stage, closing CTA, lease panel |
-| `--wash-lilac` | `oklch(0.939 0.049 305)` | band art, checks panel |
-| `--wash-cream` | `oklch(0.957 0.013 85)` | diff panel |
-| `--wash-butter-1..4` | `oklch(0.964 0.145 108)` → `oklch(0.862 0.176 96)` | accordion steps, merge panel |
+| Token | Dark | Light | Used by |
+|---|---|---|---|
+| `--wash-band` | `oklab(21.5% -0.01 -0.022)` | `oklab(98% -0.002 -0.004)` | statement band, mock bars |
+| `--wash-sky` | `oklch(0.315 0.045 250)` | `oklch(0.93 0.038 245)` | capture stage, closing CTA |
+| `--wash-lilac` | `oklch(0.335 0.05 300)` | `oklch(0.94 0.042 300)` | band art, checks panel |
+| `--wash-cream` | `oklch(0.3 0.022 75)` | `oklch(0.955 0.022 75)` | diff panel |
+| `--wash-butter-1..4` | `oklch(0.36 0.09 120)` → `oklch(0.285 0.075 114)` | `oklch(0.965 0.1 120)` → `oklch(0.875 0.145 116)` | accordion steps |
 
-A wash is a background, never a text colour: every wash carries `--text-1` or
-`--text-2` on top of it, which is why the butter ramp can run as saturated as
-it does.
+A wash is a background, never a text colour. The dark ramp stops at 0.285
+rather than inverting the light one, because body ink on a wash has to clear
+4.5:1 in both modes.
 
 ## Type
 
