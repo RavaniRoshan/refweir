@@ -158,8 +158,14 @@ hangs under the capsule instead of covering the full width.
 
 Order is fixed unless a reader would notice the change:
 
-1. **Hero** — centred, mono eyebrow, display headline, standfirst, one ink pill
-   and one quiet link, then a mono metadata line.
+1. **Hero** — Originkit's `hero-62` composition, kept intact: an animated
+   grid-chrome canvas behind a display headline that breaks over three lines,
+   and one lime pill under it. The CLI ships a centred frame with its own nav
+   bar and Michroma display type; the site keeps the composition and drops the
+   rest — the capsule header already owns navigation, the display type is the
+   site's own sans at 760 weight, and the drifting grid is filtered to
+   monochrome so the lime CTA is the only colour on the fold. Copy is the
+   page's own: give agents a branch, keep the merge.
 2. **Capture stage** — full-bleed sky wash holding a browser-chrome frame with
    the Forge drawn in markup (`forge-mock.tsx`), not a screenshot; dots and
    arrows below; captions state that the data is seeded.

@@ -3,6 +3,7 @@
 // @ts-nocheck
 "use client"
 
+import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import ChromaticDrift from "@/components/originkit/ui/hero-62/chromatic-drift"
 
@@ -38,7 +39,7 @@ interface HeroProps {
     drift?: boolean // Chromatic Drift glowing through the grid lines
 }
 
-export default function Hero({ brand = "Nodefield", drift = true }: HeroProps) {
+export default function Hero({ brand = "refweir", drift = true }: HeroProps) {
     const frameRef = useRef<HTMLDivElement>(null)
     const gridRef = useRef<SVGSVGElement>(null)
     const [rows, setRows] = useState(4)
@@ -74,11 +75,11 @@ export default function Hero({ brand = "Nodefield", drift = true }: HeroProps) {
                 <div className="hero__content">
                     <nav className="hero__nav">
                         <ul>
-                            <li><a href="#protocols">Protocols</a></li>
-                            <li><a href="#networks">Networks</a></li>
-                            <li><a href="#scaling">Scaling</a></li>
+                            <li><a href="#walkthrough">Workflow</a></li>
+                            <li><a href="#install">Install</a></li>
+                            <li><a href="#enforcement">Leases</a></li>
                         </ul>
-                        <a className="hero__logo" href="/">
+                        <Link className="hero__logo" href="/">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.1" aria-hidden>
                                 <path d="M12 4 L4 19 L20 19 Z M12 13 L12 4 M12 13 L4 19 M12 13 L20 19" />
                                 <g fill="currentColor" stroke="none">
@@ -86,19 +87,25 @@ export default function Hero({ brand = "Nodefield", drift = true }: HeroProps) {
                                 </g>
                             </svg>
                             {brand}
-                        </a>
+                        </Link>
                         <ul>
-                            <li><a href="#docs">Docs</a></li>
-                            <li><a href="#about">About</a></li>
-                            <li><a href="#contact">Contact</a></li>
+                            <li><Link href="/docs/">Docs</Link></li>
+                            <li><Link href="/changelog/">Changelog</Link></li>
+                            <li>
+                                <a href="https://github.com/RavaniRoshan/refweir" rel="noreferrer">
+                                    GitHub
+                                </a>
+                            </li>
                         </ul>
                     </nav>
                     <h1 className="hero__title">
-                        <span>Decentralized</span>
-                        <span>Systems.</span>
-                        <span>Built to scale.</span>
+                        <span>Give agents</span>
+                        <span>a branch.</span>
+                        <span>Keep the merge.</span>
                     </h1>
-                    <a className="hero__cta" href="#brief">[ Send brief ]</a>
+                    <Link className="hero__cta" href="/docs/getting-started/">
+                        Start the quickstart
+                    </Link>
                     <svg ref={gridRef} className="hero__grid" style={{ height: gridH }} viewBox={view} preserveAspectRatio="xMinYMin meet" aria-hidden dangerouslySetInnerHTML={{ __html: gridSvg("#8a8a8a", false, rows) }} />
                 </div>
             </div>

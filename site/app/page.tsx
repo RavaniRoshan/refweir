@@ -17,6 +17,7 @@ import {
   RepositoryMock,
 } from '@/components/marketing/forge-mock';
 import { ChecksMock, DiffMock, LeaseMock, MergeMock } from '@/components/marketing/review-mocks';
+import Hero62 from '@/components/originkit/hero-62';
 import { Bento } from '@/components/marketing/bento';
 import { Faq } from '@/components/marketing/faq';
 import { Rail } from '@/components/marketing/rail';
@@ -196,32 +197,10 @@ export default function Home() {
       <Reveal />
 
       <main id="main">
-        {/* ── Hero ─────────────────────────────────────────────────────── */}
-        <section className="rw-hero">
-          <div className="rw-shell rw-hero__inner">
-            <p className="rw-eyebrow">Self-hosted Git forge · Apache-2.0</p>
-            <h1 className="rw-display rw-hero__title">
-              Give agents a branch. Keep the merge.
-            </h1>
-            <p className="rw-lead rw-hero__lead">
-              Refweir gives every coding agent a scoped, expiring lease on one branch — then puts
-              that lease, the checks on the current commit, and the exact merge decision in front of
-              you.
-            </p>
-            <div className="rw-hero__cta">
-              <Link href="/docs/getting-started/" className="rw-pill">
-                Start the quickstart
-                <IconArrowRight className="rw-pill__arrow" />
-              </Link>
-              <a href="#walkthrough" className="rw-link">
-                Walk through a review
-              </a>
-            </div>
-            <p className="rw-hero__note">
-              v0.6.0-beta · one Go binary · Apache-2.0
-            </p>
-          </div>
-        </section>
+        {/* ── Hero — Originkit hero-62, wired to the site's palette and copy ── */}
+        <div className="rw-hero62">
+          <Hero62 />
+        </div>
 
         {/* ── Capture stage ────────────────────────────────────────────── */}
         <section className="rw-stage" aria-label="Product views">

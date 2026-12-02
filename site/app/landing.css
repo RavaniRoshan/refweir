@@ -467,6 +467,83 @@
   }
 }
 
+/* ── 4b. Hero — Originkit hero-62, wired to this page ─────────────────
+   `components/originkit/` stays as the CLI wrote it. Everything below is the
+   page's skin: the field, the ink, the type, and one structural choice — the
+   floating capsule header already carries the wordmark and the links, so the
+   hero's own nav is switched off rather than duplicated behind it. The
+   composition (staggered title, technical grid, drift behind the lines) is
+   the part that was worth taking. */
+
+.rw-hero62 {
+  /* The title has to sit on the same left edge as every `.rw-shell` below it,
+     so the inset is derived from the shell rather than from the frame. */
+  --hero-inset: max(var(--gutter), calc((100% - var(--shell)) / 2 + var(--gutter)));
+}
+
+.rw-hero62 .hero-62 {
+  background: var(--canvas);
+  color: var(--text-2);
+  font-family: var(--font-sans);
+}
+
+/* Full-bleed: the hero is the top of the page, so it has no frame to round. */
+.rw-hero62 .hero__frame {
+  border-radius: 0;
+  background: var(--slab);
+  min-height: max(40rem, 88vh);
+}
+
+.rw-hero62 .hero-62 .hero__nav {
+  display: none;
+}
+
+/* The drift ships in its own colours. Rotated toward the accent hue it reads
+   as light moving through the grid rather than as a second palette. */
+.rw-hero62 .hero__drift {
+  filter: grayscale(1) brightness(1.12);
+}
+
+.rw-hero62 .hero-62 .hero__title {
+  left: var(--hero-inset);
+  right: var(--hero-inset);
+  font-family: var(--font-sans);
+  font-weight: 760;
+  font-stretch: 108%;
+  letter-spacing: -0.03em;
+  color: var(--text-1);
+}
+
+.rw-hero62 .hero-62 .hero__cta {
+  left: var(--hero-inset);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--pill);
+  background: var(--lime);
+  color: var(--lime-ink);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 620;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  transition:
+    background-color 140ms var(--ease-out),
+    transform 140ms var(--ease-out);
+}
+
+.rw-hero62 .hero-62 .hero__cta:hover {
+  opacity: 1;
+  background: var(--lime-hover);
+}
+
+.rw-hero62 .hero-62 .hero__cta:active {
+  transform: scale(0.985);
+}
+
+.rw-hero62 .hero-62 .hero__cta:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 4px;
+}
+
 /* ── 5. Hero ──────────────────────────────────────────────────────────── */
 
 .rw-hero {
