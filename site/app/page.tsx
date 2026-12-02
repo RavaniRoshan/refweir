@@ -17,6 +17,7 @@ import {
   RepositoryMock,
 } from '@/components/marketing/forge-mock';
 import { ChecksMock, DiffMock, LeaseMock, MergeMock } from '@/components/marketing/review-mocks';
+import { Bento } from '@/components/marketing/bento';
 import { Faq } from '@/components/marketing/faq';
 import { Rail } from '@/components/marketing/rail';
 import { Reveal } from '@/components/marketing/reveal';
@@ -516,6 +517,9 @@ export default function Home() {
             />
           </div>
         </section>
+
+        {/* ── Bento — what the server refuses ──────────────────────────── */}
+        <Bento />
 
         {/* ── Evidence band ────────────────────────────────────────────── */}
         <section className="rw-shell rw-evidence" id="evidence">

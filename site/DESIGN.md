@@ -158,22 +158,31 @@ Order is fixed unless a reader would notice the change:
    endorsement. It is never arranged or worded as a partnership wall.
 7. **Evidence rail** — horizontal scroll-snap; one pastel panel per step, each
    linking to the doc that specifies it.
-8. **Evidence grid** — five artefacts in the repository, not testimonials.
-9. **Team** — a deep-blue band (`--ink-blue`), the darker sibling of the
+8. **Bento** — the page's one near-black mid-page field, a hard-edged band
+   between the pastel rail and the light evidence grid. Four cards of unequal
+   size: a tall positioning card with the accent phrase and one CTA; a wide
+   enforcement card listing refused refs with the reason each was refused; and
+   two stacked cards for checks and for the audit trail. The reference fills the
+   wide card with a testimonial; Refweir has no customer, so it carries what the
+   server refuses instead. No carousel and no clock — the rail and the footer
+   already own those. Unlike the footer this field is a surface, not a mode:
+   the tokens stay literal rather than becoming a second theme.
+9. **Evidence grid** — five artefacts in the repository, not testimonials.
+10. **Team** — a deep-blue band (`--ink-blue`), the darker sibling of the
    cobalt client band, holding a
    statement top-left and a single portrait card on the right. The portrait is
    the owner's own avatar duotoned with `mix-blend-mode: luminosity`, so it
    takes the band's hue and keeps its own luminance. Name, role and bio sit
    below the frame, with links to the profile the facts came from. No invented
    illustration of a person, no "trusted by" wall.
-10. **Questions** — six numbered rows as an exclusive `<details>` accordion: the
+11. **Questions** — six numbered rows as an exclusive `<details>` accordion: the
    open row inverts to ink with a cobalt index chip, and a sticky ink card
    carries the release number in large mono with one filled and one outline
    pill. Numbering is the point: a reader can see how much is being asked. The
    card is the only price-panel-shaped object on the page, and it carries a
    version rather than a price.
-11. **Closing CTA** — sky wash, right-aligned, headline in `--ink-blue`.
-12. **Footer** — near-black. A dominant left block (eyebrow, oversized
+12. **Closing CTA** — sky wash, right-aligned, headline in `--ink-blue`.
+13. **Footer** — near-black. A dominant left block (eyebrow, oversized
     `refweir` mark, one-line positioning, the ask-an-AI tiles) beside a site map
     of mono-labelled groups — three narrow columns on a desktop, two below it,
     one on a phone. A bottom bar carries the visitor's live local clock,
