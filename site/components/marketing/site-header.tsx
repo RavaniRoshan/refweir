@@ -18,7 +18,7 @@ export function SiteHeader({ current }: { current?: Current }) {
 
   return (
     <header className="rw-header">
-      <div className="rw-shell rw-header__inner">
+      <div className="rw-header__capsule">
         <Link href="/" className="rw-brand" aria-label="refweir.dev — home">
           <Logomark size={22} className="rw-brand__mark" />
           <span>refweir</span>

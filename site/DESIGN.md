@@ -127,6 +127,14 @@ own compact rhythm.
 
 ## Public page grammar
 
+Chrome is one floating ink capsule rather than a full-width band: `--pill`
+radius, 3.5rem tall, inset 0.75rem from the top, capped at 64rem, white ink on
+`--text-1` at 94% with an 18px blur so the page reads faintly behind it. The
+sticky track around it is transparent and only reserves space, so nothing is
+severed from the page and there is no hairline to scroll away. Below 62rem the
+same capsule keeps brand and disclosure; its panel is an opaque ink card that
+hangs under the capsule instead of covering the full width.
+
 Order is fixed unless a reader would notice the change:
 
 1. **Hero** — centred, mono eyebrow, display headline, standfirst, one ink pill
@@ -174,7 +182,6 @@ still read with JavaScript disabled.
 | rail | native `scroll-snap`, `scrollTo` with `smooth` unless reduced motion |
 | active dot | width 6px → 18px, 200ms, so position reads without colour |
 | section reveal | `[data-reveal]` → opacity + 10px, 520ms, 40–80ms stagger |
-| header rule | scroll-driven hairline where supported, static fallback |
 
 Unknowns are never animated: no skeleton may imply data that has not arrived,
 and no transition may stand in for a successful write.
