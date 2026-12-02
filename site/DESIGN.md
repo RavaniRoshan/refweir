@@ -169,9 +169,13 @@ Order is fixed unless a reader would notice the change:
    card is the only price-panel-shaped object on the page, and it carries a
    version rather than a price.
 11. **Closing CTA** — sky wash, right-aligned, headline in `--ink-blue`.
-12. **Footer** — near-black, four link columns (two on a phone), mono metadata
-    row, then an oversized `refweir` wordmark cropped by the footer edge. The
-    wordmark is decoration: `aria-hidden`, no pointer events, hidden in print.
+12. **Footer** — near-black. A dominant left block (eyebrow, oversized
+    `refweir` mark, one-line positioning, the ask-an-AI tiles) beside a site map
+    of mono-labelled groups — three narrow columns on a desktop, two below it,
+    one on a phone. A bottom bar carries the visitor's live local clock,
+    `Back to top`, the version, and the copyright. The mark is a real link to
+    `/` whose glyphs are `aria-hidden` so a screen reader hears the label once;
+    it is hidden in print.
 
 Rules: one accent per screen; every mock is labelled demo data; no metric
 counter, status widget, customer logo or quote until one exists. The four

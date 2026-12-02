@@ -182,7 +182,7 @@ const EVIDENCE = [
 
 export default function Home() {
   return (
-    <div className="rw-page">
+    <div className="rw-page" id="top">
       <noscript>
         <style>{'[data-reveal]{opacity:1!important;transform:none!important}'}</style>
       </noscript>
