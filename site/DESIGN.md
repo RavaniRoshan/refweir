@@ -174,8 +174,7 @@ still read with JavaScript disabled.
 | rail | native `scroll-snap`, `scrollTo` with `smooth` unless reduced motion |
 | active dot | width 6px → 18px, 200ms, so position reads without colour |
 | section reveal | `[data-reveal]` → opacity + 10px, 520ms, 40–80ms stagger |
-| reading progress | 2px hairline, `scaleX` driven by `scroll(root)`; hidden in print and reduced motion |
-| theme / header rule | scroll-driven CSS where supported, static fallback |
+| header rule | scroll-driven hairline where supported, static fallback |
 
 Unknowns are never animated: no skeleton may imply data that has not arrived,
 and no transition may stand in for a successful write.

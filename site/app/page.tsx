@@ -183,8 +183,6 @@ export default function Home() {
         Skip to content
       </a>
 
-      <div className="rw-progress" aria-hidden="true" />
-
       <SiteHeader />
       <Reveal />
 
