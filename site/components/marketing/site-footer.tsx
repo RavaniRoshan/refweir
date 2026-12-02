@@ -10,6 +10,7 @@ const columns = [
       { label: 'Review workflow', href: '/#walkthrough' },
       { label: 'How it works', href: '/#features' },
       { label: 'Install', href: '/#install' },
+      { label: 'Questions', href: '/#questions' },
       { label: 'Changelog', href: '/changelog/' },
     ],
   },

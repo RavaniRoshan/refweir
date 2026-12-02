@@ -156,8 +156,14 @@ Order is fixed unless a reader would notice the change:
 7. **Evidence rail** — horizontal scroll-snap; one pastel panel per step, each
    linking to the doc that specifies it.
 8. **Evidence grid** — five artefacts in the repository, not testimonials.
-9. **Closing CTA** — sky wash, right-aligned, headline in `--ink-blue`.
-10. **Footer** — near-black, four link columns (two on a phone), mono metadata
+9. **Questions** — six numbered rows as an exclusive `<details>` accordion: the
+   open row inverts to ink with a cobalt index chip, and a sticky ink card
+   carries the release number in large mono with one filled and one outline
+   pill. Numbering is the point: a reader can see how much is being asked. The
+   card is the only price-panel-shaped object on the page, and it carries a
+   version rather than a price.
+10. **Closing CTA** — sky wash, right-aligned, headline in `--ink-blue`.
+11. **Footer** — near-black, four link columns (two on a phone), mono metadata
     row, then an oversized `refweir` wordmark cropped by the footer edge. The
     wordmark is decoration: `aria-hidden`, no pointer events, hidden in print.
 

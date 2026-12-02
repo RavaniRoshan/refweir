@@ -1629,7 +1629,297 @@
   }
 }
 
-/* ── 15. Closing CTA ────────────────────────────────────────────────── */
+/* ── 15. Questions ──────────────────────────────────────────────────── */
+
+/* Numbered rows rather than a plain disclosure list: the count is part of the
+   answer surface, so a reader can see how much is being asked. The open row
+   inverts to ink, which is the same move the review accordion makes and keeps
+   one vocabulary for "this is the record you are looking at". */
+.rw-faq {
+  padding-block: 5rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.rw-faq__head {
+  display: grid;
+  gap: 1rem;
+  max-width: 46rem;
+}
+
+.rw-faq__lead {
+  margin: 0;
+  max-width: 42rem;
+}
+
+.rw-faq__grid {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+
+.rw-faq__list {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.rw-faq__item {
+  border: 1px solid var(--hairline);
+  border-radius: var(--tile-radius);
+  background: var(--slab);
+  transition:
+    border-color 140ms var(--ease-out),
+    background-color 200ms var(--ease-out);
+}
+
+.rw-faq__item:hover {
+  border-color: color-mix(in oklab, var(--text-1) 20%, transparent);
+}
+
+.rw-faq__item[open] {
+  background: var(--text-1);
+  border-color: var(--text-1);
+}
+
+.rw-faq__item > summary {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 0.875rem;
+  padding: 1rem 1.25rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.rw-faq__item > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The ring follows the row's own radius instead of floating outside it. */
+.rw-faq__item > summary:focus-visible {
+  outline-offset: -4px;
+  border-radius: var(--tile-radius);
+}
+
+.rw-faq__num {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-3);
+  align-self: start;
+  margin-top: -0.0625rem;
+  transition:
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+.rw-faq__item[open] .rw-faq__num {
+  background: var(--patina);
+  border-color: var(--patina);
+  color: var(--patina-ink);
+}
+
+.rw-faq__q {
+  font-size: 1.0625rem;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+  color: var(--text-1);
+  text-wrap: pretty;
+  transition: color 160ms var(--ease-out);
+}
+
+.rw-faq__item[open] .rw-faq__q {
+  color: var(--slab);
+}
+
+/* Plus that loses its vertical bar: one bar rotates into the other. */
+.rw-faq__toggle {
+  position: relative;
+  width: 1rem;
+  height: 1rem;
+  justify-self: end;
+  align-self: start;
+  margin-top: 0.3125rem;
+}
+
+.rw-faq__toggle::before,
+.rw-faq__toggle::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1.5px;
+  margin-top: -0.75px;
+  background: var(--text-2);
+  transition:
+    transform 200ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+
+.rw-faq__toggle::after {
+  transform: rotate(90deg);
+}
+
+.rw-faq__item[open] .rw-faq__toggle::before,
+.rw-faq__item[open] .rw-faq__toggle::after {
+  background: var(--slab);
+}
+
+.rw-faq__item[open] .rw-faq__toggle::after {
+  transform: rotate(0deg);
+}
+
+.rw-faq__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms var(--ease-out);
+}
+
+.rw-faq__item[open] .rw-faq__body {
+  grid-template-rows: 1fr;
+}
+
+.rw-faq__reveal {
+  overflow: hidden;
+}
+
+.rw-faq__inner {
+  padding: 0 1.25rem 1.25rem;
+}
+
+/* Below the two-column breakpoint the indent costs more than it aligns: the
+   answer gets the full row width instead of a 240px column. */
+@media (min-width: 62rem) {
+  .rw-faq__inner {
+    padding-left: calc(1.25rem + 1.75rem + 0.875rem);
+  }
+}
+
+.rw-faq__a {
+  margin: 0;
+  max-width: 56ch;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--text-2);
+}
+
+.rw-faq__item[open] .rw-faq__a {
+  color: color-mix(in oklab, var(--slab) 78%, transparent);
+}
+
+.rw-faq__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.875rem;
+  padding-bottom: 0.125rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--slab) 34%, transparent);
+  color: var(--slab);
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: border-color 140ms var(--ease-out);
+}
+
+.rw-faq__link:hover {
+  border-bottom-color: var(--slab);
+}
+
+.rw-faq__link .rw-pill__arrow {
+  margin: 0;
+}
+
+/* The reference's total panel, carrying a release rather than a price. */
+.rw-faq__card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.75rem;
+  border-radius: var(--card-radius);
+  background: var(--text-1);
+  color: var(--slab);
+  align-content: start;
+}
+
+.rw-faq__card-label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--slab) 58%, transparent);
+}
+
+.rw-faq__card-figure {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(1.625rem, 3.4vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--patina-bright);
+}
+
+.rw-faq__card-note {
+  margin: 0;
+  max-width: 28ch;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: color-mix(in oklab, var(--slab) 72%, transparent);
+}
+
+.rw-faq__card .rw-pill {
+  --pill-bg: var(--slab);
+  --pill-ink: var(--text-1);
+  --pill-line: var(--slab);
+
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.rw-faq__card .rw-pill:hover {
+  --pill-bg: color-mix(in oklab, var(--slab) 86%, var(--text-1));
+  --pill-line: color-mix(in oklab, var(--slab) 86%, var(--text-1));
+}
+
+.rw-faq__card .rw-pill--outline {
+  --pill-bg: transparent;
+  --pill-ink: var(--slab);
+  --pill-line: color-mix(in oklab, var(--slab) 34%, transparent);
+}
+
+.rw-faq__card .rw-pill--outline:hover {
+  --pill-bg: var(--slab);
+  --pill-ink: var(--text-1);
+  --pill-line: var(--slab);
+}
+
+.rw-faq__card .rw-pill .rw-pill__arrow {
+  margin: 0;
+}
+
+@media (min-width: 62rem) {
+  .rw-faq__grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 0.9fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .rw-faq__card {
+    position: sticky;
+    top: 6.5rem;
+    padding: 2rem;
+  }
+}
+
+/* ── 16. Closing CTA ────────────────────────────────────────────────── */
 
 .rw-cta {
   background: var(--wash-sky);
@@ -1689,7 +1979,7 @@
   }
 }
 
-/* ── 16. Footer ─────────────────────────────────────────────────────── */
+/* ── 17. Footer ─────────────────────────────────────────────────────── */
 
 .rw-footer {
   position: relative;
@@ -1831,7 +2121,7 @@
   }
 }
 
-/* ── 17. Copy command ───────────────────────────────────────────────── */
+/* ── 18. Copy command ───────────────────────────────────────────────── */
 
 .rw-copy {
   display: flex;
@@ -1920,7 +2210,7 @@
   display: none;
 }
 
-/* ── 18. Reveal ─────────────────────────────────────────────────────── */
+/* ── 19. Reveal ─────────────────────────────────────────────────────── */
 
 [data-reveal] {
   opacity: 0;
@@ -1943,7 +2233,7 @@
   transform: none;
 }
 
-/* ── 19. Changelog ──────────────────────────────────────────────────── */
+/* ── 20. Changelog ──────────────────────────────────────────────────── */
 
 .rw-log {
   padding-block: 4rem 6rem;
@@ -2040,7 +2330,7 @@
   }
 }
 
-/* ── 21. Interaction layer ──────────────────────────────────────────────
+/* ── 22. Interaction layer ──────────────────────────────────────────────
    The demo records are controls, not pictures: each one answers a question
    the moment a reader asks it. Everything below is additive — the default
    state is server-rendered, so the records still read with JavaScript off. */
@@ -2452,7 +2742,7 @@
   transform: scale(0.985);
 }
 
-/* ── 20. Motion preferences and print ───────────────────────────────── */
+/* ── 21. Motion preferences and print ───────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
   .rw-page *,
@@ -2492,13 +2782,33 @@
   .rw-stage,
   .rw-band,
   .rw-cta,
-  .rw-panel {
+  .rw-panel,
+  .rw-faq__card,
+  .rw-faq__item[open] {
     background: #fff !important;
+    color: #000 !important;
   }
 
   [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  /* An open row is ink on screen; on paper it becomes a black-on-white row,
+     which means every child that flipped to white ink has to flip back. */
+  .rw-faq__item[open] > summary *,
+  .rw-faq__item[open] .rw-faq__a,
+  .rw-faq__item[open] .rw-faq__link,
+  .rw-faq__card * {
+    color: #000 !important;
+  }
+
+  .rw-faq__item[open] .rw-faq__link {
+    border-bottom-color: rgb(0 0 0 / 0.3) !important;
+  }
+
+  .rw-faq__toggle {
+    display: none !important;
   }
 
   .rw-step__reveal {

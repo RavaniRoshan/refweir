@@ -12,6 +12,7 @@ import {
   McpMark,
 } from '@/components/marketing/brand-marks';
 import { ChecksMock, DiffMock, LeaseMock, MergeMock } from '@/components/marketing/review-mocks';
+import { Faq } from '@/components/marketing/faq';
 import { Rail } from '@/components/marketing/rail';
 import { Reveal } from '@/components/marketing/reveal';
 import { SiteFooter } from '@/components/marketing/site-footer';
@@ -551,6 +552,8 @@ export default function Home() {
             ))}
           </div>
         </section>
+
+        <Faq />
 
         {/* ── Closing CTA ──────────────────────────────────────────────── */}
         <section className="rw-cta">
