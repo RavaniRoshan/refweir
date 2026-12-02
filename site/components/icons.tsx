@@ -21,6 +21,65 @@ export function IconArrowUpRight(props: IconProps) {
   );
 }
 
+export function IconArrowRight(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 12h15" />
+      <path d="M13 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+export function IconBranch(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="7" cy="5" r="2.2" />
+      <circle cx="7" cy="19" r="2.2" />
+      <circle cx="17" cy="9" r="2.2" />
+      <path d="M7 7.2v9.6" />
+      <path d="M17 11.2c0 3-2.2 4.4-4.6 5.1" />
+    </svg>
+  );
+}
+
+export function IconX(props: IconProps) {
+  return (
+    <svg {...base} strokeWidth={2} {...props}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  );
+}
+
+export function IconTerminal(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="2.75" y="4.75" width="18.5" height="14.5" rx="2" />
+      <path d="M7 10l2.5 2L7 14" />
+      <path d="M12.5 14.5h4" />
+    </svg>
+  );
+}
+
+export function IconPlug(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M9 3v5M15 3v5" />
+      <path d="M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0Z" />
+      <path d="M12 17v4" />
+    </svg>
+  );
+}
+
+export function IconServer(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="3" y="3.5" width="18" height="7" rx="1.6" />
+      <rect x="3" y="13.5" width="18" height="7" rx="1.6" />
+      <path d="M7 7h.01M7 17h.01" />
+    </svg>
+  );
+}
+
 export function IconCopy(props: IconProps) {
   return (
     <svg {...base} {...props}>

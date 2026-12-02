@@ -172,6 +172,9 @@ cd site
 # Full gate: typecheck + build + link check + claims audit
 npm run verify
 
+# Same gate against the root deployment (no /refweir prefix)
+NEXT_PUBLIC_BASE_PATH="" npm run verify
+
 # Individual steps
 npm run typecheck     # tsc --noEmit
 npm run build         # next build → out/ (+ postbuild legacy redirect stubs)
@@ -180,9 +183,16 @@ npm run claims-audit  # CLAIMS.md needles must pass; forbidden phrases must be a
 ```
 Deploys to GitHub Pages at `https://ravaniroshan.github.io/refweir/` on push to
 `main` (see `.github/workflows/pages-deploy.yml`). Docs are served under `/docs/`;
-`/refweir/<page>/` legacy URLs are static redirect stubs. Any copy change on the
-landing MUST keep `npm run claims-audit` green — update needles only together
-with a CLAIMS.md ledger entry.
+`/refweir/<page>/` legacy URLs are static redirect stubs. Link to `/docs/...`
+directly — a stub redirects to the absolute production origin and breaks offline.
+Any copy change on the landing MUST keep `npm run claims-audit` green — update
+needles only together with a CLAIMS.md ledger entry.
+
+Project skills for this surface live in `.agents/skills/`:
+`refweir-landing-design`, `refweir-feature-sections`, `refweir-ui-motion`, and
+`refweir-web-verification`. They carry the repo-specific rules for landing copy,
+feature evidence, motion, and the two-base-path verification loop. `.gitignore`
+ignores `.agents/*` except that directory.
 
 ### Frontend (React & TypeScript)
 ```bash
@@ -197,6 +207,9 @@ npx vitest run src/components/views/__tests__/RepoSettingsView.test.tsx
 
 # Production bundle compilation and TypeScript verification
 npm run build
+
+# Component gallery build (validates the Vite/Storybook adapter peer line)
+npm run build-storybook
 
 # Code linting
 npm run lint
