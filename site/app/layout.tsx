@@ -1,4 +1,4 @@
-import '@fontsource-variable/mona-sans';
+import '@fontsource-variable/mona-sans/standard.css';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Provider } from '@/components/provider';

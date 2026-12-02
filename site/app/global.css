@@ -3,35 +3,68 @@
 @import 'fumadocs-ui/css/preset.css';
 
 /* ─── Refweir design system (see DESIGN.md) ─────────────────────────────
-   One palette for the landing, the docs, and the product. The values
-   below mirror web/src/styles/tokens.css byte for byte: Primer structure,
-   Patina (oxidized copper) signal, brass secondary. Light is the default;
-   Fumadocs' theme provider flips the `dark` class. */
+   One palette for the landing, the docs, and the product. The values below
+   mirror web/src/styles/tokens.css byte for byte: warm-neutral structure,
+   one cobalt accent, status colours in their own hue families. Light is the
+   default; Fumadocs' theme provider flips the `dark` class. The wash and
+   type variables further down are marketing-only — the forge never paints a
+   wash, but it shares every other value. */
 
 :root {
   color-scheme: light;
 
-  --canvas: oklch(0.972 0.002 250);
+  --canvas: oklch(0.972 0.002 90);
   --slab: oklch(1 0 0);
-  --raised: oklch(0.955 0.003 250);
-  --hairline: oklch(0.885 0.006 255);
-  --text-1: oklch(0.238 0.008 265);
-  --text-2: oklch(0.44 0.012 258);
-  --text-3: oklch(0.575 0.012 258);
+  --raised: oklch(0.955 0.002 90);
+  --hairline: oklch(0.898 0.002 90);
+  --text-1: oklch(0.18 0 0);
+  --text-2: oklch(0.50 0 0);
+  --text-3: oklch(0.545 0 0);
 
-  --patina: oklch(0.62 0.2 28);
-  --patina-hover: oklch(0.55 0.2 28);
-  --patina-ink: oklch(0.97 0.015 28);
-  --patina-soft: oklch(0.93 0.04 28);
+  /* Cobalt — the single interactive accent shared with the forge. */
+  --patina: oklch(0.505 0.19 258);
+  --patina-hover: oklch(0.44 0.19 258);
+  --patina-ink: oklch(0.99 0 0);
+  --patina-soft: oklch(0.955 0.025 258);
+  --patina-bright: oklch(0.585 0.225 258);
 
-  --brass: oklch(0.63 0.115 86);
-  --brass-hover: oklch(0.55 0.12 86);
-  --brass-soft: oklch(0.94 0.045 88);
-  --danger: oklch(0.5 0.22 15);
+  --brass: oklch(0.66 0.145 78);
+  --brass-hover: oklch(0.58 0.15 78);
+  --brass-soft: oklch(0.95 0.045 85);
+  --danger: oklch(0.55 0.21 27);
+  --success: oklch(0.53 0.13 152);
 
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
   --radius: 0.375rem;
+
+  /* ── Marketing layer ────────────────────────────────────────────────
+     Washes and type are used by the public pages only; the forge never
+     paints a wash. Marketing is light-first by design; the dark block
+     below is a translation of the same system, not a second theme. */
+  --wash-band: oklch(0.984 0.0015 90);
+  --wash-sky: oklch(0.928 0.043 232);
+  --wash-lilac: oklch(0.939 0.049 305);
+  --wash-cream: oklch(0.957 0.013 85);
+  --wash-butter-1: oklch(0.964 0.145 108);
+  --wash-butter-2: oklch(0.936 0.166 103);
+  --wash-butter-3: oklch(0.899 0.184 100);
+  --wash-butter-4: oklch(0.862 0.176 96);
+  --ink-blue: oklch(0.42 0.16 258);
+
+  --pill: 999px;
+  --card-radius: 24px;
+  --shell: 82rem;
+  --gutter: 1.5rem;
+
+  --t-display: clamp(2.75rem, 6.4vw, 4.5rem);
+  --t-h2: clamp(2rem, 3.9vw, 2.75rem);
+  --t-h3: 1.9375rem;
+  --t-h4: 1.4375rem;
+  --t-lead: clamp(1.0625rem, 1.35vw, 1.3125rem);
+  --t-body: 1rem;
+  --t-ui: 0.875rem;
+  --t-label: 0.75rem;
 
   /* Legacy semantic aliases used by the marketing components. */
   --paper: var(--canvas);
@@ -74,22 +107,39 @@
 .dark {
   color-scheme: dark;
 
-  --canvas: oklch(0.155 0.012 258);
-  --slab: oklch(0.195 0.014 258);
-  --raised: oklch(0.225 0.013 258);
-  --hairline: oklch(0.285 0.01 255);
-  --text-1: oklch(0.935 0.012 250);
-  --text-2: oklch(0.635 0.013 252);
-  --text-3: oklch(0.485 0.012 252);
+  --canvas: oklch(0.145 0.003 260);
+  --slab: oklch(0.185 0.004 260);
+  --raised: oklch(0.225 0.005 260);
+  --hairline: oklch(0.30 0.005 260);
+  --text-1: oklch(0.96 0.002 260);
+  --text-2: oklch(0.72 0.006 260);
+  --text-3: oklch(0.62 0.006 260);
 
-  --patina: oklch(0.78 0.16 28);
-  --patina-hover: oklch(0.72 0.16 28);
-  --patina-ink: oklch(0.16 0.02 28);
-  --patina-soft: oklch(0.28 0.06 28);
+  --patina: oklch(0.70 0.16 258);
+  --patina-hover: oklch(0.78 0.15 258);
+  --patina-ink: oklch(0.15 0.02 258);
+  --patina-soft: oklch(0.28 0.05 258);
+  --patina-bright: oklch(0.78 0.17 258);
 
-  --brass: oklch(0.78 0.1 88);
-  --brass-hover: oklch(0.85 0.09 88);
-  --brass-soft: oklch(0.3 0.045 86);
+  --brass: oklch(0.80 0.13 78);
+  --brass-hover: oklch(0.86 0.12 78);
+  --brass-soft: oklch(0.30 0.05 85);
+  --danger: oklch(0.68 0.18 27);
+  --success: oklch(0.78 0.14 152);
+
+  /* Wash translation: same hues, dropped lightness, no neon. */
+  --wash-band: oklch(0.175 0.004 260);
+  --wash-sky: oklch(0.235 0.030 232);
+  --wash-lilac: oklch(0.245 0.032 305);
+  --wash-cream: oklch(0.230 0.008 85);
+  /* A saturated yellow ramp turns olive in a dark field, so the dark
+     translation steps through warm neutrals instead and leaves the colour
+     identity to the accent, the tags and the diff states. */
+  --wash-butter-1: oklch(0.215 0.006 85);
+  --wash-butter-2: oklch(0.255 0.010 85);
+  --wash-butter-3: oklch(0.295 0.014 85);
+  --wash-butter-4: oklch(0.335 0.018 85);
+  --ink-blue: oklch(0.80 0.13 258);
 
   --line-strong: color-mix(in oklab, var(--text-1) 75%, transparent);
 
@@ -135,6 +185,12 @@
   --color-patina-soft: var(--patina-soft);
   --color-brass: var(--brass);
   --color-brass-soft: var(--brass-soft);
+  --color-wash-band: var(--wash-band);
+  --color-wash-sky: var(--wash-sky);
+  --color-wash-lilac: var(--wash-lilac);
+  --color-wash-cream: var(--wash-cream);
+  --color-wash-butter: var(--wash-butter-2);
+  --color-ink-blue: var(--ink-blue);
 
   --color-paper: var(--paper);
   --color-paper-2: var(--paper-2);

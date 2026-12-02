@@ -1,47 +1,51 @@
 /* Forge design tokens — the single source of visual truth.
-   Primer-aligned structure, Patina accent (oxidized copper).
-   Light = Primer canvas subtle; Dark = Primer #0d1117. */
+   Warm-neutral structure with one cobalt accent. The same values drive the
+   public site (site/app/global.css mirrors this file), so marketing, docs and
+   the forge are one palette by construction. */
 
 :root {
   color-scheme: light;
 
-  --canvas: oklch(0.972 0.002 250);      /* ≈ Primer #f6f8fa */
+  --canvas: oklch(0.972 0.002 90);       /* page field — warm neutral */
   --slab: oklch(1 0 0);                  /* cards on canvas */
-  --raised: oklch(0.955 0.003 250);      /* raised surfaces / hover fills */
-  --hairline: oklch(0.885 0.006 255);    /* 1px borders */
-  --text-1: oklch(0.238 0.008 265);      /* ≈ Primer fg.default #1f2328 */
-  --text-2: oklch(0.44 0.012 258);       /* ≈ Primer fg.muted #59636e */
-  --text-3: oklch(0.52 0.012 258);      /* fg.subtle */
+  --raised: oklch(0.955 0.002 90);       /* raised surfaces / hover fills */
+  --hairline: oklch(0.898 0.002 90);     /* 1px borders */
+  --text-1: oklch(0.18 0 0);             /* ink */
+  --text-2: oklch(0.50 0 0);             /* muted copy, 6.4:1 on canvas */
+  --text-3: oklch(0.545 0 0);            /* subtle labels, 4.8:1 on canvas */
 
-  /* Patina — oxidized copper accent (ours; distinct from Primer green) */
-  --signal: oklch(0.45 0.065 184);       /* ≈ #2E6F63 */
-  --signal-hover: oklch(0.39 0.07 184);  /* ≈ #26594F */
-  --signal-ink: oklch(0.965 0.012 181);  /* near-white text on patina fills */
-  --signal-soft: oklch(0.93 0.025 184);  /* tinted fills / selected rows */
+  /* Cobalt — the only interactive accent. `-bright` is decorative: large text
+     and fills only, never body copy. Status colours live in their own hue
+     families below so "blocked" can never be mistaken for "accent". */
+  --signal: oklch(0.505 0.19 258);       /* primary fill + links, 5.8:1 on white */
+  --signal-hover: oklch(0.44 0.19 258);
+  --signal-ink: oklch(0.99 0 0);         /* text on accent fills */
+  --signal-soft: oklch(0.955 0.025 258); /* tinted fills / selected rows */
+  --signal-bright: oklch(0.585 0.225 258);
 
-  /* Brass — warm secondary for highlights/warnings (pairs with patina) */
-  --ember: oklch(0.63 0.115 86);
-  --ember-soft: oklch(0.94 0.045 88);
-  --danger: oklch(0.55 0.2 25);
-  --danger-soft: oklch(0.94 0.04 25);
+  /* Amber — warm secondary for highlights and warning fills */
+  --ember: oklch(0.66 0.145 78);
+  --ember-soft: oklch(0.95 0.045 85);
+  --danger: oklch(0.55 0.21 27);
+  --danger-soft: oklch(0.95 0.035 27);
 
-  --success: oklch(0.52 0.10 155);
-  --success-soft: oklch(0.94 0.03 155);
-  --warn: oklch(0.63 0.115 86);
-  --warn-soft: oklch(0.94 0.045 88);
-  --info: oklch(0.52 0.12 250);
-  --info-soft: oklch(0.94 0.02 250);
+  --success: oklch(0.53 0.13 152);
+  --success-soft: oklch(0.95 0.03 152);
+  --warn: oklch(0.66 0.145 78);
+  --warn-soft: oklch(0.95 0.045 85);
+  --info: oklch(0.505 0.19 258);
+  --info-soft: oklch(0.955 0.025 258);
 
-  --chart-1: oklch(0.45 0.065 184);
-  --chart-2: oklch(0.63 0.115 86);
-  --chart-3: oklch(0.52 0.12 250);
-  --chart-4: oklch(0.55 0.15 300);
-  --chart-5: oklch(0.55 0.1 205);
+  --chart-1: oklch(0.505 0.19 258);
+  --chart-2: oklch(0.66 0.145 78);
+  --chart-3: oklch(0.53 0.13 152);
+  --chart-4: oklch(0.58 0.16 305);
+  --chart-5: oklch(0.60 0.11 205);
 
   --font-sans: "Mona Sans Variable", "Mona Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
-  --radius: 0.375rem; /* Primer 6px */
+  --radius: 0.375rem; /* compact control radius */
 
   --dur-1: 120ms;
   --dur-2: 180ms;
@@ -62,37 +66,38 @@
 .dark {
   color-scheme: dark;
 
-  --canvas: oklch(0.155 0.012 258);      /* ≈ Primer #0d1117 */
-  --slab: oklch(0.195 0.014 258);        /* ≈ Primer #161b22 */
-  --raised: oklch(0.225 0.013 258);      /* ≈ Primer #1c2129 */
-  --hairline: oklch(0.285 0.01 255);     /* ≈ Primer #2d333b */
-  --text-1: oklch(0.935 0.012 250);      /* ≈ Primer fg.default #e6edf3 */
-  --text-2: oklch(0.635 0.013 252);      /* ≈ Primer fg.muted #9198a1 */
-  --text-3: oklch(0.64 0.012 252);       /* ≈ Primer fg.subtle, elevated for WCAG AA >= 4.5:1 on raised cards */
+  --canvas: oklch(0.145 0.003 260);
+  --slab: oklch(0.185 0.004 260);
+  --raised: oklch(0.225 0.005 260);
+  --hairline: oklch(0.30 0.005 260);
+  --text-1: oklch(0.96 0.002 260);
+  --text-2: oklch(0.72 0.006 260);
+  --text-3: oklch(0.62 0.006 260);
 
-  /* Patina, luminous for dark */
-  --signal: oklch(0.82 0.06 186);        /* ≈ #8CD2C3 */
-  --signal-hover: oklch(0.75 0.06 186);  /* ≈ #6FBFAD */
-  --signal-ink: oklch(0.16 0.02 184);    /* dark text on patina fills */
-  --signal-soft: oklch(0.28 0.03 186);   /* tinted fills / selected rows */
+  /* Cobalt, lifted for dark */
+  --signal: oklch(0.70 0.16 258);
+  --signal-hover: oklch(0.78 0.15 258);
+  --signal-ink: oklch(0.15 0.02 258);
+  --signal-soft: oklch(0.28 0.05 258);
+  --signal-bright: oklch(0.78 0.17 258);
 
-  --ember: oklch(0.78 0.10 88);          /* brass, lifted for dark */
-  --ember-soft: oklch(0.3 0.045 86);
-  --danger: oklch(0.65 0.2 25);
-  --danger-soft: oklch(0.30 0.05 25);
+  --ember: oklch(0.80 0.13 78);
+  --ember-soft: oklch(0.30 0.05 85);
+  --danger: oklch(0.68 0.18 27);
+  --danger-soft: oklch(0.30 0.05 27);
 
-  --success: oklch(0.78 0.10 155);
-  --success-soft: oklch(0.30 0.03 155);
-  --warn: oklch(0.78 0.115 86);
-  --warn-soft: oklch(0.30 0.045 88);
-  --info: oklch(0.78 0.12 250);
-  --info-soft: oklch(0.30 0.02 250);
+  --success: oklch(0.78 0.14 152);
+  --success-soft: oklch(0.30 0.04 152);
+  --warn: oklch(0.82 0.13 78);
+  --warn-soft: oklch(0.30 0.05 85);
+  --info: oklch(0.72 0.14 258);
+  --info-soft: oklch(0.28 0.05 258);
 
-  --chart-1: oklch(0.82 0.06 186);
-  --chart-2: oklch(0.78 0.10 88);
-  --chart-3: oklch(0.7 0.12 250);
-  --chart-4: oklch(0.7 0.15 300);
-  --chart-5: oklch(0.7 0.1 205);
+  --chart-1: oklch(0.70 0.16 258);
+  --chart-2: oklch(0.82 0.13 78);
+  --chart-3: oklch(0.78 0.14 152);
+  --chart-4: oklch(0.72 0.15 305);
+  --chart-5: oklch(0.72 0.11 205);
 
   --shadow-2xs: 0 1px 0 0 oklch(0 0 0 / 0.3);
   --shadow-xs: 0 1px 2px 0 oklch(0 0 0 / 0.4);

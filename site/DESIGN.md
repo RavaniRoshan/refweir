@@ -1,16 +1,20 @@
-# Refweir — Design system for the forge and docs
+# Refweir — design system for the forge, the docs, and the public site
 
-The product (`web/`) and the documentation (`site/`) keep one cohesive palette, one
-typeface, and one set of surfaces.
+The product (`web/`), the documentation (`site/content/docs/`), and the public
+pages (`site/app/page.tsx`, `site/app/changelog/page.tsx`) share **one palette,
+one typeface and one set of radii**. The marketing pages add a wash layer and a
+wider type ramp on top; they never introduce a second brand.
 
-Per the decision on 2026-11-11, the product previously redirected the root (`/`) to `/docs/`.
+Per the decision on 2026-11-24 the root (`/`) serves the product landing page.
+Per the decision on 2026-12-01 that page was rebuilt around the review workflow:
+an agent gets a scoped lease on a branch, and the human keeps the merge.
 
-Per the decision on 2026-11-24, **the root (`/`) serves a unified single-page product landing page** with a one-line promise, walkthrough demo video, copyable install command, 3 core feature blocks (scoped capability leases, native MCP, single hermetic binary), honest architectural limits from the README, and links to documentation and GitHub.
+Three surfaces:
 
-Three frontend surfaces are maintained:
-1. **Forge UI (`web/`)**: dense, authenticated React Aria application embedded directly inside the `refweird` daemon.
-2. **Documentation (`site/content/docs/`)**: technical reference, guides, and architecture documentation powered by Fumadocs under `/docs/`.
-3. **Landing page (`site/app/page.tsx`)**: single-page presentation at `/` strictly styled with unified tokens from `site/app/global.css` (zero gradients, zero stock images). Supported on both GitHub Pages (`basePath="/refweir"`) and Vercel (`NEXT_PUBLIC_BASE_PATH=""`).
+1. **Forge UI (`web/`)** — dense React Aria application embedded in `refweird`.
+2. **Docs (`site/content/docs/`)** — Fumadocs under `/docs/`.
+3. **Public pages (`/`, `/changelog/`)** — static Next.js export, supported at
+   `/refweir` (GitHub Pages) and at the root (`NEXT_PUBLIC_BASE_PATH=""`).
 
 ---
 
@@ -18,30 +22,150 @@ Three frontend surfaces are maintained:
 
 | Layer | File | Owns |
 |---|---|---|
-| Product tokens | `web/src/styles/tokens.css` | OKLCH palette, radii, font stacks, motion |
-| Product semantics | `web/src/styles/theme.css` | shadcn-style semantic aliases |
-| Docs theme | `site/app/global.css` | canvas/text tokens + `--color-fd-*` docs mapping |
-| Site fonts | `site/app/layout.tsx` | Mona Sans Variable via `@fontsource-variable/mona-sans` |
-| Verification gate | `site/scripts/audit-claims.mjs` | verifiable claims check against `out/docs/index.html` and `CLAIMS.md` |
+| Product tokens | `web/src/styles/tokens.css` | palette, radii, font stacks, motion |
+| Product semantics | `web/src/styles/theme.css` | shadcn-style aliases over the tokens |
+| Site tokens | `site/app/global.css` | the same values plus washes, type ramp, `--color-fd-*` |
+| Public styles | `site/app/landing.css` | the marketing grammar only (`.rw-*`) |
+| Marketing components | `site/components/marketing/` | header, footer, rail, reveal |
+| Fonts | `site/app/layout.tsx` | Mona Sans Variable, `standard.css` (weight + width axes) |
+| Claims gate | `site/scripts/audit-claims.mjs`, `internal/claims/coherence_test.go` | verifiable claims |
 
-If a colour changes in the product, it changes in `web/src/styles/tokens.css`
-first, then the matching values in `site/app/global.css`.
-
----
-
-## The docs identity
-
-- Fumadocs tokens derive from the `global.css` palette:
-  `--color-fd-background: var(--canvas)`, `--color-fd-primary: var(--patina)`,
-  etc. The docs sidebar, TOC, search, and code blocks keep this identity.
-- `lib/layout.shared.tsx` routes navigation to `/docs/` and GitHub repository.
-- Docs MDX exposes the shared `Kbd` primitive; figures use Fumadocs `Frame`.
-- The Fumadocs provider owns `next-themes` (`class` attribute); `.dark`
-  flips every token including the `--color-fd-*` variables.
+A colour changes in `web/src/styles/tokens.css` first, then in
+`site/app/global.css`. Nothing else may define a colour.
 
 ---
 
-## Product screenshots (docs imagery)
+## Palette
+
+Warm neutral field, one cobalt accent, status colours in their own hue
+families so "blocked" can never be read as "accent".
+
+| Token | Light | Dark | Role |
+|---|---|---|---|
+| `--canvas` | `oklch(0.972 0.002 90)` | `oklch(0.145 0.003 260)` | page field |
+| `--slab` | `oklch(1 0 0)` | `oklch(0.185 0.004 260)` | cards, capture chrome |
+| `--raised` | `oklch(0.955 0.002 90)` | `oklch(0.225 0.005 260)` | hover, inset |
+| `--hairline` | `oklch(0.898 0.002 90)` | `oklch(0.30 0.005 260)` | 1px rules |
+| `--text-1` | `oklch(0.18 0 0)` | `oklch(0.96 0.002 260)` | ink |
+| `--text-2` | `oklch(0.50 0 0)` | `oklch(0.72 0.006 260)` | muted copy |
+| `--signal` / `--patina` | `oklch(0.505 0.19 258)` | `oklch(0.70 0.16 258)` | accent, links, focus |
+| `--signal-bright` | `oklch(0.585 0.225 258)` | `oklch(0.78 0.17 258)` | decorative, large text only |
+| `--success` | `oklch(0.53 0.13 152)` | `oklch(0.78 0.14 152)` | passed |
+| `--brass` / `--warn` | `oklch(0.66 0.145 78)` | `oklch(0.82 0.13 78)` | stale, pending |
+| `--danger` | `oklch(0.55 0.21 27)` | `oklch(0.68 0.18 27)` | blocked, failed |
+
+Contrast commitments: ink on the field is 17:1; `--text-2` is 6.4:1; white on
+`--signal` is 5.8:1; ink on `--wash-butter-3` is 15:1. `--signal-bright` is
+**never** used for body copy — only for display sizes where 3:1 is allowed.
+
+### Marketing washes (`site/` only)
+
+The forge never paints a wash; the public pages use five.
+
+| Token | Light | Dark | Used by |
+|---|---|---|---|
+| `--wash-band` | `oklch(0.984 0.0015 90)` | `oklch(0.175 0.004 260)` | statement band, mock bars |
+| `--wash-sky` | `oklch(0.928 0.043 232)` | `oklch(0.235 0.030 232)` | capture stage, closing CTA, lease panel |
+| `--wash-lilac` | `oklch(0.939 0.049 305)` | `oklch(0.245 0.032 305)` | band art, checks panel |
+| `--wash-cream` | `oklch(0.957 0.013 85)` | `oklch(0.230 0.008 85)` | diff panel |
+| `--wash-butter-1..4` | `oklch(0.964 0.145 108)` → `oklch(0.862 0.176 96)` | warm neutrals `oklch(0.215 0.006 85)` → `oklch(0.335 0.018 85)` | accordion steps, merge panel |
+
+The dark butter ramp is deliberately **neutral**: a saturated yellow at 25–35%
+lightness reads as olive against a near-black field. Dark keeps the step by
+value and leaves the colour identity to the accent, the tags and the diff
+states.
+
+---
+
+## Type
+
+Mona Sans Variable with both the weight and width axes loaded
+(`@fontsource-variable/mona-sans/standard.css`), so headings can run wider than
+body without a second font. Mono is the system stack; it carries every label,
+SHA, ref and command.
+
+| Token | Spec | Use |
+|---|---|---|
+| `--t-display` | `clamp(2.75rem, 6.4vw, 4.5rem)` / 0.97 / 760 / `-0.035em` / stretch 108% | hero |
+| `--t-h2` | `clamp(2rem, 3.9vw, 2.75rem)` / 1.05 / 740 / `-0.03em` | section leads |
+| `--t-h3` | `1.9375rem` / 1.10 / 720 | accordion row titles |
+| `--t-h4` | `1.4375rem` / 1.15 / 700 | panel titles, band heading |
+| `--t-lead` | `clamp(1.0625rem, 1.35vw, 1.3125rem)` / 1.5 / 400 | standfirst |
+| `--t-body` | `1rem` / 1.55 / 400 | prose |
+| `--t-ui` | `0.875rem` / 1.4 / 500 | inline links, controls |
+| `--t-label` | `0.75rem` / 1 / 500 / `0.12–0.18em` uppercase, mono | eyebrows, pills |
+
+The forge keeps its own 13–14px scale in `web/`; only the family and the
+palette are shared.
+
+---
+
+## Radii and measure
+
+Two radii and one exception:
+
+- `--pill: 999px` — buttons, tags, dots, chips.
+- `--card-radius: 24px` — captures, panels, accordion stack, art blocks.
+- Radius `0` — the client tile grid only. Squared tiles read as technical
+  plates next to rounded cards.
+
+`--shell: 82rem` with `--gutter: 1.5rem` (4rem at ≥78rem). The forge keeps its
+own compact rhythm.
+
+---
+
+## Public page grammar
+
+Order is fixed unless a reader would notice the change:
+
+1. **Hero** — centred, mono eyebrow, display headline, standfirst, one ink pill
+   and one quiet link, then a mono metadata line.
+2. **Capture stage** — full-bleed sky wash holding a browser-chrome frame with
+   the real Forge capture; dots and arrows below; captions state that the data
+   is seeded.
+3. **Statement band** — off-white, eyebrow / copy / outline pill, with a
+   terminal receipt as the art. The receipt repeats the install output so the
+   sentence stays checkable.
+4. **Editorial pair + accordion** — H2 left, standfirst right, then four
+   colour-stepped `<details>` rows (Lease → Change → Checks → Merge). Native
+   `name` makes them exclusive without JavaScript.
+5. **Three-step numerals** — oversized figures joined by an accent hairline, a
+   pill tag per step, then the two real commands.
+6. **Client tiles** — squared bordered plates naming only clients with a
+   tutorial in the docs.
+7. **Evidence rail** — horizontal scroll-snap; one pastel panel per step, each
+   linking to the doc that specifies it.
+8. **Evidence grid** — five artefacts in the repository, not testimonials.
+9. **Closing CTA** — sky wash, right-aligned, headline in `--ink-blue`.
+10. **Footer** — near-black, four link columns, mono metadata row.
+
+Rules: one accent per screen; every mock is labelled demo data; no metric
+counter, status widget, customer logo or quote until one exists.
+
+---
+
+## Motion
+
+| Event | Treatment |
+|---|---|
+| hover / press / focus | 120–140ms colour; focus appears immediately |
+| link arrow | `translateX(2px)` on hover |
+| accordion | `grid-template-rows: 0fr → 1fr`, 220ms; plus rotates 180ms |
+| rail | native `scroll-snap`, `scrollTo` with `smooth` unless reduced motion |
+| section reveal | `[data-reveal]` → opacity + 10px, 520ms, 40–80ms stagger |
+| theme / header rule | scroll-driven CSS where supported, static fallback |
+
+Unknowns are never animated: no skeleton may imply data that has not arrived,
+and no transition may stand in for a successful write.
+
+`[data-reveal]` is the only place where content starts invisible. Three guards
+make it visible without the observer: the `<noscript>` style block in the page,
+the `prefers-reduced-motion` block, and the `@media print` block in
+`landing.css`.
+
+---
+
+## Product captures
 
 ```bash
 bash scripts/capture/seed.sh /tmp/refweir-capture 18081
@@ -51,20 +175,24 @@ bash scripts/capture/seed.sh /tmp/refweir-capture 18081
 
 | Asset | View |
 |---|---|
-| `site/public/product/forge-home.png` | repository overview + activity feed |
-| `site/public/product/forge-agents.png` | agent console / MCP + leases |
-| `site/public/product/forge-pr.png` | pull request + checks + merge gate |
-| `site/public/forge-pr.png` | docs hero (same capture) |
+| `site/public/product/forge-pr.png` | pull request: lease scope, checks, merge gate |
+| `site/public/product/forge-home.png` | repository overview + review queue |
+| `site/public/product/forge-agents.png` | agent console: leases + MCP |
+| `site/public/product/forge-mcp.png` | MCP configuration |
+| `site/public/product/forge-audit.png` | audit log |
+
+Ten filenames resolve to five blobs (`repo-overview`, `agent-console`,
+`pr-checks`, `mcp-config`, `audit-log` are aliases). Do not treat them as ten
+screens, and do not caption a screenshot as live data.
 
 ---
 
 ## Guardrails
 
-- No stale screenshots, fake product UI, stock photos, or invented metrics.
-- No claim without a `CLAIMS.md` entry; `npm run claims-audit` reads the built
-  documentation HTML and must stay green (10 required needles — headline, install/bash
-  command, bootstrap command, lease isolation, version, license, ports, MCP
-  sandbox — and 19 forbidden phrases). Also enforced in Go via
-  `internal/claims/coherence_test.go` over `site/{content,app,components}`.
-- Every push gate: `site npm run verify`, `web npm test && npm run build`,
-  `go test ./...`.
+- No stale screenshots, invented metrics, fabricated activity, or stock photos.
+- No claim without a row in `CLAIMS.md`; `npm run claims-audit` reads the built
+  docs HTML (10 required needles, 19 forbidden phrases) and
+  `internal/claims/coherence_test.go` scans `site/{content,app,components}` for
+  the retired phrases at the bottom of `CLAIMS.md`.
+- Every push gate: `cd site && npm run verify` (at `/refweir` and at root),
+  `cd web && npm test && npm run build`, `go test ./...`.

@@ -9,5 +9,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${siteOrigin}${page.url}/`,
   }));
 
-  return [{ url: `${siteOrigin}/` }, ...docs];
+  return [
+    { url: `${siteOrigin}/` },
+    { url: `${siteOrigin}/changelog/` },
+    ...docs,
+  ];
 }
