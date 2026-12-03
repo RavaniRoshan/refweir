@@ -176,4 +176,20 @@ describe('UserProfileView', () => {
       expect(screen.getByDisplayValue('ghp_test_secret_token_12345')).toBeInTheDocument()
     })
   })
+
+  it('shows unauthenticated empty state without mock Roshan Ravani / refweir-enterprise data in live mode', async () => {
+    vi.mocked(api.isDemoModeActive).mockReturnValue(false)
+    vi.mocked(api.checkActiveSession).mockResolvedValueOnce({
+      authenticated: false,
+      user: null,
+    })
+
+    render(<UserProfileView />)
+
+    await waitFor(() => {
+      expect(screen.getByText(/sign in required/i)).toBeInTheDocument()
+    })
+    expect(screen.queryByText('Roshan Ravani')).not.toBeInTheDocument()
+    expect(screen.queryByText(/refweir\.dev Inc\./i)).not.toBeInTheDocument()
+  })
 })

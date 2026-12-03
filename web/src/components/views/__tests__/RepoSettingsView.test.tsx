@@ -269,4 +269,19 @@ describe('RepoSettingsView', () => {
     expect(screen.getByTestId('transfer-owner-input')).toBeInTheDocument()
     expect(screen.getByTestId('transfer-confirm-input')).toBeInTheDocument()
   })
+
+  it('uses an accessible Dialog confirmation instead of native confirm when removing a collaborator', async () => {
+    const confirmSpy = vi.spyOn(window, 'confirm')
+    vi.spyOn(api, 'removeCollaborator').mockResolvedValueOnce(undefined)
+
+    render(<RepoSettingsView repo={mockRepo} />)
+    fireEvent.click(screen.getByRole('button', { name: /collaborators & access/i }))
+
+    const removeButtons = await screen.findAllByRole('button', { name: /^remove$/i })
+    fireEvent.click(removeButtons[0])
+
+    expect(confirmSpy).not.toHaveBeenCalled()
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    confirmSpy.mockRestore()
+  })
 })

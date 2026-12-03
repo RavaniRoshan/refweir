@@ -56,6 +56,7 @@ export const IssuesView: React.FC<IssuesViewProps> = ({ repo, onSelectPullReques
   const [newCommentBody, setNewCommentBody] = useState('')
   const [isSubmittingComment, setIsSubmittingComment] = useState(false)
   const [commentError, setCommentError] = useState<string | null>(null)
+  const [agentError, setAgentError] = useState<string | null>(null)
   const [isDelegating, setIsDelegating] = useState(false)
 
   useEffect(() => {
@@ -157,6 +158,7 @@ export const IssuesView: React.FC<IssuesViewProps> = ({ repo, onSelectPullReques
   const handleDelegateToAgent = async () => {
     if (!selectedIssue) return
     setIsDelegating(true)
+    setAgentError(null)
     try {
       const res = await delegateIssueToAgent(owner, repoName, selectedIssue.number)
       if (res.ok && res.comment) {
@@ -168,7 +170,7 @@ export const IssuesView: React.FC<IssuesViewProps> = ({ repo, onSelectPullReques
         setIssues((prev) => prev.map((i) => (i.id === updatedIssue.id ? updatedIssue : i)))
       }
     } catch (err: any) {
-      console.error('Failed to delegate to agent', err)
+      setAgentError(err?.message || 'Failed to delegate issue to agent')
     } finally {
       setIsDelegating(false)
     }
@@ -236,6 +238,15 @@ export const IssuesView: React.FC<IssuesViewProps> = ({ repo, onSelectPullReques
                 <strong className="text-foreground">{selectedIssue.author}</strong> opened this issue {selectedIssue.createdAt} • {(selectedIssue.comments || []).length} comments
               </span>
             </div>
+            {agentError && (
+              <div
+                role="alert"
+                className="p-2.5 rounded-md bg-destructive/10 border border-destructive/30 text-xs text-destructive flex items-center gap-2"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{agentError}</span>
+              </div>
+            )}
           </div>
 
           {/* Two-Column Detail Layout */}

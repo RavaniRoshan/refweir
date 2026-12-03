@@ -9,6 +9,7 @@ vi.mock('@/lib/api', async () => {
   return {
     ...actual,
     loginUser: vi.fn(),
+    loginWithToken: vi.fn(),
     registerUser: vi.fn(),
   }
 })
@@ -117,6 +118,37 @@ describe('AuthModal Component', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Invalid credentials provided')).toBeInTheDocument()
+    })
+  })
+
+  it('switches to API Key tab and authenticates via loginWithToken', async () => {
+    const onSuccess = vi.fn()
+    const onClose = vi.fn()
+    vi.mocked(api.loginWithToken).mockResolvedValue({
+      ok: true,
+      user: {
+        id: 'u-admin-1',
+        login: 'acme',
+        name: 'acme',
+        email: 'admin@refweir.dev',
+        role: 'admin',
+        status: 'active',
+        createdAt: '2026-01-01T00:00:00Z',
+      },
+    })
+
+    render(<AuthModal isOpen={true} onClose={onClose} onSuccess={onSuccess} />)
+
+    fireEvent.click(screen.getByTestId('auth-tab-apikey'))
+    fireEvent.change(screen.getByPlaceholderText(/key_/i), {
+      target: { value: 'key_bootstrap_secret_123' },
+    })
+    fireEvent.click(screen.getByTestId('auth-submit-btn'))
+
+    await waitFor(() => {
+      expect(api.loginWithToken).toHaveBeenCalledWith('key_bootstrap_secret_123')
+      expect(onSuccess).toHaveBeenCalledWith(expect.objectContaining({ login: 'acme' }))
+      expect(onClose).toHaveBeenCalled()
     })
   })
 })

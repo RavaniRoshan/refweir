@@ -83,10 +83,37 @@ function getAuthHeader(): Record<string, string> {
   return { Authorization: `Bearer ${token}` }
 }
 
+function apiFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const headers: Record<string, string> = {
+    ...getAuthHeader(),
+  }
+  if (init.headers) {
+    if (init.headers instanceof Headers) {
+      init.headers.forEach((value, key) => {
+        headers[key] = value
+      })
+    } else if (Array.isArray(init.headers)) {
+      for (const [key, value] of init.headers) {
+        headers[key] = value
+      }
+    } else {
+      Object.assign(headers, init.headers)
+    }
+  }
+  if (init.body && typeof init.body === 'string' && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json'
+  }
+  return fetch(url, {
+    credentials: 'same-origin',
+    ...init,
+    headers,
+  })
+}
+
 export async function fetchLiveServerStatus(signal?: AbortSignal): Promise<{ ok: boolean; status: string; latencyMs: number }> {
   const start = performance.now()
   try {
-    const res = await fetch('/healthz', { signal })
+    const res = await apiFetch('/healthz', { signal })
     const elapsed = Math.round(performance.now() - start)
     if (!res.ok) return { ok: false, status: `HTTP ${res.status}`, latencyMs: elapsed }
     return { ok: true, status: 'Online (200 OK)', latencyMs: elapsed }
@@ -106,7 +133,7 @@ export async function getRepoInfo(owner: string, name: string, signal?: AbortSig
   }
 
   try {
-    const res = await fetch(`/api/v1/repos/${owner}/${name}`, {
+    const res = await apiFetch(`/api/v1/repos/${owner}/${name}`, {
       signal,
       headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
     })
@@ -199,7 +226,7 @@ export async function getRepositories(signal?: AbortSignal): Promise<RepositoryR
   }
 
   try {
-    const res = await fetch('/api/v1/repos', {
+    const res = await apiFetch('/api/v1/repos', {
       signal,
       headers: getAuthHeader(),
     })
@@ -230,7 +257,7 @@ export async function createRepository(params: {
   license_template?: string
 }): Promise<{ ok: boolean; repo?: RepositoryRecord; error?: string }> {
   try {
-    const res = await fetch('/api/v1/repos', {
+    const res = await apiFetch('/api/v1/repos', {
       method: 'POST',
       headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
       body: JSON.stringify(params),
@@ -259,7 +286,7 @@ export async function deleteRepository(
   if (confirmName) payload.confirm_name = confirmName
   if (sudoSecret) payload.sudo_secret = sudoSecret
 
-  const res = await fetch(`/api/v1/repos/${owner}/${name}`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}`, {
     method: 'DELETE',
     headers: {
       'Content-Type': 'application/json',
@@ -289,7 +316,7 @@ export async function commitFile(params: {
   }
 
   try {
-    const res = await fetch(`/api/v1/repos/${params.owner}/${params.name}/files`, {
+    const res = await apiFetch(`/api/v1/repos/${params.owner}/${params.name}/files`, {
       method: 'POST',
       headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
       body: JSON.stringify(params),
@@ -307,7 +334,7 @@ export async function commitFile(params: {
 
 export async function fetchClusterInfo(signal?: AbortSignal): Promise<ClusterSystemInfo> {
   try {
-    const res = await fetch('/api/v1/system/info', { signal })
+    const res = await apiFetch('/api/v1/system/info', { signal })
     if (res.ok) return await res.json()
   } catch {}
   return {
@@ -331,7 +358,7 @@ export async function getFiles(owner: string, name: string, ref = 'main', path =
     if (ref) params.set('ref', ref)
     if (path) params.set('path', path)
 
-    const res = await fetch(`/api/v1/repos/${owner}/${name}/contents?${params.toString()}`, {
+    const res = await apiFetch(`/api/v1/repos/${owner}/${name}/contents?${params.toString()}`, {
       signal,
       headers: getAuthHeader(),
     })
@@ -361,7 +388,7 @@ export async function getFileContent(owner: string, name: string, path: string, 
 
   try {
     const params = new URLSearchParams({ path, ref })
-    const res = await fetch(`/api/v1/repos/${owner}/${name}/contents?${params.toString()}`, {
+    const res = await apiFetch(`/api/v1/repos/${owner}/${name}/contents?${params.toString()}`, {
       signal,
       headers: getAuthHeader(),
     })
@@ -383,7 +410,7 @@ export async function getCommits(owner: string, name: string, ref = 'main', sign
   }
 
   try {
-    const res = await fetch(`/api/v1/repos/${owner}/${name}/commits?ref=${ref}`, {
+    const res = await apiFetch(`/api/v1/repos/${owner}/${name}/commits?ref=${ref}`, {
       signal,
       headers: getAuthHeader(),
     })
@@ -431,7 +458,7 @@ export async function getBranches(owner: string, name: string, signal?: AbortSig
   }
 
   try {
-    const res = await fetch(`/api/v1/repos/${owner}/${name}/branches`, {
+    const res = await apiFetch(`/api/v1/repos/${owner}/${name}/branches`, {
       signal,
       headers: getAuthHeader(),
     })
@@ -461,7 +488,7 @@ export async function createBranch(
     return { ok: true, name: branchName, sha: 'demo-branch-sha' }
   }
 
-  const res = await fetch(`/api/v1/repos/${owner}/${name}/branches`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/branches`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name: branchName, from }),
@@ -479,7 +506,7 @@ export async function getPullRequests(owner: string, name: string, signal?: Abor
   }
 
   try {
-    const res = await fetch(`/api/v1/repos/${owner}/${name}/pulls`, {
+    const res = await apiFetch(`/api/v1/repos/${owner}/${name}/pulls`, {
       signal,
       headers: getAuthHeader(),
     })
@@ -541,7 +568,7 @@ export async function createPullRequest(
     return fakePr
   }
 
-  const res = await fetch(`/api/v1/repos/${owner}/${name}/pulls`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/pulls`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(req),
@@ -583,7 +610,7 @@ export async function addPullRequestComment(
     }
   }
 
-  const res = await fetch(`/api/v1/repos/${owner}/${name}/pulls/${prNumber}/comments`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/pulls/${prNumber}/comments`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(reqBody),
@@ -605,7 +632,7 @@ export async function getPullRequestComments(
     return []
   }
   try {
-    const res = await fetch(`/api/v1/repos/${owner}/${name}/pulls/${prNumber}/comments`)
+    const res = await apiFetch(`/api/v1/repos/${owner}/${name}/pulls/${prNumber}/comments`)
     if (res.ok) {
       const data = await res.json()
       return data.comments || []
@@ -625,7 +652,7 @@ export async function applyCodeSuggestion(
   if (isDemoModeActive()) {
     return { ok: true, commitSha: 'sugg-' + Date.now().toString(16) }
   }
-  const res = await fetch(`/api/v1/repos/${owner}/${name}/pulls/${prNumber}/comments/${commentId}/apply`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/pulls/${prNumber}/comments/${commentId}/apply`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
   })
@@ -646,7 +673,7 @@ export async function toggleThreadResolved(
   if (isDemoModeActive()) {
     return { ok: true, threadId, resolved }
   }
-  const res = await fetch(`/api/v1/repos/${owner}/${name}/pulls/${prNumber}/threads/${threadId}`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/pulls/${prNumber}/threads/${threadId}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ resolved }),
@@ -671,7 +698,7 @@ export async function submitPullRequestReview(
   if (isDemoModeActive()) {
     return { ok: true, review }
   }
-  const res = await fetch(`/api/v1/repos/${owner}/${name}/pulls/${prNumber}/reviews`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/pulls/${prNumber}/reviews`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(review),
@@ -692,7 +719,7 @@ export async function getAutoMergeStatus(
     return { ok: true, enabled: false }
   }
   try {
-    const res = await fetch(`/api/v1/repos/${owner}/${name}/pulls/${prNumber}/auto-merge`)
+    const res = await apiFetch(`/api/v1/repos/${owner}/${name}/pulls/${prNumber}/auto-merge`)
     if (res.ok) return res.json()
     return { ok: false, enabled: false }
   } catch {
@@ -711,12 +738,12 @@ export async function setAutoMerge(
     return { ok: true, enabled }
   }
   if (!enabled) {
-    const res = await fetch(`/api/v1/repos/${owner}/${name}/pulls/${prNumber}/auto-merge`, {
+    const res = await apiFetch(`/api/v1/repos/${owner}/${name}/pulls/${prNumber}/auto-merge`, {
       method: 'DELETE',
     })
     return res.json()
   }
-  const res = await fetch(`/api/v1/repos/${owner}/${name}/pulls/${prNumber}/auto-merge`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/pulls/${prNumber}/auto-merge`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ merge_method: method }),
@@ -734,7 +761,7 @@ export async function getNotifications(unreadOnly: boolean = false): Promise<Not
   }
   try {
     const url = unreadOnly ? '/api/v1/notifications?unread=true' : '/api/v1/notifications'
-    const res = await fetch(url)
+    const res = await apiFetch(url)
     if (res.ok) {
       const data = await res.json()
       return data.notifications || []
@@ -750,7 +777,7 @@ export async function getUnreadNotificationCount(): Promise<number> {
     return 0
   }
   try {
-    const res = await fetch('/api/v1/notifications/unread-count')
+    const res = await apiFetch('/api/v1/notifications/unread-count')
     if (res.ok) {
       const data = await res.json()
       return data.count || 0
@@ -765,7 +792,7 @@ export async function markNotificationRead(id: string): Promise<any> {
   if (isDemoModeActive()) {
     return { ok: true }
   }
-  const res = await fetch(`/api/v1/notifications/${id}/read`, {
+  const res = await apiFetch(`/api/v1/notifications/${id}/read`, {
     method: 'PATCH',
   })
   return res.json()
@@ -775,7 +802,7 @@ export async function markAllNotificationsRead(): Promise<any> {
   if (isDemoModeActive()) {
     return { ok: true }
   }
-  const res = await fetch('/api/v1/notifications/mark-all-read', {
+  const res = await apiFetch('/api/v1/notifications/mark-all-read', {
     method: 'POST',
   })
   return res.json()
@@ -795,7 +822,7 @@ export async function startRepoMigration(payload: MigrateRepoPayload): Promise<{
   if (isDemoModeActive()) {
     return { ok: true, jobId: 'mig-demo-' + Date.now() }
   }
-  const res = await fetch('/api/v1/repos/migrate', {
+  const res = await apiFetch('/api/v1/repos/migrate', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -811,7 +838,7 @@ export async function getMigrationStatus(jobId: string): Promise<{ id: string; p
   if (isDemoModeActive()) {
     return { id: jobId, phase: 'complete', progress: 100 }
   }
-  const res = await fetch(`/api/v1/repos/migrate/${jobId}/status`)
+  const res = await apiFetch(`/api/v1/repos/migrate/${jobId}/status`)
   if (!res.ok) {
     throw new Error('Failed to get migration status')
   }
@@ -823,7 +850,7 @@ export async function getAgentActivities(signal?: AbortSignal): Promise<AgentAct
     return mockSampleAgentActivities
   }
   try {
-    const res = await fetch('/api/v1/agent/activities', { signal })
+    const res = await apiFetch('/api/v1/agent/activities', { signal })
     if (!res.ok) return []
     const data = await res.json()
     if (!Array.isArray(data?.activities)) return []
@@ -849,7 +876,7 @@ export async function triggerAgentReview(owner: string, repo: string, prNumber: 
   }
 
   // Direct API first
-  const res = await fetch(`/api/v1/repos/${owner}/${repo}/pulls/${prNumber}/reviews/agent`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${repo}/pulls/${prNumber}/reviews/agent`, {
     method: 'POST',
     headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
   })
@@ -872,7 +899,7 @@ export async function mergePullRequest(
     return { mergeCommitSha: 'a1b2c3d4e5f67890demo' }
   }
 
-  const res = await fetch(`/api/v1/repos/${owner}/${repo}/pulls/${prNumber}/merge`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${repo}/pulls/${prNumber}/merge`, {
     method: 'POST',
     headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -910,7 +937,7 @@ export async function searchRepoSymbols(
     if (ref) params.set('ref', ref)
     if (kind) params.set('kind', kind)
 
-    const res = await fetch(`/api/v1/repos/${owner}/${repo}/symbols?${params.toString()}`, {
+    const res = await apiFetch(`/api/v1/repos/${owner}/${repo}/symbols?${params.toString()}`, {
       headers: getAuthHeader(),
     })
     if (!res.ok) return []
@@ -939,7 +966,7 @@ export async function issueAgentLease(
     }
   }
 
-  const res = await fetch('/api/v1/agent/leases', {
+  const res = await apiFetch('/api/v1/agent/leases', {
     method: 'POST',
     headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -961,7 +988,7 @@ export async function revokeAgentLease(leaseId: string, reason?: string): Promis
     return { ok: true }
   }
   try {
-    const res = await fetch(`/api/v1/agent/leases/${encodeURIComponent(leaseId)}/revoke`, {
+    const res = await apiFetch(`/api/v1/agent/leases/${encodeURIComponent(leaseId)}/revoke`, {
       method: 'POST',
       headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
       body: JSON.stringify({ reason: reason || 'Revoked by operator via console' }),
@@ -982,7 +1009,7 @@ export async function getAuditEvents(): Promise<AuditEvent[]> {
     return mockAuditEvents
   }
   try {
-    const res = await fetch('/api/v1/admin/audit-logs', { headers: getAuthHeader() })
+    const res = await apiFetch('/api/v1/admin/audit-logs', { headers: getAuthHeader() })
     if (!res.ok) return []
     const data = await res.json()
     if (!Array.isArray(data?.events)) return []
@@ -1008,44 +1035,44 @@ export async function getClusterMetrics(signal?: AbortSignal): Promise<ClusterMe
   }
 
   try {
-    const res = await fetch('/api/v1/admin/health', { signal })
+    const res = await apiFetch('/api/v1/admin/health', { signal })
     if (res.ok) {
       const data = await res.json()
       return {
         serverStatus: data.serverStatus || 'healthy',
-        uptime: data.uptime || 'Active',
-        version: data.version || 'refweird v0.6.0-beta',
-        activeGitSessions: data.activeGitSessions || 0,
-        sqliteWalSizeBytes: data.sqliteWalSizeBytes || 1048576,
-        databasePath: data.databasePath || 'SQLite WAL storage',
-        goroutines: data.goroutines || 24,
-        allocatedMemoryMb: parseFloat(data.allocatedMemoryMb) || 32.5,
+        uptime: data.uptime || '',
+        version: data.version || '',
+        activeGitSessions: data.activeGitSessions ?? 0,
+        sqliteWalSizeBytes: data.sqliteWalSizeBytes ?? 0,
+        databasePath: data.databasePath || '',
+        goroutines: data.goroutines ?? 0,
+        allocatedMemoryMb: Number.isFinite(parseFloat(data.allocatedMemoryMb)) ? parseFloat(data.allocatedMemoryMb) : 0,
         cpuUsagePercent: data.cpuUsagePercent,
         replicationStatus: data.replicationStatus || 'not configured',
         lastBackupTimestamp: data.lastBackupTimestamp,
-        mcpMountedToolsCount: data.mcpMountedToolsCount || 34,
-        history: Array.isArray(data.history) ? data.history : undefined,
+        mcpMountedToolsCount: data.mcpMountedToolsCount ?? 0,
+        history: Array.isArray(data.history) ? data.history : [],
       }
     }
   } catch (err) {
     console.warn('[refweir.dev Admin] Live metrics fetch failed, fallback to ping:', err)
   }
 
-  const liveStatus = await fetchLiveServerStatus()
+  const liveStatus = await fetchLiveServerStatus(signal)
   return {
     serverStatus: liveStatus.ok ? 'healthy' : 'degraded',
-    uptime: 'Active session',
-    version: 'refweird v0.6.0-beta',
+    uptime: '',
+    version: '',
     activeGitSessions: 0,
-    sqliteWalSizeBytes: 1048576,
-    databasePath: 'Local bare repository storage (SQLite WAL enabled)',
-    goroutines: 24,
-    allocatedMemoryMb: 32.5,
-    cpuUsagePercent: 0.8,
+    sqliteWalSizeBytes: 0,
+    databasePath: '',
+    goroutines: 0,
+    allocatedMemoryMb: 0,
+    cpuUsagePercent: undefined,
     replicationStatus: 'not configured',
-    lastBackupTimestamp: 'Not configured',
-    mcpMountedToolsCount: 34,
-    history: mockClusterMetrics.history,
+    lastBackupTimestamp: '',
+    mcpMountedToolsCount: 0,
+    history: [],
   }
 }
 
@@ -1054,13 +1081,13 @@ export async function getMetricsHistory(signal?: AbortSignal): Promise<import('.
     return mockClusterMetrics.history || []
   }
   try {
-    const res = await fetch('/api/v1/admin/metrics/history', { signal })
+    const res = await apiFetch('/api/v1/admin/metrics/history', { signal })
     if (res.ok) {
       const data = await res.json()
       if (Array.isArray(data.samples)) return data.samples
     }
   } catch {}
-  return mockClusterMetrics.history || []
+  return []
 }
 
 export interface PreflightCheck {
@@ -1092,7 +1119,7 @@ export async function getAdminPreflight(signal?: AbortSignal): Promise<Preflight
     }
   }
 
-  const res = await fetch('/api/v1/admin/preflight', { signal })
+  const res = await apiFetch('/api/v1/admin/preflight', { signal })
   if (!res.ok) {
     throw new Error(`Failed to fetch preflight status: ${res.statusText}`)
   }
@@ -1121,7 +1148,7 @@ export async function triggerClusterCheckpoint(signal?: AbortSignal): Promise<{ 
   if (isDemoModeActive()) {
     return { status: 'checkpointed', mode: 'PASSIVE' }
   }
-  const res = await fetch('/api/v1/cluster/checkpoint', {
+  const res = await apiFetch('/api/v1/cluster/checkpoint', {
     method: 'POST',
     signal,
   })
@@ -1142,7 +1169,7 @@ export async function triggerClusterSnapshot(signal?: AbortSignal): Promise<Clus
       createdAt: new Date().toISOString(),
     }
   }
-  const res = await fetch('/api/v1/cluster/snapshot', {
+  const res = await apiFetch('/api/v1/cluster/snapshot', {
     method: 'POST',
     signal,
   })
@@ -1157,7 +1184,7 @@ export async function fetchClusterReplication(signal?: AbortSignal): Promise<Clu
   if (isDemoModeActive()) {
     return { role: 'primary', nodeId: 'node-primary-1', term: 1, peers: [], inSync: true }
   }
-  const res = await fetch('/api/v1/cluster/replication', { signal })
+  const res = await apiFetch('/api/v1/cluster/replication', { signal })
   if (!res.ok) {
     const errText = await res.text().catch(() => res.statusText)
     throw new Error(`Replication status failed (${res.status}): ${errText}`)
@@ -1199,7 +1226,7 @@ export async function fetchSSOConfig(): Promise<SSOConfigData> {
     }
   }
   try {
-    const res = await fetch('/api/v1/auth/sso/config')
+    const res = await apiFetch('/api/v1/auth/sso/config')
     if (res.ok) {
       return await res.json()
     }
@@ -1219,7 +1246,7 @@ export async function saveSSOConfig(cfg: {
   enforce_sso: boolean
 }): Promise<{ ok: boolean; error?: string }> {
   try {
-    const res = await fetch('/api/v1/auth/sso/config', {
+    const res = await apiFetch('/api/v1/auth/sso/config', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(cfg),
@@ -1239,7 +1266,7 @@ export async function getEnterpriseUsers(): Promise<EnterpriseUser[]> {
     return mockEnterpriseUsers
   }
   try {
-    const res = await fetch('/api/v1/admin/users')
+    const res = await apiFetch('/api/v1/admin/users')
     if (res.ok) {
       const data = await res.json()
       if (Array.isArray(data?.users)) {
@@ -1271,7 +1298,7 @@ export async function createEnterpriseUser(user: {
   role: string
 }): Promise<{ ok: boolean; user?: any; error?: string }> {
   try {
-    const res = await fetch('/api/v1/admin/users', {
+    const res = await apiFetch('/api/v1/admin/users', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(user),
@@ -1300,7 +1327,7 @@ export async function fetchUserSSHKeys(): Promise<UserSSHKey[]> {
     ]
   }
   try {
-    const res = await fetch('/api/v1/user/ssh-keys')
+    const res = await apiFetch('/api/v1/user/ssh-keys')
     if (res.ok) {
       const data = await res.json()
       return Array.isArray(data?.keys) ? data.keys : []
@@ -1313,7 +1340,7 @@ export async function fetchUserSSHKeys(): Promise<UserSSHKey[]> {
 
 export async function addUserSSHKey(name: string, publicKey: string): Promise<{ ok: boolean; key?: UserSSHKey; error?: string }> {
   try {
-    const res = await fetch('/api/v1/user/ssh-keys', {
+    const res = await apiFetch('/api/v1/user/ssh-keys', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, publicKey }),
@@ -1334,7 +1361,7 @@ export async function deleteUserSSHKey(keyId: string): Promise<boolean> {
     return true
   }
   try {
-    const res = await fetch(`/api/v1/user/ssh-keys/${keyId}`, {
+    const res = await apiFetch(`/api/v1/user/ssh-keys/${keyId}`, {
       method: 'DELETE',
       headers: getAuthHeader(),
     })
@@ -1366,7 +1393,7 @@ export async function fetchUserTokens(): Promise<PersonalAccessToken[]> {
     ]
   }
   try {
-    const res = await fetch('/api/v1/user/tokens', { headers: getAuthHeader() })
+    const res = await apiFetch('/api/v1/user/tokens', { headers: getAuthHeader() })
     if (res.ok) {
       const data = await res.json()
       return Array.isArray(data?.tokens) ? data.tokens : []
@@ -1379,7 +1406,7 @@ export async function fetchUserTokens(): Promise<PersonalAccessToken[]> {
 
 export async function createUserToken(name: string, scopes: string[] = ['repo', 'read:user']): Promise<{ ok: boolean; token?: PersonalAccessToken; error?: string }> {
   try {
-    const res = await fetch('/api/v1/user/tokens', {
+    const res = await apiFetch('/api/v1/user/tokens', {
       method: 'POST',
       headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, scopes }),
@@ -1412,48 +1439,70 @@ export async function deleteUserToken(tokenId: string): Promise<boolean> {
     return true
   }
   try {
-    const res = await fetch(`/api/v1/user/tokens/${tokenId}`, {
+    const res = await apiFetch(`/api/v1/user/tokens/${tokenId}`, {
       method: 'DELETE',
-      headers: getAuthHeader(),
     })
     return res.ok
   } catch {
-    return true
+    return false
   }
 }
 
 export async function updateUserProfile(profile: Partial<UserProfile>): Promise<UserProfile> {
-  try {
-    const res = await fetch('/api/v1/user/profile', {
-      method: 'PATCH',
-      headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
-      body: JSON.stringify(profile),
-    })
-    if (res.ok) {
-      const data = await res.json()
-      return data.user
+  if (isDemoModeActive()) {
+    return {
+      id: 'user-enterprise-1',
+      login: profile.login || 'shiva',
+      name: profile.name || 'Roshan Ravani',
+      email: profile.email || 'roshan@refweir.dev',
+      role: 'admin',
+      status: 'active',
+      createdAt: '2026-01-01T00:00:00Z',
     }
-  } catch {
-    // fallback
   }
-  return {
-    id: 'user-enterprise-1',
-    login: profile.login || 'shiva',
-    name: profile.name || 'Roshan Ravani',
-    email: profile.email || 'roshan@refweir.dev',
-    role: 'admin',
-    status: 'active',
-    createdAt: '2026-01-01T00:00:00Z',
+  const res = await apiFetch('/api/v1/user/profile', {
+    method: 'PATCH',
+    body: JSON.stringify(profile),
+  })
+  if (!res.ok) {
+    const errText = await res.text().catch(() => res.statusText)
+    throw new Error(errText || `Failed to update profile (HTTP ${res.status})`)
   }
+  const data = await res.json()
+  return data.user || data
 }
 
 // -------------------------------------------------------------
 // Interactive Web Authentication & Session Management
 // -------------------------------------------------------------
 
+async function submitAuthPost(
+  endpoint: string,
+  payload: Record<string, string>,
+  fallbackError: string
+): Promise<{ ok: boolean; user?: UserProfile; error?: string }> {
+  try {
+    const res = await apiFetch(endpoint, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+    if (!res.ok) {
+      const text = await res.text().catch(() => '')
+      return { ok: false, error: text.trim() || fallbackError }
+    }
+    const data = await res.json()
+    if (data.sessionToken) {
+      localStorage.setItem('refweir_token', data.sessionToken)
+    }
+    return { ok: true, user: data.user }
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'Network error' }
+  }
+}
+
 export async function checkActiveSession(): Promise<{ authenticated: boolean; user?: UserProfile | null; csrfToken?: string }> {
   try {
-    const res = await fetch('/api/v1/auth/session')
+    const res = await apiFetch('/api/v1/auth/session')
     if (!res.ok) return { authenticated: false, user: null }
     return await res.json()
   } catch {
@@ -1462,50 +1511,20 @@ export async function checkActiveSession(): Promise<{ authenticated: boolean; us
 }
 
 export async function loginUser(email: string, password: string): Promise<{ ok: boolean; user?: UserProfile; error?: string }> {
-  try {
-    const res = await fetch('/api/v1/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    })
-    if (!res.ok) {
-      const text = await res.text()
-      return { ok: false, error: text || 'Invalid email or password' }
-    }
-    const data = await res.json()
-    if (data.sessionToken) {
-      localStorage.setItem('refweir_token', data.sessionToken)
-    }
-    return { ok: true, user: data.user }
-  } catch (err: any) {
-    return { ok: false, error: err.message || 'Network error' }
-  }
+  return submitAuthPost('/api/v1/auth/login', { email, password }, 'Invalid email or password')
+}
+
+export async function loginWithToken(token: string): Promise<{ ok: boolean; user?: UserProfile; error?: string }> {
+  return submitAuthPost('/api/v1/auth/token-login', { token }, 'Invalid or expired token')
 }
 
 export async function registerUser(email: string, login: string, name: string, password: string): Promise<{ ok: boolean; user?: UserProfile; error?: string }> {
-  try {
-    const res = await fetch('/api/v1/auth/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, login, name, password }),
-    })
-    if (!res.ok) {
-      const text = await res.text()
-      return { ok: false, error: text || 'Registration failed' }
-    }
-    const data = await res.json()
-    if (data.sessionToken) {
-      localStorage.setItem('refweir_token', data.sessionToken)
-    }
-    return { ok: true, user: data.user }
-  } catch (err: any) {
-    return { ok: false, error: err.message || 'Network error' }
-  }
+  return submitAuthPost('/api/v1/auth/register', { email, login, name, password }, 'Registration failed')
 }
 
 export async function logoutUser(): Promise<void> {
   try {
-    await fetch('/api/v1/auth/logout', { method: 'POST' })
+    await apiFetch('/api/v1/auth/logout', { method: 'POST' })
   } catch {
     // ignore
   }
@@ -1515,7 +1534,7 @@ export async function logoutUser(): Promise<void> {
 // Live MCP Caller to local refweird daemon
 export async function queryLocalMcpTools(): Promise<any[]> {
   try {
-    const res = await fetch('/mcp', {
+    const res = await apiFetch('/mcp', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -1549,7 +1568,7 @@ export async function fetchRulesets(owner: string, repo: string): Promise<Rulese
     return mockRulesets
   }
   try {
-    const res = await fetch(`/api/v1/repos/${owner}/${repo}/rulesets`)
+    const res = await apiFetch(`/api/v1/repos/${owner}/${repo}/rulesets`)
     if (!res.ok) return []
     const data = await res.json()
     return Array.isArray(data?.rulesets) ? data.rulesets : []
@@ -1564,7 +1583,7 @@ export async function createRuleset(
   data: Partial<RulesetRecord>
 ): Promise<{ ok: boolean; ruleset?: RulesetRecord; error?: string }> {
   try {
-    const res = await fetch(`/api/v1/repos/${owner}/${repo}/rulesets`, {
+    const res = await apiFetch(`/api/v1/repos/${owner}/${repo}/rulesets`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
@@ -1582,7 +1601,7 @@ export async function createRuleset(
 
 export async function deleteRuleset(owner: string, repo: string, id: string): Promise<boolean> {
   try {
-    const res = await fetch(`/api/v1/repos/${owner}/${repo}/rulesets/${id}`, {
+    const res = await apiFetch(`/api/v1/repos/${owner}/${repo}/rulesets/${id}`, {
       method: 'DELETE',
     })
     return res.ok
@@ -1597,7 +1616,7 @@ export async function fetchIPAllowlist(namespace: string): Promise<{ enabled: bo
     return { enabled: true, entries: mockIPAllowlistEntries }
   }
   try {
-    const res = await fetch(`/api/v1/namespaces/${namespace}/ip-allowlist`)
+    const res = await apiFetch(`/api/v1/namespaces/${namespace}/ip-allowlist`)
     if (!res.ok) return { enabled: false, entries: [] }
     const data = await res.json()
     return {
@@ -1611,7 +1630,7 @@ export async function fetchIPAllowlist(namespace: string): Promise<{ enabled: bo
 
 export async function setIPAllowlistEnabled(namespace: string, enabled: boolean): Promise<boolean> {
   try {
-    const res = await fetch(`/api/v1/namespaces/${namespace}/ip-allowlist`, {
+    const res = await apiFetch(`/api/v1/namespaces/${namespace}/ip-allowlist`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ enabled }),
@@ -1628,7 +1647,7 @@ export async function addIPAllowlistEntry(
   description: string
 ): Promise<{ ok: boolean; entry?: IPAllowlistEntry; error?: string }> {
   try {
-    const res = await fetch(`/api/v1/namespaces/${namespace}/ip-allowlist/entries`, {
+    const res = await apiFetch(`/api/v1/namespaces/${namespace}/ip-allowlist/entries`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ cidr, description }),
@@ -1646,7 +1665,7 @@ export async function addIPAllowlistEntry(
 
 export async function deleteIPAllowlistEntry(namespace: string, entryId: string): Promise<boolean> {
   try {
-    const res = await fetch(`/api/v1/namespaces/${namespace}/ip-allowlist/entries/${entryId}`, {
+    const res = await apiFetch(`/api/v1/namespaces/${namespace}/ip-allowlist/entries/${entryId}`, {
       method: 'DELETE',
     })
     return res.ok
@@ -1661,7 +1680,7 @@ export async function fetchSSHCAs(namespace: string): Promise<{ required: boolea
     return { required: false, cas: mockSSHCAs }
   }
   try {
-    const res = await fetch(`/api/v1/namespaces/${namespace}/ssh-cas`)
+    const res = await apiFetch(`/api/v1/namespaces/${namespace}/ssh-cas`)
     if (!res.ok) return { required: false, cas: [] }
     const data = await res.json()
     return {
@@ -1679,7 +1698,7 @@ export async function addSSHCA(
   publicKey: string
 ): Promise<{ ok: boolean; ca?: SSHCARecord; error?: string }> {
   try {
-    const res = await fetch(`/api/v1/namespaces/${namespace}/ssh-cas`, {
+    const res = await apiFetch(`/api/v1/namespaces/${namespace}/ssh-cas`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, publicKey }),
@@ -1697,7 +1716,7 @@ export async function addSSHCA(
 
 export async function deleteSSHCA(namespace: string, caId: string): Promise<boolean> {
   try {
-    const res = await fetch(`/api/v1/namespaces/${namespace}/ssh-cas/${caId}`, {
+    const res = await apiFetch(`/api/v1/namespaces/${namespace}/ssh-cas/${caId}`, {
       method: 'DELETE',
     })
     return res.ok
@@ -1708,7 +1727,7 @@ export async function deleteSSHCA(namespace: string, caId: string): Promise<bool
 
 export async function setSSHCARequirement(namespace: string, required: boolean): Promise<boolean> {
   try {
-    const res = await fetch(`/api/v1/namespaces/${namespace}/ssh-cas`, {
+    const res = await apiFetch(`/api/v1/namespaces/${namespace}/ssh-cas`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ required }),
@@ -1725,7 +1744,7 @@ export async function fetchWebhookDeliveries(): Promise<any[]> {
     return mockWebhookDeliveries
   }
   try {
-    const res = await fetch('/api/v1/webhooks/deliveries')
+    const res = await apiFetch('/api/v1/webhooks/deliveries')
     if (!res.ok) return []
     const data = await res.json()
     return Array.isArray(data?.deliveries) ? data.deliveries : []
@@ -1736,7 +1755,7 @@ export async function fetchWebhookDeliveries(): Promise<any[]> {
 
 export async function pingWebhook(): Promise<{ ok: boolean; delivery_id?: string; error?: string }> {
   try {
-    const res = await fetch('/api/v1/webhooks/pings', {
+    const res = await apiFetch('/api/v1/webhooks/pings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
     })
@@ -1752,7 +1771,7 @@ export async function pingWebhook(): Promise<{ ok: boolean; delivery_id?: string
 
 export async function batchRedeliverWebhooks(deliveryIds: string[]): Promise<boolean> {
   try {
-    const res = await fetch('/api/v1/webhooks/deliveries/batchRedeliver', {
+    const res = await apiFetch('/api/v1/webhooks/deliveries/batchRedeliver', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ deliveryIds }),
@@ -1769,7 +1788,7 @@ export async function getIssues(owner: string, name: string, signal?: AbortSigna
     return mockSampleIssues
   }
   try {
-    const res = await fetch(`/api/v1/repos/${owner}/${name}/issues`, {
+    const res = await apiFetch(`/api/v1/repos/${owner}/${name}/issues`, {
       signal,
       headers: getAuthHeader(),
     })
@@ -1804,18 +1823,16 @@ export async function createIssue(
   if (isDemoModeActive()) {
     return newIssue
   }
-  try {
-    const res = await fetch(`/api/v1/repos/${owner}/${name}/issues`, {
-      method: 'POST',
-      headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, body, labels }),
-    })
-    if (res.ok) {
-      const data = await res.json()
-      return data.issue || newIssue
-    }
-  } catch {}
-  return newIssue
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/issues`, {
+    method: 'POST',
+    body: JSON.stringify({ title, body, labels }),
+  })
+  if (!res.ok) {
+    const errText = await res.text().catch(() => res.statusText)
+    throw new Error(errText || `Failed to create issue (HTTP ${res.status})`)
+  }
+  const data = await res.json()
+  return data.issue || newIssue
 }
 
 export async function addIssueComment(
@@ -1831,18 +1848,19 @@ export async function addIssueComment(
     body,
     createdAt: 'Just now',
   }
-  try {
-    const res = await fetch(`/api/v1/repos/${owner}/${name}/issues/${issueNumber}/comments`, {
-      method: 'POST',
-      headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ body }),
-    })
-    if (res.ok) {
-      const data = await res.json()
-      return data.comment || newComment
-    }
-  } catch {}
-  return newComment
+  if (isDemoModeActive()) {
+    return newComment
+  }
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/issues/${issueNumber}/comments`, {
+    method: 'POST',
+    body: JSON.stringify({ body }),
+  })
+  if (!res.ok) {
+    const errText = await res.text().catch(() => res.statusText)
+    throw new Error(errText || `Failed to post comment (HTTP ${res.status})`)
+  }
+  const data = await res.json()
+  return data.comment || newComment
 }
 
 export async function toggleIssueState(
@@ -1852,13 +1870,17 @@ export async function toggleIssueState(
   currentState: 'open' | 'closed'
 ): Promise<'open' | 'closed'> {
   const nextState = currentState === 'open' ? 'closed' : 'open'
-  try {
-    await fetch(`/api/v1/repos/${owner}/${name}/issues/${issueNumber}`, {
-      method: 'PATCH',
-      headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ state: nextState }),
-    })
-  } catch {}
+  if (isDemoModeActive()) {
+    return nextState
+  }
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/issues/${issueNumber}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ state: nextState }),
+  })
+  if (!res.ok) {
+    const errText = await res.text().catch(() => res.statusText)
+    throw new Error(errText || `Failed to update issue state (HTTP ${res.status})`)
+  }
   return nextState
 }
 
@@ -1867,29 +1889,29 @@ export async function delegateIssueToAgent(
   name: string,
   issueNumber: number
 ): Promise<{ ok: boolean; comment: IssueComment; prNumber?: number }> {
-  try {
-    const res = await fetch(`/api/v1/agent/triage-issue`, {
-      method: 'POST',
-      headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ owner, repo: name, issueNumber }),
-    })
-    if (res.ok) {
-      const data = await res.json()
-      return data
-    }
-  } catch {}
-  return {
-    ok: true,
-    comment: {
-      id: `ic_agent_${Date.now()}`,
-      author: 'Refweir Agent (Autonomous)',
-      isAgent: true,
-      body: `🤖 **Autonomous Triage by Refweir Agent**:
+  if (isDemoModeActive()) {
+    return {
+      ok: true,
+      comment: {
+        id: `ic_agent_${Date.now()}`,
+        author: 'Refweir Agent (Autonomous)',
+        isAgent: true,
+        body: `🤖 **Autonomous Triage by Refweir Agent**:
 I have reviewed this issue and generated isolated reproduction tests in branch \`agent/fix-issue-${issueNumber}\`. Pull request **#${issueNumber + 3}** has been automatically drafted with verified changes.`,
-      createdAt: 'Just now',
-    },
-    prNumber: issueNumber + 3,
+        createdAt: 'Just now',
+      },
+      prNumber: issueNumber + 3,
+    }
   }
+  const res = await apiFetch(`/api/v1/agent/triage-issue`, {
+    method: 'POST',
+    body: JSON.stringify({ owner, repo: name, issueNumber }),
+  })
+  if (!res.ok) {
+    const errText = await res.text().catch(() => res.statusText)
+    throw new Error(errText || `Agent triage endpoint returned HTTP ${res.status}`)
+  }
+  return res.json()
 }
 
 // Releases API
@@ -1898,7 +1920,7 @@ export async function getReleases(owner: string, name: string, signal?: AbortSig
     return mockSampleReleases
   }
   try {
-    const res = await fetch(`/api/v1/repos/${owner}/${name}/releases`, { signal })
+    const res = await apiFetch(`/api/v1/repos/${owner}/${name}/releases`, { signal })
     if (!res.ok) return []
     const data = await res.json()
     return Array.isArray(data?.releases) ? data.releases : []
@@ -1944,7 +1966,7 @@ export async function createRelease(
   }
 
   try {
-    const res = await fetch(`/api/v1/repos/${owner}/${name}/releases`, {
+    const res = await apiFetch(`/api/v1/repos/${owner}/${name}/releases`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -1969,7 +1991,7 @@ export async function createRelease(
 
 export async function deleteRelease(owner: string, name: string, id: string): Promise<boolean> {
   try {
-    const res = await fetch(`/api/v1/repos/${owner}/${name}/releases/${id}`, {
+    const res = await apiFetch(`/api/v1/repos/${owner}/${name}/releases/${id}`, {
       method: 'DELETE',
     })
     return res.ok
@@ -2009,7 +2031,7 @@ export async function updateRepoSettings(
     return { ok: true }
   }
 
-  const res = await fetch(`/api/v1/repos/${owner}/${name}`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -2034,7 +2056,7 @@ export async function transferRepository(
     return { ok: true }
   }
 
-  const res = await fetch(`/api/v1/repos/${owner}/${name}/transfer`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/transfer`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -2055,7 +2077,7 @@ export async function getCollaborators(owner: string, name: string): Promise<Col
   }
 
   try {
-    const res = await fetch(`/api/v1/repos/${owner}/${name}/collaborators`)
+    const res = await apiFetch(`/api/v1/repos/${owner}/${name}/collaborators`)
     if (!res.ok) return []
     const data = await res.json()
     return Array.isArray(data?.collaborators) ? data.collaborators : []
@@ -2081,7 +2103,7 @@ export async function addCollaborator(
     }
   }
 
-  const res = await fetch(`/api/v1/repos/${owner}/${name}/collaborators`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/collaborators`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ login, role }),
@@ -2103,7 +2125,7 @@ export async function removeCollaborator(
     return
   }
 
-  const res = await fetch(`/api/v1/repos/${owner}/${name}/collaborators/${login}`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/collaborators/${login}`, {
     method: 'DELETE',
   })
   if (!res.ok) {
@@ -2132,7 +2154,7 @@ export async function getDeployKeys(owner: string, name: string): Promise<Deploy
     ]
   }
 
-  const res = await fetch(`/api/v1/repos/${owner}/${name}/keys`)
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/keys`)
   if (!res.ok) {
     throw new Error('Failed to fetch deploy keys')
   }
@@ -2156,7 +2178,7 @@ export async function createDeployKey(
     }
   }
 
-  const res = await fetch(`/api/v1/repos/${owner}/${name}/keys`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/keys`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -2173,7 +2195,7 @@ export async function deleteDeployKey(owner: string, name: string, id: string): 
     return
   }
 
-  const res = await fetch(`/api/v1/repos/${owner}/${name}/keys/${id}`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/keys/${id}`, {
     method: 'DELETE',
   })
   if (!res.ok) {
@@ -2203,7 +2225,7 @@ export async function getRepoWebhooks(owner: string, name: string): Promise<Repo
     ]
   }
 
-  const res = await fetch(`/api/v1/repos/${owner}/${name}/hooks`)
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/hooks`)
   if (!res.ok) {
     throw new Error('Failed to fetch repository webhooks')
   }
@@ -2236,7 +2258,7 @@ export async function createRepoWebhook(
     }
   }
 
-  const res = await fetch(`/api/v1/repos/${owner}/${name}/hooks`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/hooks`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -2253,7 +2275,7 @@ export async function deleteRepoWebhook(owner: string, name: string, id: string)
     return
   }
 
-  const res = await fetch(`/api/v1/repos/${owner}/${name}/hooks/${id}`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/hooks/${id}`, {
     method: 'DELETE',
   })
   if (!res.ok) {
@@ -2271,7 +2293,7 @@ export async function testRepoWebhook(
     return { ok: true, status: 'dispatched' }
   }
 
-  const res = await fetch(`/api/v1/repos/${owner}/${name}/hooks/${id}/tests`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/hooks/${id}/tests`, {
     method: 'POST',
   })
   if (!res.ok) {
@@ -2304,7 +2326,7 @@ export async function getRepoWebhookDeliveries(
     ]
   }
 
-  const res = await fetch(`/api/v1/repos/${owner}/${name}/hooks/${id}/deliveries`)
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/hooks/${id}/deliveries`)
   if (!res.ok) {
     throw new Error('Failed to fetch webhook deliveries')
   }
@@ -2321,7 +2343,7 @@ export async function redeliverRepoWebhook(
     return { ok: true, redelivery_id: 'redel-' + Date.now() }
   }
 
-  const res = await fetch(`/api/v1/repos/${owner}/${name}/hooks/${id}/deliveries/${deliveryId}/redeliver`, {
+  const res = await apiFetch(`/api/v1/repos/${owner}/${name}/hooks/${id}/deliveries/${deliveryId}/redeliver`, {
     method: 'POST',
   })
   if (!res.ok) {
@@ -2360,7 +2382,7 @@ export async function runDemoAgent(): Promise<DemoAgentRunResult> {
   if (isDemoModeActive()) {
     throw new Error('The hosted agent run needs a live demo server. Turn off sandbox demo mode.')
   }
-  const res = await fetch('/api/v1/demo/agent-run', { method: 'POST' })
+  const res = await apiFetch('/api/v1/demo/agent-run', { method: 'POST' })
   const data = await res.json().catch(() => ({}))
   if (!res.ok || !data?.ok) {
     throw new Error(data?.error || `Demo agent run failed (HTTP ${res.status})`)
@@ -2384,7 +2406,7 @@ export async function mergeDemoPullRequest(prNumber: number): Promise<DemoMergeR
   if (isDemoModeActive()) {
     throw new Error('The hosted demo merge needs a live demo server. Turn off sandbox demo mode.')
   }
-  const res = await fetch('/api/v1/demo/merge', {
+  const res = await apiFetch('/api/v1/demo/merge', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ prNumber }),
@@ -2422,7 +2444,7 @@ export async function forkRepository(
     }
   }
 
-  const res = await fetch(`/api/v1/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/forks`, {
+  const res = await apiFetch(`/api/v1/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/forks`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data || {}),
@@ -2451,7 +2473,7 @@ export async function syncFork(
     }
   }
 
-  const res = await fetch(`/api/v1/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/forks/sync`, {
+  const res = await apiFetch(`/api/v1/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/forks/sync`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ branch }),
@@ -2475,7 +2497,7 @@ export async function listForks(
     return []
   }
 
-  const res = await fetch(`/api/v1/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/forks?limit=${limit}`)
+  const res = await apiFetch(`/api/v1/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/forks?limit=${limit}`)
   if (!res.ok) {
     const errData = await res.json().catch(() => ({}))
     throw new Error(errData?.error || errData?.message || `Failed to list forks (HTTP ${res.status})`)
@@ -2484,8 +2506,20 @@ export async function listForks(
   return data || []
 }
 
-// Export initial fallback values for components that need synchronous defaults
-export const defaultRepo = mockDefaultRepo
+// Export initial fallback values for components that need synchronous structural defaults
+// Live clusters start with zero stars and no mock clone URL until hydrated by the daemon.
+export const defaultRepo: RepoInfo = {
+  ownerSlug: 'acme',
+  name: 'demo',
+  description: 'Self-hosted Git repository.',
+  defaultBranch: 'main',
+  isPrivate: false,
+  starsCount: 0,
+  forksCount: 0,
+  updatedAt: 'Recently',
+  cloneUrlHttp: '',
+  cloneUrlSsh: '',
+}
 export const sampleReadme = mockSampleReadme
 export const sampleFiles = mockSampleFiles
 export const sampleCommits = mockSampleCommits

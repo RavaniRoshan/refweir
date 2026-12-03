@@ -27,7 +27,10 @@ import {
   Archive,
   Bell,
   Search,
+  Sun,
+  Moon,
 } from 'lucide-react'
+import { useUIStore } from '@/lib/store'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { CommandPalette } from '@/components/CommandPalette'
@@ -55,6 +58,7 @@ export interface HeaderProps {
   activeTab: string
   onTabChange: (tab: string) => void
   openPrCount?: number
+  mcpToolsCount?: number
   onOpenTour?: () => void
   onOpenManual?: () => void
   suppressCommandPalette?: boolean
@@ -69,10 +73,31 @@ export const Header: React.FC<HeaderProps> = ({
   activeTab,
   onTabChange,
   openPrCount = 1,
+  mcpToolsCount,
   onOpenTour,
   onOpenManual,
   suppressCommandPalette = false,
 }) => {
+  const { theme, setTheme } = useUIStore()
+  const isDarkTheme =
+    theme === 'dark' ||
+    (theme === 'system' &&
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches)
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    document.documentElement.classList.toggle('dark', isDarkTheme)
+  }, [isDarkTheme])
+
+  const toggleTheme = () => {
+    const next = isDarkTheme ? 'light' : 'dark'
+    setTheme(next)
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('dark', next === 'dark')
+    }
+  }
   const [cloneModalOpen, setCloneModalOpen] = useState(false)
   const [cloneType, setCloneType] = useState<'http' | 'ssh' | 'mcp'>('http')
   const [copied, setCopied] = useState(false)
@@ -127,22 +152,18 @@ export const Header: React.FC<HeaderProps> = ({
   }, [repo.ownerSlug, repo.name, openPrCount])
 
   useEffect(() => {
+    let active = true
     checkActiveSession().then((res) => {
+      if (!active) return
       if (res.authenticated && res.user) {
         setCurrentUser(res.user)
       } else {
-        // Fallback default enterprise profile
-        setCurrentUser({
-          id: 'u-admin-1',
-          login: 'shiva',
-          name: 'Roshan Ravani',
-          email: 'roshan@refweir.dev',
-          role: 'admin',
-          status: 'active',
-          createdAt: '2026-01-01T00:00:00Z',
-        })
+        setCurrentUser(null)
       }
     })
+    return () => {
+      active = false
+    }
   }, [])
 
   const handleLogout = async () => {
@@ -185,14 +206,23 @@ export const Header: React.FC<HeaderProps> = ({
     setTimeout(() => setCopied(false), 2000)
   }
 
+  const resolvedOrigin =
+    typeof window !== 'undefined' &&
+    window.location?.origin &&
+    window.location.origin !== 'null'
+      ? window.location.origin
+      : 'http://localhost:8080'
+
   const getCloneCommand = () => {
     switch (cloneType) {
-      case 'http':
-        return `git clone ${repo.cloneUrlHttp}`
+      case 'http': {
+        const httpUrl = repo.cloneUrlHttp || `${resolvedOrigin}/${repo.ownerSlug}/${repo.name}.git`
+        return `git clone ${/^https?:\/\//.test(httpUrl) ? httpUrl : 'http://' + httpUrl}`
+      }
       case 'ssh':
-        return `git clone ${repo.cloneUrlSsh}`
+        return `git clone ${repo.cloneUrlSsh || `ssh://git@${typeof window !== 'undefined' ? window.location.hostname || 'localhost' : 'localhost'}:2222/${repo.ownerSlug}/${repo.name}.git`}`
       case 'mcp':
-        return `claude mcp add refweir -- http://localhost:8080/mcp`
+        return `claude mcp add refweir -- ${resolvedOrigin}/mcp`
     }
   }
 
@@ -227,7 +257,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Instrument bar */}
       <header className="sticky top-0 z-40 w-full border-b border-hairline bg-canvas/85 backdrop-blur-md">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1440px] mx-auto px-5 lg:px-8">
           <div className="flex items-center justify-between h-12 gap-4">
             {/* Left: Brand Glyph & Title */}
             <div className="flex items-center gap-3">
@@ -252,10 +282,10 @@ export const Header: React.FC<HeaderProps> = ({
                       ? 'bg-warn/10 text-warn border-warn/30 hover:bg-warn/20'
                       : 'bg-success/10 text-success border-success/30 hover:bg-success/20'
                   }`}
-                  title={isDemo ? 'Live demo' : 'Live instance'}
+                  title={isDemo ? 'Sandbox Demo Mode' : 'Live Production Instance'}
                 >
                   <span className={`w-1.5 h-1.5 rounded-full ${isDemo ? 'bg-warn' : 'bg-success'}`} />
-                  <span>{isDemo ? 'Live demo' : 'Live instance'}</span>
+                  <span>{isDemo ? 'Sandbox Demo' : 'Live instance'}</span>
                 </button>
               </div>
             </div>
@@ -281,10 +311,21 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 onClick={() => onTabChange('agents')}
                 className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-secondary text-foreground border border-border hover:bg-secondary/80 transition-colors cursor-pointer"
-                title="35 Model Context Protocol tools active"
+                title={`${mcpToolsCount ?? 58} Model Context Protocol tools active`}
               >
                 <Sparkles className="w-3.5 h-3.5 text-primary" />
                 <span>MCP</span>
+              </button>
+
+              {/* Theme Toggle */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={isDarkTheme ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={isDarkTheme ? 'Switch to light mode' : 'Switch to dark mode'}
+                className="p-1.5 text-muted-foreground hover:text-foreground rounded-md hover:bg-secondary/60 transition-colors cursor-pointer"
+              >
+                {isDarkTheme ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
 
               {/* Tour and User Manual Buttons */}
@@ -337,7 +378,7 @@ export const Header: React.FC<HeaderProps> = ({
                   onClose={() => setNotificationsOpen(false)}
                   onCountChange={setUnreadNotificationCount}
                   onNavigate={(url) => {
-                    if (url.includes('/pull/')) onTabChange('pulls')
+                    if (url.includes('/pull/') || url.includes('/pulls/')) onTabChange('prs')
                     else if (url.includes('/issues/')) onTabChange('issues')
                   }}
                 />
@@ -441,7 +482,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* 2. Repository Context Title Bar & UnderlineNav */}
       <div className="w-full bg-card/50 border-b border-border pt-4">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
+        <div className="max-w-[1440px] mx-auto px-5 lg:px-8 space-y-3">
           {/* Top Row: Breadcrumb & Repo Actions */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
             {/* Breadcrumb: owner / repo */}
@@ -522,7 +563,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Read-Only Archival Banner */}
       {repo.isArchived && (
         <div className="w-full bg-warn/10 border-b border-warn/30 py-2.5 px-4 text-xs text-warn">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+          <div className="max-w-[1440px] mx-auto px-1 lg:px-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Archive className="w-4 h-4 text-warn shrink-0" />
               <span>

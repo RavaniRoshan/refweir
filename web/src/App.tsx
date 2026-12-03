@@ -142,7 +142,7 @@ export default function App({ initialTab, initialShell }: AppProps = {}) {
       setActiveTab('code')
       return
     }
-    let owner = 'shiva'
+    let owner = currentRepo.ownerSlug || 'acme'
     let name = slug
     if (slug.includes('/')) {
       const parts = slug.split('/')
@@ -193,7 +193,7 @@ export default function App({ initialTab, initialShell }: AppProps = {}) {
     { id: 'audit', label: 'Audit Log & Security', icon: <ShieldAlert className="w-4 h-4" /> },
   ] as const
 
-  const { newShell } = useUIStore()
+  const { newShell, theme } = useUIStore()
   const [isShellParamActive, setIsShellParamActive] = useState(() => {
     if (initialShell !== undefined) return initialShell
     if (typeof window !== 'undefined') {
@@ -202,6 +202,26 @@ export default function App({ initialTab, initialShell }: AppProps = {}) {
     }
     return false
   })
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    const dark =
+      theme === 'dark' ||
+      (theme === 'system' &&
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches)
+    document.documentElement.classList.toggle('dark', dark)
+  }, [theme])
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || initialTab) return
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('tab') !== activeTab) {
+      url.searchParams.set('tab', activeTab)
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash)
+    }
+  }, [activeTab, initialTab])
 
   useEffect(() => {
     if (initialShell !== undefined) {
@@ -236,6 +256,7 @@ export default function App({ initialTab, initialShell }: AppProps = {}) {
       <Header
         repo={currentRepo}
         activeTab={activeTab}
+        mcpToolsCount={systemInfo.mcpMountedToolsCount}
         suppressCommandPalette={isShellActive}
         onTabChange={(tab) => {
           if (tab === 'admin') {
@@ -316,7 +337,7 @@ export default function App({ initialTab, initialShell }: AppProps = {}) {
         {/* 4. Autonomous Agent Console & MCP Telemetry */}
         {activeTab === 'agents' && (
           <Suspense fallback={<ViewFallback />}>
-            <AgentConsoleView />
+            <AgentConsoleView repo={currentRepo} />
           </Suspense>
         )}
 
@@ -400,7 +421,7 @@ export default function App({ initialTab, initialShell }: AppProps = {}) {
 
       {/* Refweir Enterprise Footer */}
       <footer className="border-t border-border bg-card/60 py-5 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground font-mono">
+        <div className="max-w-[1440px] mx-auto px-5 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground font-mono">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1.5 text-foreground">
               <span className="relative flex h-2 w-2">

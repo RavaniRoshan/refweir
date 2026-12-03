@@ -87,4 +87,35 @@ describe('GlobalHomeView', () => {
     expect(onSelectTab).toHaveBeenCalledWith('agents')
     vi.unstubAllGlobals()
   })
+
+  it('omits fake refweir-enterprise and shiva/refweir.dev fallbacks in empty live mode', async () => {
+    vi.mocked(api.isDemoModeActive).mockReturnValue(false)
+    vi.spyOn(api, 'getRepositories').mockResolvedValue([])
+
+    render(<GlobalHomeView onSelectRepo={vi.fn()} onSelectTab={vi.fn()} />)
+
+    await screen.findByText(/welcome to/i)
+    expect(screen.queryByText('refweir-enterprise')).not.toBeInTheDocument()
+    expect(screen.queryByDisplayValue(/shiva\/refweir\.dev\.git/i)).not.toBeInTheDocument()
+  })
+
+  it('normalizes scheme-less clone_url with http:// in Quick Clone', async () => {
+    vi.mocked(api.isDemoModeActive).mockReturnValue(false)
+    vi.spyOn(api, 'getRepositories').mockResolvedValue([
+      {
+        id: 'repo-live-1',
+        name: 'demo',
+        full_name: 'acme/demo',
+        default_branch: 'main',
+        visibility: 'public',
+        is_private: false,
+        clone_url: '127.0.0.1:8080/acme/demo.git',
+        web_url: 'http://127.0.0.1:8080/acme/demo',
+        updated_at: 'Just now',
+      },
+    ])
+
+    render(<GlobalHomeView onSelectRepo={vi.fn()} onSelectTab={vi.fn()} />)
+    expect(await screen.findByDisplayValue('git clone http://127.0.0.1:8080/acme/demo.git')).toBeInTheDocument()
+  })
 })

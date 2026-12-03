@@ -36,7 +36,9 @@ import {
   sampleAgentActivities,
   type AgentActivityItem,
   type AgentLease,
+  type RepoInfo,
 } from '@/lib/api'
+import { AlertCircle } from 'lucide-react'
 import { subscribeAgentActivity } from '@/lib/events'
 import { useClusterInfoQuery } from '@/lib/queries'
 
@@ -78,14 +80,22 @@ const INITIAL_MOCK_LEASES: ManagedLeaseRecord[] = [
   },
 ]
 
-export const AgentConsoleView: React.FC = () => {
+export interface AgentConsoleViewProps {
+  repo?: RepoInfo
+}
+
+export const AgentConsoleView: React.FC<AgentConsoleViewProps> = ({ repo }) => {
+  const activeRepoFullName = repo?.ownerSlug && repo?.name ? `${repo.ownerSlug}/${repo.name}` : 'acme/rocket'
+  const activeOwner = repo?.ownerSlug || 'acme'
+  const activeRepoName = repo?.name || 'rocket'
+
   const { data: clusterInfo } = useClusterInfoQuery()
   const [activities, setActivities] = useState<AgentActivityItem[]>([])
   const [loadingActivities, setLoadingActivities] = useState(true)
   const [availableTools, setAvailableTools] = useState<any[]>([])
   const [selectedToolName, setSelectedToolName] = useState('list_pull_requests')
   const [toolArgsInput, setToolArgsInput] = useState(
-    '{\n  "ownerSlug": "acme",\n  "repoName": "rocket",\n  "state": "open"\n}'
+    `{\n  "ownerSlug": "${activeOwner}",\n  "repoName": "${activeRepoName}",\n  "state": "open"\n}`
   )
   const [executing, setExecuting] = useState(false)
   const [executionResult, setExecutionResult] = useState<any | null>(null)
@@ -99,15 +109,19 @@ export const AgentConsoleView: React.FC = () => {
     status: string
     allowedRefs?: string[]
     token?: string
-  } | null>({
-    id: 'lease-act-001',
-    type: 'lease',
-    title: 'Lease: refs/heads/agent/*',
-    details: 'Scoped HMAC capability lease issued for autonomous worker. Enforces strict isolation to agent/* branches.',
-    status: 'active',
-    allowedRefs: ['refs/heads/agent/*'],
-    token: 'agl_demo_token_0001',
-  })
+  } | null>(() =>
+    isDemoModeActive()
+      ? {
+          id: 'lease-act-001',
+          type: 'lease',
+          title: 'Lease: refs/heads/agent/*',
+          details: 'Scoped HMAC capability lease issued for autonomous worker. Enforces strict isolation to agent/* branches.',
+          status: 'active',
+          allowedRefs: ['refs/heads/agent/*'],
+          token: 'agl_demo_token_0001',
+        }
+      : null
+  )
 
   // Timeline Filtering State
   const [activitySearchQuery, setActivitySearchQuery] = useState('')
@@ -119,19 +133,26 @@ export const AgentConsoleView: React.FC = () => {
   }
 
   // Lease Management State
-  const [leases, setLeases] = useState<ManagedLeaseRecord[]>(INITIAL_MOCK_LEASES)
+  const [leases, setLeases] = useState<ManagedLeaseRecord[]>(() =>
+    isDemoModeActive() ? INITIAL_MOCK_LEASES : []
+  )
   const [leaseSearchQuery, setLeaseSearchQuery] = useState('')
   const [leaseStatusFilter, setLeaseStatusFilter] = useState<'all' | 'active' | 'expiring' | 'expired' | 'revoked'>('all')
   const [leaseAgentId, setLeaseAgentId] = useState('agent:refweir-worker')
-  const [leaseRepoId, setLeaseRepoId] = useState('acme/rocket')
+  const [leaseRepoId, setLeaseRepoId] = useState(activeRepoFullName)
   const [leaseRefPrefix, setLeaseRefPrefix] = useState('refs/heads/agent/')
   const [leaseTtlMinutes, setLeaseTtlMinutes] = useState(30)
   const [generatingLease, setGeneratingLease] = useState(false)
   const [issuedLease, setIssuedLease] = useState<ManagedLeaseRecord | null>(null)
+  const [leaseError, setLeaseError] = useState<string | null>(null)
   const [leaseSecondsRemaining, setLeaseSecondsRemaining] = useState<number>(0)
   const [isRevokingLease, setIsRevokingLease] = useState(false)
   const [copiedToken, setCopiedToken] = useState(false)
   const [copiedRowTokenId, setCopiedRowTokenId] = useState<string | null>(null)
+
+  useEffect(() => {
+    setLeaseRepoId(activeRepoFullName)
+  }, [activeRepoFullName])
 
   const loadActivities = async () => {
     try {
@@ -219,6 +240,7 @@ export const AgentConsoleView: React.FC = () => {
     initTransport()
 
     const onModeChange = () => {
+      setLeases(isDemoModeActive() ? INITIAL_MOCK_LEASES : [])
       initTransport()
     }
     window.addEventListener('refweir_mode_changed', onModeChange)
@@ -264,15 +286,15 @@ export const AgentConsoleView: React.FC = () => {
     setExecutionTime(null)
 
     if (toolName === 'list_pull_requests') {
-      setToolArgsInput('{\n  "ownerSlug": "acme",\n  "repoName": "rocket",\n  "state": "open"\n}')
+      setToolArgsInput(`{\n  "ownerSlug": "${activeOwner}",\n  "repoName": "${activeRepoName}",\n  "state": "open"\n}`)
     } else if (toolName === 'get_pull_request') {
-      setToolArgsInput('{\n  "ownerSlug": "acme",\n  "repoName": "rocket",\n  "number": 104\n}')
+      setToolArgsInput(`{\n  "ownerSlug": "${activeOwner}",\n  "repoName": "${activeRepoName}",\n  "number": 1\n}`)
     } else if (toolName === 'merge_pull_request') {
-      setToolArgsInput('{\n  "ownerSlug": "acme",\n  "repoName": "rocket",\n  "number": 104,\n  "method": "squash"\n}')
+      setToolArgsInput(`{\n  "ownerSlug": "${activeOwner}",\n  "repoName": "${activeRepoName}",\n  "number": 1,\n  "method": "squash"\n}`)
     } else if (toolName === 'search_symbols') {
       setToolArgsInput('{\n  "query": "Lease"\n}')
     } else {
-      setToolArgsInput('{\n  "ownerSlug": "acme",\n  "repoName": "rocket"\n}')
+      setToolArgsInput(`{\n  "ownerSlug": "${activeOwner}",\n  "repoName": "${activeRepoName}"\n}`)
     }
   }
 
@@ -289,9 +311,14 @@ export const AgentConsoleView: React.FC = () => {
         throw new Error('Invalid JSON arguments: ' + e.message)
       }
 
+      const storedToken = typeof localStorage !== 'undefined' ? localStorage.getItem('refweir_token') || '' : ''
       const response = await fetch('/mcp', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(storedToken ? { Authorization: `Bearer ${storedToken}` } : {}),
+        },
         body: JSON.stringify({
           jsonrpc: '2.0',
           id: Date.now(),
@@ -324,6 +351,7 @@ export const AgentConsoleView: React.FC = () => {
 
   const handleGenerateLease = async () => {
     setGeneratingLease(true)
+    setLeaseError(null)
     try {
       const lease = await issueAgentLease(
         leaseAgentId,
@@ -340,7 +368,7 @@ export const AgentConsoleView: React.FC = () => {
       setIssuedLease(newRecord)
       setLeases((prev) => [newRecord, ...prev])
     } catch (err: any) {
-      alert('Failed to issue capability lease: ' + err.message)
+      setLeaseError('Failed to issue capability lease: ' + (err?.message || 'Unknown error'))
     } finally {
       setGeneratingLease(false)
     }
@@ -387,6 +415,7 @@ export const AgentConsoleView: React.FC = () => {
     if (!idToRevoke) return
 
     setIsRevokingLease(true)
+    setLeaseError(null)
     try {
       await revokeAgentLease(idToRevoke, 'operator manual revocation')
       setLeases((prev) =>
@@ -396,7 +425,7 @@ export const AgentConsoleView: React.FC = () => {
         setIssuedLease((prev) => (prev ? { ...prev, revoked: true } : null))
       }
     } catch (err: any) {
-      alert('Failed to revoke capability lease: ' + err.message)
+      setLeaseError('Failed to revoke capability lease: ' + (err?.message || 'Unknown error'))
     } finally {
       setIsRevokingLease(false)
     }
@@ -434,8 +463,8 @@ export const AgentConsoleView: React.FC = () => {
     const exp = new Date(lease.expiresAt).getTime()
     const diffSec = Math.floor((exp - now) / 1000)
     if (diffSec <= 0) return { label: 'Expired', variant: 'outline' as const, color: 'text-muted-foreground' }
-    if (diffSec < 300) return { label: `Expiring Soon (${formatCountdown(diffSec)})`, variant: 'outline' as const, color: 'text-amber-500 border-amber-500/40' }
-    return { label: `Active (${formatCountdown(diffSec)})`, variant: 'success' as const, color: 'text-emerald-500' }
+    if (diffSec < 300) return { label: `Expiring Soon (${formatCountdown(diffSec)})`, variant: 'outline' as const, color: 'text-warn border-amber-500/40' }
+    return { label: `Active (${formatCountdown(diffSec)})`, variant: 'success' as const, color: 'text-success' }
   }
 
   // Filtered Leases
@@ -502,7 +531,13 @@ export const AgentConsoleView: React.FC = () => {
             </Badge>
           </div>
           <p className="text-xs text-muted-foreground">
-            Direct Model Context Protocol server mounted on <code className="text-primary font-mono">http://localhost:8080/mcp</code> with {clusterInfo?.mcpMountedToolsCount ?? (availableTools.length > 0 ? availableTools.length : 58)} active tools.
+            Direct Model Context Protocol server mounted on{' '}
+            <code className="text-primary font-mono">
+              {(typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
+                ? window.location.origin
+                : 'http://localhost:8080') + '/mcp'}
+            </code>{' '}
+            with {clusterInfo?.mcpMountedToolsCount ?? (availableTools.length > 0 ? availableTools.length : 58)} active tools.
           </p>
         </div>
 
@@ -514,7 +549,11 @@ export const AgentConsoleView: React.FC = () => {
           </div>
           <div className="px-2.5 py-1 rounded-md bg-secondary border border-border">
             <span className="text-muted-foreground mr-1">Avg Latency:</span>
-            <span className="font-semibold text-success">12ms</span>
+            <span className="font-semibold text-success">
+              {activities.length > 0
+                ? `${Math.round(activities.reduce((acc, a) => acc + (a.latencyMs || 15), 0) / activities.length)}ms`
+                : '—'}
+            </span>
           </div>
         </div>
       </div>
@@ -608,16 +647,16 @@ export const AgentConsoleView: React.FC = () => {
             <div className="p-3 rounded-lg border border-border bg-card/60 space-y-1">
               <div className="flex items-center justify-between text-muted-foreground text-xs">
                 <span>Success Rate</span>
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-success" />
               </div>
-              <div className="text-xl font-bold font-mono text-emerald-500">
+              <div className="text-xl font-bold font-mono text-success tabular-nums">
                 {activities.length > 0
-                  ? Math.round(
+                  ? `${Math.round(
                       (activities.filter((a) => a.status === 'success' || !a.status).length /
                         activities.length) *
                         100
-                    )
-                  : 100}%
+                    )}%`
+                  : '—'}
               </div>
               <div className="text-[11px] text-muted-foreground">Fail-closed zero breaches</div>
             </div>
@@ -625,15 +664,15 @@ export const AgentConsoleView: React.FC = () => {
             <div className="p-3 rounded-lg border border-border bg-card/60 space-y-1">
               <div className="flex items-center justify-between text-muted-foreground text-xs">
                 <span>Mean Latency</span>
-                <Clock className="w-3.5 h-3.5 text-blue-400" />
+                <Clock className="w-3.5 h-3.5 text-signal" />
               </div>
-              <div className="text-xl font-bold font-mono text-foreground">
-                ~{activities.length > 0
-                  ? Math.round(
+              <div className="text-xl font-bold font-mono text-foreground tabular-nums">
+                {activities.length > 0
+                  ? `~${Math.round(
                       activities.reduce((acc, a) => acc + (a.latencyMs || 15), 0) /
                         activities.length
-                    )
-                  : 12}ms
+                    )}ms`
+                  : '—'}
               </div>
               <div className="text-[11px] text-muted-foreground">P95 AST & Git execution</div>
             </div>
@@ -641,10 +680,10 @@ export const AgentConsoleView: React.FC = () => {
             <div className="p-3 rounded-lg border border-border bg-card/60 space-y-1">
               <div className="flex items-center justify-between text-muted-foreground text-xs">
                 <span>Active Fleet</span>
-                <Bot className="w-3.5 h-3.5 text-purple-400" />
+                <Bot className="w-3.5 h-3.5 text-chart-4" />
               </div>
-              <div className="text-xl font-bold font-mono text-foreground">
-                {new Set(activities.map((a) => a.agentName)).size || 1}
+              <div className="text-xl font-bold font-mono text-foreground tabular-nums">
+                {activities.length > 0 ? new Set(activities.map((a) => a.agentName)).size : 0}
               </div>
               <div className="text-[11px] text-muted-foreground">Distinct agent identities</div>
             </div>
@@ -795,7 +834,7 @@ export const AgentConsoleView: React.FC = () => {
 
                         <div className="flex items-center gap-2.5 text-xs font-mono self-start sm:self-auto">
                           <span className={`flex items-center gap-1 text-[11px] ${
-                            (act.latencyMs || 0) < 50 ? 'text-success' : (act.latencyMs || 0) < 200 ? 'text-blue-500' : 'text-amber-500'
+                            (act.latencyMs || 0) < 50 ? 'text-success' : (act.latencyMs || 0) < 200 ? 'text-blue-500' : 'text-warn'
                           }`}>
                             <Clock className="w-3 h-3" /> {act.latencyMs}ms
                           </span>
@@ -932,6 +971,24 @@ export const AgentConsoleView: React.FC = () => {
       {/* Tab 3: Capability Leases & Lifecycle Management */}
       {activeTab === 'leases' && (
         <div className="space-y-4">
+          {leaseError && (
+            <div
+              role="alert"
+              className="p-3 rounded-md bg-destructive/10 border border-destructive/30 text-xs text-destructive flex items-center justify-between gap-2"
+            >
+              <span className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{leaseError}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setLeaseError(null)}
+                className="underline text-xs cursor-pointer shrink-0"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Generator Box */}
             <Box>
@@ -1027,7 +1084,7 @@ export const AgentConsoleView: React.FC = () => {
                             Expired
                           </Badge>
                         ) : leaseSecondsRemaining < 60 ? (
-                          <Badge variant="outline" className="text-[10px] text-amber-500 border-amber-500/40">
+                          <Badge variant="outline" className="text-[10px] text-warn border-amber-500/40">
                             Expiring soon · {formatCountdown(leaseSecondsRemaining)}
                           </Badge>
                         ) : (
@@ -1045,7 +1102,7 @@ export const AgentConsoleView: React.FC = () => {
                     <div className="space-y-1.5">
                       <span className="text-[11px] font-medium text-foreground">Authorized Ref Scopes:</span>
                       <div className="flex flex-wrap gap-1.5 text-[10px] font-mono">
-                        <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                        <span className="px-2 py-0.5 rounded bg-success-soft text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                           ALLOW: {issuedLease.allowedRefs?.join(', ') || issuedLease.refPrefixes?.join(', ') || 'refs/heads/agent/*'}
                         </span>
                         <span className="px-2 py-0.5 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
@@ -1202,7 +1259,7 @@ export const AgentConsoleView: React.FC = () => {
                                       ? 'bg-destructive'
                                       : pct < 20
                                       ? 'bg-amber-500'
-                                      : 'bg-emerald-500'
+                                      : 'bg-success'
                                   }`}
                                   style={{ width: `${pct}%` }}
                                 />
@@ -1308,16 +1365,16 @@ export const AgentConsoleView: React.FC = () => {
             <div className="p-3 rounded-lg border border-border bg-card space-y-1">
               <div className="flex items-center justify-between text-muted-foreground text-xs">
                 <span>Ref Containment</span>
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                <ShieldCheck className="w-3.5 h-3.5 text-success" />
               </div>
-              <div className="text-xl font-bold text-emerald-500 font-mono">100%</div>
+              <div className="text-xl font-bold text-success font-mono">100%</div>
               <div className="text-[11px] text-muted-foreground">Restricted to refs/heads/agent/*</div>
             </div>
 
             <div className="p-3 rounded-lg border border-border bg-card space-y-1">
               <div className="flex items-center justify-between text-muted-foreground text-xs">
                 <span>Policy Gates</span>
-                <Lock className="w-3.5 h-3.5 text-amber-500" />
+                <Lock className="w-3.5 h-3.5 text-warn" />
               </div>
               <div className="text-xl font-bold text-foreground font-mono">3 Active</div>
               <div className="text-[11px] text-muted-foreground">Rulesets, Signatures, AST Review</div>
@@ -1341,8 +1398,8 @@ export const AgentConsoleView: React.FC = () => {
                 <span className="font-semibold text-foreground text-xs">Interactive Capability & Governance Topology</span>
               </div>
               <div className="flex items-center gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/30 text-[10px] font-medium">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success-soft text-success border border-success/30 text-[10px] font-medium">
+                  <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
                   Weir Containment Enforced
                 </span>
               </div>
@@ -1389,7 +1446,7 @@ export const AgentConsoleView: React.FC = () => {
                           <span className="font-mono text-xs font-semibold text-foreground truncate">{agent.name}</span>
                           <span
                             className={`w-2 h-2 rounded-full shrink-0 ${
-                              agent.active ? 'bg-emerald-500 animate-pulse' : 'bg-muted-foreground'
+                              agent.active ? 'bg-success animate-pulse' : 'bg-muted-foreground'
                             }`}
                           />
                         </div>
@@ -1452,7 +1509,7 @@ export const AgentConsoleView: React.FC = () => {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between border-b border-border pb-1.5 text-xs font-semibold text-foreground">
                     <span className="flex items-center gap-1.5">
-                      <Shield className="w-3.5 h-3.5 text-amber-500" />
+                      <Shield className="w-3.5 h-3.5 text-warn" />
                       <span>3. Policy Gates</span>
                     </span>
                     <span className="text-[10px] text-muted-foreground font-mono">Verification</span>
@@ -1500,7 +1557,7 @@ export const AgentConsoleView: React.FC = () => {
                           }`}
                         >
                           <div className="flex items-center gap-2">
-                            <Icon className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                            <Icon className="w-3.5 h-3.5 text-warn shrink-0" />
                             <span className="text-xs font-semibold text-foreground truncate">{gate.name}</span>
                           </div>
                           <div className="text-[10px] text-muted-foreground mt-1 line-clamp-1">{gate.details}</div>
@@ -1514,7 +1571,7 @@ export const AgentConsoleView: React.FC = () => {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between border-b border-border pb-1.5 text-xs font-semibold text-foreground">
                     <span className="flex items-center gap-1.5">
-                      <GitBranch className="w-3.5 h-3.5 text-emerald-500" />
+                      <GitBranch className="w-3.5 h-3.5 text-success" />
                       <span>4. Mainline Branch</span>
                     </span>
                     <span className="text-[10px] text-muted-foreground font-mono">Protected</span>
@@ -1535,7 +1592,7 @@ export const AgentConsoleView: React.FC = () => {
                       }
                       className={`w-full text-left p-4 rounded-lg border transition-all cursor-pointer ${
                         selectedTopologyNode?.id === 'node-main'
-                          ? 'border-emerald-500 bg-emerald-500/10 shadow-xs'
+                          ? 'border-emerald-500 bg-success-soft shadow-xs'
                           : 'border-border bg-secondary/30 hover:bg-secondary/60'
                       }`}
                     >

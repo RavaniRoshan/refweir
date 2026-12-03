@@ -73,6 +73,7 @@ export const DocsView: React.FC<DocsViewProps> = ({
 
   const [searchQuery, setSearchQuery] = useState('')
   const [copiedSnippet, setCopiedSnippet] = useState<string | null>(null)
+  const [copiedPageLink, setCopiedPageLink] = useState(false)
   const [activeCodeTab, setActiveCodeTab] = useState<number>(0)
   const [feedbackSubmitted, setFeedbackSubmitted] = useState<boolean>(false)
   const [activeHeadingId, setActiveHeadingId] = useState<string>('')
@@ -738,11 +739,12 @@ export const DocsView: React.FC<DocsViewProps> = ({
                 <button
                   onClick={() => {
                     navigator.clipboard.writeText(window.location.href)
-                    alert('Article URL copied to clipboard')
+                    setCopiedPageLink(true)
+                    setTimeout(() => setCopiedPageLink(false), 2000)
                   }}
                   className="w-full flex items-center justify-between text-muted-foreground hover:text-foreground transition-colors py-1 cursor-pointer text-left"
                 >
-                  <span>Copy Page Link</span>
+                  <span>{copiedPageLink ? 'Copied link!' : 'Copy Page Link'}</span>
                   <Copy className="w-3 h-3" />
                 </button>
               </div>

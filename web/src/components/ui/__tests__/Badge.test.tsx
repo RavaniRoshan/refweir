@@ -21,4 +21,11 @@ describe('Primer Badge & StateLabel Components', () => {
     render(<Badge variant="agent" pulse>AI Agent</Badge>)
     expect(screen.getByText('AI Agent')).toBeInTheDocument()
   })
+
+  it('uses semantic success tokens rather than blue signal for success variant', () => {
+    render(<Badge variant="success">Passing</Badge>)
+    const badge = screen.getByText('Passing')
+    expect(badge).toHaveClass('text-success')
+    expect(badge).toHaveClass('bg-success-soft')
+  })
 })
