@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"strconv"
@@ -138,8 +139,9 @@ Options:
 // Request helper
 func (c *CLI) doRequest(method, path string, body any) ([]byte, int, error) {
 	base := strings.TrimRight(c.Endpoint, "/")
-	if strings.HasPrefix(path, "/api/") {
+	if strings.HasPrefix(path, "/api/") || strings.HasPrefix(path, "/v1/") || path == "/healthz" || strings.HasPrefix(path, "/mcp") || strings.HasPrefix(path, "/auth/") {
 		base = strings.TrimSuffix(base, "/v1/origin")
+		base = strings.TrimSuffix(base, "/api/v1")
 	}
 	url := base + path
 	var bodyReader io.Reader
@@ -215,9 +217,9 @@ func (c *CLI) runRepo(args []string) error {
 		if err := fs.Parse(reorderFlags(args[1:])); err != nil {
 			return err
 		}
-		path := "/repos"
+		path := "/api/v1/repos"
 		if *ns != "" {
-			path = "/repos/" + *ns
+			path = "/api/v1/repos?namespace=" + url.QueryEscape(*ns)
 		}
 		data, code, err := c.doRequest(http.MethodGet, path, nil)
 		if err != nil {
@@ -237,7 +239,7 @@ func (c *CLI) runRepo(args []string) error {
 		if err != nil {
 			return err
 		}
-		data, code, err := c.doRequest(http.MethodGet, fmt.Sprintf("/repos/%s/%s", owner, name), nil)
+		data, code, err := c.doRequest(http.MethodGet, fmt.Sprintf("/api/v1/repos/%s/%s", owner, name), nil)
 		if err != nil {
 			return err
 		}
@@ -251,6 +253,8 @@ func (c *CLI) runRepo(args []string) error {
 		fs := flag.NewFlagSet("repo create", flag.ContinueOnError)
 		fs.SetOutput(c.Stderr)
 		branch := fs.String("default-branch", "main", "Default branch")
+		desc := fs.String("description", "", "Repository description")
+		priv := fs.Bool("private", false, "Create private repository")
 		if err := fs.Parse(reorderFlags(args[1:])); err != nil {
 			return err
 		}
@@ -261,13 +265,18 @@ func (c *CLI) runRepo(args []string) error {
 		if err != nil {
 			return err
 		}
-		reqBody := map[string]any{
-			"repo": map[string]any{
-				"name":          name,
-				"defaultBranch": *branch,
-			},
+		vis := "public"
+		if *priv {
+			vis = "private"
 		}
-		data, code, err := c.doRequest(http.MethodPost, "/repos/"+owner, reqBody)
+		reqBody := map[string]any{
+			"owner":          owner,
+			"name":           name,
+			"description":    *desc,
+			"default_branch": *branch,
+			"visibility":     vis,
+		}
+		data, code, err := c.doRequest(http.MethodPost, "/api/v1/repos", reqBody)
 		if err != nil {
 			return err
 		}
@@ -285,7 +294,7 @@ func (c *CLI) runRepo(args []string) error {
 		if err != nil {
 			return err
 		}
-		data, code, err := c.doRequest(http.MethodDelete, fmt.Sprintf("/repos/%s/%s", owner, name), nil)
+		data, code, err := c.doRequest(http.MethodDelete, fmt.Sprintf("/api/v1/repos/%s/%s", owner, name), nil)
 		if err != nil {
 			return err
 		}
@@ -432,7 +441,7 @@ func (c *CLI) runRepoMirror(args []string) error {
 
 	switch sub {
 	case "status":
-		data, code, err := c.doRequest(http.MethodGet, fmt.Sprintf("/repos/%s/%s/mirror", owner, name), nil)
+		data, code, err := c.doRequest(http.MethodGet, fmt.Sprintf("/v1/origin/repos/%s/%s/mirror/transition-jobs:active", owner, name), nil)
 		if err != nil {
 			return err
 		}
@@ -451,7 +460,7 @@ func (c *CLI) runRepoMirror(args []string) error {
 			"ref":  ref,
 			"wait": true,
 		}
-		data, code, err := c.doRequest(http.MethodPost, fmt.Sprintf("/repos/%s/%s:syncMirror", owner, name), reqBody)
+		data, code, err := c.doRequest(http.MethodPost, fmt.Sprintf("/v1/origin/repos/%s/%s:syncMirror", owner, name), reqBody)
 		if err != nil {
 			return err
 		}
@@ -462,7 +471,7 @@ func (c *CLI) runRepoMirror(args []string) error {
 		return nil
 
 	case "detach":
-		data, code, err := c.doRequest(http.MethodDelete, fmt.Sprintf("/repos/%s/%s/mirror", owner, name), nil)
+		data, code, err := c.doRequest(http.MethodDelete, fmt.Sprintf("/v1/origin/repos/%s/%s/mirror", owner, name), nil)
 		if err != nil {
 			return err
 		}
@@ -509,7 +518,7 @@ func (c *CLI) runPR(args []string) error {
 			filterState = *status
 		}
 
-		path := fmt.Sprintf("/repos/%s/%s/pulls?state=%s", owner, name, filterState)
+		path := fmt.Sprintf("/api/v1/repos/%s/%s/pulls?state=%s", owner, name, url.QueryEscape(filterState))
 		data, code, err := c.doRequest(http.MethodGet, path, nil)
 		if err != nil {
 			return err
@@ -541,7 +550,7 @@ func (c *CLI) runPR(args []string) error {
 			return err
 		}
 
-		path := fmt.Sprintf("/repos/%s/%s/pulls/%s", owner, name, num)
+		path := fmt.Sprintf("/api/v1/repos/%s/%s/pulls/%s", owner, name, num)
 		data, code, err := c.doRequest(http.MethodGet, path, nil)
 		if err != nil {
 			return err
@@ -577,12 +586,12 @@ func (c *CLI) runPR(args []string) error {
 		}
 
 		reqBody := map[string]any{
-			"title":       *title,
-			"head":        *head,
-			"base":        *base,
-			"description": *body,
+			"title": *title,
+			"head":  *head,
+			"base":  *base,
+			"body":  *body,
 		}
-		path := fmt.Sprintf("/repos/%s/%s/pulls", owner, name)
+		path := fmt.Sprintf("/api/v1/repos/%s/%s/pulls", owner, name)
 		data, code, err := c.doRequest(http.MethodPost, path, reqBody)
 		if err != nil {
 			return err
@@ -615,7 +624,7 @@ func (c *CLI) runPR(args []string) error {
 			return err
 		}
 
-		path := fmt.Sprintf("/repos/%s/%s/pulls/%s/merge", owner, name, num)
+		path := fmt.Sprintf("/api/v1/repos/%s/%s/pulls/%s/merge", owner, name, num)
 		reqBody := map[string]any{
 			"mergeMethod": *method,
 		}
@@ -650,7 +659,7 @@ func (c *CLI) runPR(args []string) error {
 			return err
 		}
 
-		path := fmt.Sprintf("/repos/%s/%s/pulls/%s", owner, name, num)
+		path := fmt.Sprintf("/api/v1/repos/%s/%s/pulls/%s", owner, name, num)
 		reqBody := map[string]any{
 			"state": "closed",
 		}
@@ -949,10 +958,10 @@ func (c *CLI) runApp(args []string) error {
 	}
 }
 
-// Arbitrary REST API call (origin api <path>)
+// Arbitrary REST API call (refweir api <path>)
 func (c *CLI) runAPI(args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: origin api <path> [-X METHOD] [-d DATA]")
+		return errors.New("usage: refweir api <path> [-X METHOD] [-d DATA]")
 	}
 	fs := flag.NewFlagSet("api", flag.ContinueOnError)
 	fs.SetOutput(c.Stderr)
@@ -1021,7 +1030,7 @@ func (c *CLI) runLease(args []string) error {
 			repoTarget = *repoLong
 		}
 		if repoTarget == "" {
-			repoTarget = "acme/rocket"
+			return errors.New("repository is required: pass -R <owner/name> or set REFWEIR_REPO")
 		}
 
 		ttlSeconds := 1800
@@ -1158,10 +1167,10 @@ func (c *CLI) runLease(args []string) error {
 
 		// Default daemon-issued capability lease via HTTP API
 		reqBody := map[string]any{
-			"agentId":         *agent,
-			"repoId":          repoTarget,
-			"allowedPrefixes": prefixes,
-			"ttlSeconds":      ttlSeconds,
+			"agentId":            *agent,
+			"repoId":             repoTarget,
+			"allowedRefPrefixes": prefixes,
+			"ttlSeconds":         ttlSeconds,
 		}
 		if len(disallowed) > 0 {
 			reqBody["disallowedRefPrefixes"] = disallowed
@@ -1902,7 +1911,7 @@ _refweir_completion() {
             COMPREPLY=( $(compgen -W "list view get create delete mirror fork forks sync-fork" -- "$cur") )
             ;;
         pr)
-            COMPREPLY=( $(compgen -W "list view create close" -- "$cur") )
+            COMPREPLY=( $(compgen -W "list view create merge close" -- "$cur") )
             ;;
         issue)
             COMPREPLY=( $(compgen -W "list view create close comment" -- "$cur") )

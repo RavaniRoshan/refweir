@@ -854,6 +854,7 @@ func Open(cfg config.Config) (*App, error) {
 
 	// Web Authentication & Session Management
 	mux.HandleFunc("POST /api/v1/auth/login", auth.LoginHandler(db))
+	mux.HandleFunc("POST /api/v1/auth/token-login", auth.TokenLoginHandler(db))
 	mux.HandleFunc("POST /api/v1/auth/register", auth.RegisterHandler(db))
 	mux.HandleFunc("POST /api/v1/auth/logout", auth.LogoutHandler(db))
 	mux.HandleFunc("GET /api/v1/auth/session", auth.SessionHandler(db))
@@ -892,11 +893,12 @@ func Open(cfg config.Config) (*App, error) {
 	mux.HandleFunc("GET /api/v1/repos", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Access-Control-Allow-Origin", "*")
-		repos, err := db.ListAllRepos(r.Context(), 50)
+		repos, err := db.ListAllRepos(r.Context(), 200)
 		if err != nil {
 			http.Error(w, "Failed to list repositories: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
+		nsFilter := strings.TrimSpace(r.URL.Query().Get("namespace"))
 		type repoItem struct {
 			ID            string `json:"id"`
 			Name          string `json:"name"`
@@ -910,6 +912,9 @@ func Open(cfg config.Config) (*App, error) {
 		}
 		out := make([]repoItem, 0, len(repos))
 		for _, rp := range repos {
+			if nsFilter != "" && !strings.HasPrefix(rp.FullName, nsFilter+"/") {
+				continue
+			}
 			out = append(out, repoItem{
 				ID:            rp.ID,
 				Name:          rp.Name,
@@ -4804,6 +4809,22 @@ func Open(cfg config.Config) (*App, error) {
 			strings.Contains(p, "/info/lfs")
 		if isGit {
 			gitTransport.ServeHTTP(w, r)
+			return
+		}
+		isAPIPath := strings.HasPrefix(p, "/api/") ||
+			strings.HasPrefix(p, "/v1/") ||
+			strings.HasPrefix(p, "/repos/") ||
+			strings.HasPrefix(p, "/namespaces/") ||
+			p == "/mcp" ||
+			strings.HasPrefix(p, "/mcp/") ||
+			(r.Method != http.MethodGet && r.Method != http.MethodHead)
+		if isAPIPath {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusNotFound)
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"error": "not found",
+				"path":  p,
+			})
 			return
 		}
 		uiHandler.ServeHTTP(w, r)

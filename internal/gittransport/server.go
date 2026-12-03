@@ -171,7 +171,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			_ = audit.Log(ev)
 		}
 		w.Header().Set("WWW-Authenticate", `Basic realm="refweir.dev"`)
-		http.Error(w, "Authentication required", http.StatusUnauthorized)
+		msg := "Authentication required"
+		if err != nil && (activeLease != nil || strings.Contains(err.Error(), "lease") || strings.Contains(err.Error(), "suspended") || strings.Contains(err.Error(), "revoked") || strings.Contains(err.Error(), "expired")) {
+			msg = "Authentication required: " + err.Error()
+		}
+		http.Error(w, msg, http.StatusUnauthorized)
 		return
 	}
 
@@ -360,13 +364,22 @@ func (s *Server) isUserSuspended(ctx context.Context, userID string) bool {
 }
 
 func (s *Server) validateLease(ctx context.Context, repo *store.Repo, lease *agentlease.Lease) error {
-	if lease.RepoID != "*" && repo != nil && lease.RepoID != repo.ID {
+	if lease.RepoID != "*" && repo != nil && lease.RepoID != repo.ID && lease.RepoID != repo.FullName {
 		return errors.New("lease does not grant access to this repository")
 	}
 	if s.store != nil {
-		revoked, err := s.store.IsLeaseRevoked(ctx, lease.ID, lease.RepoID)
+		revRepoID := lease.RepoID
+		if repo != nil && repo.ID != "" {
+			revRepoID = repo.ID
+		}
+		revoked, err := s.store.IsLeaseRevoked(ctx, lease.ID, revRepoID)
 		if err == nil && revoked {
 			return agentlease.ErrRevokedLease
+		}
+		if lease.RepoID != "" && lease.RepoID != revRepoID {
+			if revoked, err := s.store.IsLeaseRevoked(ctx, lease.ID, lease.RepoID); err == nil && revoked {
+				return agentlease.ErrRevokedLease
+			}
 		}
 	}
 	return nil

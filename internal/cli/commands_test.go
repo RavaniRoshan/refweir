@@ -63,45 +63,44 @@ func TestCLI_RepoCommands(t *testing.T) {
 	if err := c.Run([]string{"repo", "list", "--namespace", "acme"}); err != nil {
 		t.Fatalf("repo list: %v", err)
 	}
-	if requestedPath != "/repos/acme" || requestedMethod != http.MethodGet {
-		t.Errorf("expected GET /repos/acme, got %s %s", requestedMethod, requestedPath)
+	if requestedPath != "/api/v1/repos" || requestedMethod != http.MethodGet {
+		t.Errorf("expected GET /api/v1/repos, got %s %s", requestedMethod, requestedPath)
 	}
 
 	// 2. repo view and repo get alias
 	if err := c.Run([]string{"repo", "view", "acme/rocket"}); err != nil {
 		t.Fatalf("repo view: %v", err)
 	}
-	if requestedPath != "/repos/acme/rocket" || requestedMethod != http.MethodGet {
-		t.Errorf("expected GET /repos/acme/rocket, got %s %s", requestedMethod, requestedPath)
+	if requestedPath != "/api/v1/repos/acme/rocket" || requestedMethod != http.MethodGet {
+		t.Errorf("expected GET /api/v1/repos/acme/rocket, got %s %s", requestedMethod, requestedPath)
 	}
 
 	if err := c.Run([]string{"repo", "get", "acme/rocket"}); err != nil {
 		t.Fatalf("repo get: %v", err)
 	}
-	if requestedPath != "/repos/acme/rocket" || requestedMethod != http.MethodGet {
-		t.Errorf("expected GET /repos/acme/rocket for get alias, got %s %s", requestedMethod, requestedPath)
+	if requestedPath != "/api/v1/repos/acme/rocket" || requestedMethod != http.MethodGet {
+		t.Errorf("expected GET /api/v1/repos/acme/rocket for get alias, got %s %s", requestedMethod, requestedPath)
 	}
 
 	// 3. repo create
-	if err := c.Run([]string{"repo", "create", "acme/rocket", "--default-branch", "develop"}); err != nil {
+	if err := c.Run([]string{"repo", "create", "acme/rocket", "--default-branch", "develop", "--description", "Rocket repo", "--private"}); err != nil {
 		t.Fatalf("repo create: %v", err)
 	}
-	if requestedPath != "/repos/acme" || requestedMethod != http.MethodPost {
-		t.Errorf("expected POST /repos/acme, got %s %s", requestedMethod, requestedPath)
+	if requestedPath != "/api/v1/repos" || requestedMethod != http.MethodPost {
+		t.Errorf("expected POST /api/v1/repos, got %s %s", requestedMethod, requestedPath)
 	}
 	var createReq map[string]any
 	_ = json.Unmarshal(requestedBody, &createReq)
-	repoMap, ok := createReq["repo"].(map[string]any)
-	if !ok || repoMap["name"] != "rocket" || repoMap["defaultBranch"] != "develop" {
-		t.Errorf("unexpected body: %+v", createReq)
+	if createReq["owner"] != "acme" || createReq["name"] != "rocket" || createReq["default_branch"] != "develop" || createReq["description"] != "Rocket repo" || createReq["visibility"] != "private" {
+		t.Errorf("unexpected create repo body: %+v", createReq)
 	}
 
 	// 4. repo mirror sync
 	if err := c.Run([]string{"repo", "mirror", "sync", "acme/rocket", "--ref", "refs/heads/main"}); err != nil {
 		t.Fatalf("repo mirror sync: %v", err)
 	}
-	if requestedPath != "/repos/acme/rocket:syncMirror" || requestedMethod != http.MethodPost {
-		t.Errorf("expected POST /repos/acme/rocket:syncMirror, got %s %s", requestedMethod, requestedPath)
+	if requestedPath != "/v1/origin/repos/acme/rocket:syncMirror" || requestedMethod != http.MethodPost {
+		t.Errorf("expected POST /v1/origin/repos/acme/rocket:syncMirror, got %s %s", requestedMethod, requestedPath)
 	}
 }
 
@@ -134,16 +133,16 @@ func TestCLI_PRCommands(t *testing.T) {
 	if err := c.Run([]string{"pr", "list"}); err != nil {
 		t.Fatalf("pr list: %v", err)
 	}
-	if requestedPath != "/repos/acme/rocket/pulls" || requestedMethod != http.MethodGet {
-		t.Errorf("expected GET /repos/acme/rocket/pulls, got %s %s", requestedMethod, requestedPath)
+	if requestedPath != "/api/v1/repos/acme/rocket/pulls" || requestedMethod != http.MethodGet {
+		t.Errorf("expected GET /api/v1/repos/acme/rocket/pulls, got %s %s", requestedMethod, requestedPath)
 	}
 
 	// 2. pr merge posts to .../merge
 	if err := c.Run([]string{"pr", "merge", "42", "--method", "squash"}); err != nil {
 		t.Fatalf("pr merge: %v", err)
 	}
-	if requestedPath != "/repos/acme/rocket/pulls/42/merge" || requestedMethod != http.MethodPost {
-		t.Errorf("expected POST /repos/acme/rocket/pulls/42/merge, got %s %s", requestedMethod, requestedPath)
+	if requestedPath != "/api/v1/repos/acme/rocket/pulls/42/merge" || requestedMethod != http.MethodPost {
+		t.Errorf("expected POST /api/v1/repos/acme/rocket/pulls/42/merge, got %s %s", requestedMethod, requestedPath)
 	}
 	var mergeReq map[string]any
 	_ = json.Unmarshal(requestedBody, &mergeReq)
@@ -155,13 +154,29 @@ func TestCLI_PRCommands(t *testing.T) {
 	if err := c.Run([]string{"pr", "close", "42"}); err != nil {
 		t.Fatalf("pr close: %v", err)
 	}
-	if requestedPath != "/repos/acme/rocket/pulls/42" || requestedMethod != http.MethodPatch {
-		t.Errorf("expected PATCH /repos/acme/rocket/pulls/42, got %s %s", requestedMethod, requestedPath)
+	if requestedPath != "/api/v1/repos/acme/rocket/pulls/42" || requestedMethod != http.MethodPatch {
+		t.Errorf("expected PATCH /api/v1/repos/acme/rocket/pulls/42, got %s %s", requestedMethod, requestedPath)
 	}
 	var closeReq map[string]any
 	_ = json.Unmarshal(requestedBody, &closeReq)
 	if closeReq["state"] != "closed" {
 		t.Errorf("expected state closed, got %+v", closeReq)
+	}
+
+	// 4. pr create sends body (not description) to /api/v1/repos/.../pulls
+	if err := c.Run([]string{"pr", "create", "--title", "Agent fix", "--head", "agent/fix", "--body", "Automated PR body"}); err != nil {
+		t.Fatalf("pr create: %v", err)
+	}
+	if requestedPath != "/api/v1/repos/acme/rocket/pulls" || requestedMethod != http.MethodPost {
+		t.Errorf("expected POST /api/v1/repos/acme/rocket/pulls, got %s %s", requestedMethod, requestedPath)
+	}
+	var prCreateReq map[string]any
+	_ = json.Unmarshal(requestedBody, &prCreateReq)
+	if prCreateReq["body"] != "Automated PR body" {
+		t.Errorf("expected body field 'Automated PR body', got %+v", prCreateReq)
+	}
+	if _, hasDesc := prCreateReq["description"]; hasDesc {
+		t.Errorf("unexpected deprecated description field in pr create payload: %+v", prCreateReq)
 	}
 
 	// 4. pr list with --state
@@ -217,6 +232,21 @@ func TestCLI_APICommand(t *testing.T) {
 	if requestedHeader != "Bearer my_secret_token" {
 		t.Errorf("expected bearer token header, got: %s", requestedHeader)
 	}
+
+	// Endpoint with trailing /api/v1 must not duplicate /api/v1 prefix.
+	c.Endpoint = ts.URL + "/api/v1"
+	if err := c.Run([]string{"api", "/api/v1/repos"}); err != nil {
+		t.Fatalf("api with /api/v1 suffix endpoint: %v", err)
+	}
+	if requestedPath != "/api/v1/repos" {
+		t.Errorf("expected /api/v1/repos without duplicate prefix, got %s", requestedPath)
+	}
+
+	// Missing path prints refweir api usage (not origin api).
+	err := c.Run([]string{"api"})
+	if err == nil || !strings.Contains(err.Error(), "usage: refweir api") {
+		t.Errorf("expected refweir api usage error, got: %v", err)
+	}
 }
 
 func TestCLI_LeaseCommands(t *testing.T) {
@@ -263,8 +293,21 @@ func TestCLI_LeaseCommands(t *testing.T) {
 	if requestedPath != "/api/v1/agent/leases" || requestedMethod != http.MethodPost {
 		t.Errorf("expected POST /api/v1/agent/leases, got %s %s", requestedMethod, requestedPath)
 	}
+	var leaseReq map[string]any
+	_ = json.Unmarshal(requestedBody, &leaseReq)
+	if _, hasAllowed := leaseReq["allowedRefPrefixes"]; !hasAllowed {
+		t.Errorf("expected allowedRefPrefixes in lease payload, got %+v", leaseReq)
+	}
+	if _, hasLegacy := leaseReq["allowedPrefixes"]; hasLegacy {
+		t.Errorf("unexpected legacy allowedPrefixes field in lease payload: %+v", leaseReq)
+	}
 	if !strings.Contains(stdout.String(), "Capability Lease Issued: lease_cli_123") {
 		t.Errorf("expected lease ID in stdout, got: %s", stdout.String())
+	}
+
+	// 1b. lease issue without -R / DefaultRepo must fail cleanly
+	if err := c.Run([]string{"lease", "issue", "--agent", "agent:test-worker"}); err == nil {
+		t.Errorf("expected error when issuing lease without -R or REFWEIR_REPO")
 	}
 
 	// 2. lease issue json
@@ -673,6 +716,9 @@ func TestCLI_Completion(t *testing.T) {
 	}
 	if !strings.Contains(stdout.String(), "complete -F _refweir_completion refweir") {
 		t.Errorf("expected bash completion script, got: %s", stdout.String())
+	}
+	if !strings.Contains(stdout.String(), "list view create merge close") {
+		t.Errorf("expected bash pr completion to include merge subcommand, got: %s", stdout.String())
 	}
 
 	// 2. zsh

@@ -395,3 +395,16 @@ func TestStore_SyncFork(t *testing.T) {
 		t.Errorf("expected upstream_only.txt to be merged into fork, err=%v, data=%q", err, string(dataUpstream))
 	}
 }
+
+func TestNewNormalizesRelativeRootToAbs(t *testing.T) {
+	base := t.TempDir()
+	t.Chdir(base)
+
+	s, err := New("./rel-data/git")
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	if !filepath.IsAbs(s.Root()) {
+		t.Errorf("s.Root() = %q, want absolute path", s.Root())
+	}
+}

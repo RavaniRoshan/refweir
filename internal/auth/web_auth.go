@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -126,35 +127,11 @@ func LoginHandler(db *store.DB) http.HandlerFunc {
 			return
 		}
 
-		rawToken, tokenHash, err := GenerateSessionToken()
+		rawToken, csrfToken, err := issueWebSession(ctx, db, w, r, user)
 		if err != nil {
-			http.Error(w, "Failed to generate session", http.StatusInternalServerError)
-			return
-		}
-
-		csrfToken, err := GenerateCSRFToken()
-		if err != nil {
-			http.Error(w, "Failed to generate CSRF token", http.StatusInternalServerError)
-			return
-		}
-
-		expiresAt := time.Now().UTC().Add(DefaultSessionDuration).Format(time.RFC3339Nano)
-		sess := store.Session{
-			ID:        idgen.New("sess"),
-			UserID:    user.ID,
-			TokenHash: tokenHash,
-			CSRFToken: csrfToken,
-			IPAddress: r.RemoteAddr,
-			UserAgent: r.UserAgent(),
-			ExpiresAt: expiresAt,
-		}
-
-		if err := db.CreateSession(ctx, sess); err != nil {
 			http.Error(w, "Failed to create session record", http.StatusInternalServerError)
 			return
 		}
-
-		SetSessionCookie(w, rawToken, DefaultSessionDuration)
 
 		_ = audit.Log(audit.Event{
 			Actor:     user.Email,
@@ -275,20 +252,11 @@ func RegisterHandler(db *store.DB) http.HandlerFunc {
 		_, _ = db.UpsertGrant(ctx, grant)
 
 		// Auto-login newly registered user
-		rawToken, tokenHash, _ := GenerateSessionToken()
-		csrfToken, _ := GenerateCSRFToken()
-		expiresAt := time.Now().UTC().Add(DefaultSessionDuration).Format(time.RFC3339Nano)
-		sess := store.Session{
-			ID:        idgen.New("sess"),
-			UserID:    user.ID,
-			TokenHash: tokenHash,
-			CSRFToken: csrfToken,
-			IPAddress: r.RemoteAddr,
-			UserAgent: r.UserAgent(),
-			ExpiresAt: expiresAt,
+		rawToken, csrfToken, err := issueWebSession(ctx, db, w, r, user)
+		if err != nil {
+			http.Error(w, "Failed to create session record", http.StatusInternalServerError)
+			return
 		}
-		_ = db.CreateSession(ctx, sess)
-		SetSessionCookie(w, rawToken, DefaultSessionDuration)
 
 		_ = audit.Log(audit.Event{
 			Actor:     user.Email,
@@ -342,6 +310,113 @@ func LogoutHandler(db *store.DB) http.HandlerFunc {
 	}
 }
 
+func issueWebSession(ctx context.Context, db *store.DB, w http.ResponseWriter, r *http.Request, user store.User) (string, string, error) {
+	rawToken, tokenHash, err := GenerateSessionToken()
+	if err != nil {
+		return "", "", fmt.Errorf("generate session token: %w", err)
+	}
+	csrfToken, err := GenerateCSRFToken()
+	if err != nil {
+		return "", "", fmt.Errorf("generate csrf token: %w", err)
+	}
+
+	expiresAt := time.Now().UTC().Add(DefaultSessionDuration).Format(time.RFC3339Nano)
+	sess := store.Session{
+		ID:        idgen.New("sess"),
+		UserID:    user.ID,
+		TokenHash: tokenHash,
+		CSRFToken: csrfToken,
+		IPAddress: r.RemoteAddr,
+		UserAgent: r.UserAgent(),
+		ExpiresAt: expiresAt,
+	}
+	if err := db.CreateSession(ctx, sess); err != nil {
+		return "", "", fmt.Errorf("create session: %w", err)
+	}
+	SetSessionCookie(w, rawToken, DefaultSessionDuration)
+	return rawToken, csrfToken, nil
+}
+
+// TokenLoginRequest exchanges an API key or personal access token for a web session cookie.
+type TokenLoginRequest struct {
+	Token string `json:"token"`
+}
+
+// TokenLoginHandler authenticates a user via an API key, PAT, or access token and issues a session cookie.
+func TokenLoginHandler(db *store.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-CSRF-Token")
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		if r.Method != http.MethodPost {
+			http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+			return
+		}
+
+		var req TokenLoginRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, "Invalid JSON request body", http.StatusBadRequest)
+			return
+		}
+
+		rawToken := strings.TrimSpace(req.Token)
+		if rawToken == "" {
+			http.Error(w, "API key or token is required", http.StatusUnauthorized)
+			return
+		}
+
+		ctx := r.Context()
+		// Evaluate only the submitted token (ignore any stale cookie on the incoming request).
+		synthReq, err := http.NewRequestWithContext(ctx, http.MethodPost, r.URL.Path, nil)
+		if err != nil {
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+			return
+		}
+		synthReq.Header.Set("Authorization", "Bearer "+rawToken)
+
+		user, err := ResolveUser(ctx, db, synthReq)
+		if err != nil || user == nil {
+			_ = audit.Log(audit.Event{
+				Actor:     "anonymous",
+				ActorType: "user",
+				Action:    "auth.token_login_failed",
+				Resource:  "web-session",
+				ClientIP:  r.RemoteAddr,
+				Severity:  audit.SeverityWarning,
+				Details:   "Failed token login attempt",
+			})
+			http.Error(w, "Invalid or expired token", http.StatusUnauthorized)
+			return
+		}
+
+		sessToken, csrfToken, err := issueWebSession(ctx, db, w, r, *user)
+		if err != nil {
+			http.Error(w, "Failed to create session record", http.StatusInternalServerError)
+			return
+		}
+
+		_ = audit.Log(audit.Event{
+			Actor:     user.Email,
+			ActorType: "user",
+			Action:    "auth.token_login_success",
+			Resource:  user.ID,
+			ClientIP:  r.RemoteAddr,
+			Severity:  audit.SeverityInfo,
+			Details:   "User logged in via API key/token",
+		})
+
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"user":         toUserProfileDTO(*user),
+			"sessionToken": sessToken,
+			"csrfToken":    csrfToken,
+		})
+	}
+}
+
 // SessionHandler returns the currently authenticated user's profile and CSRF token.
 func SessionHandler(db *store.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -355,13 +430,16 @@ func SessionHandler(db *store.DB) http.HandlerFunc {
 
 		ctx := r.Context()
 
-		// 1. Try session cookie
+		// 1. Try session cookie (preserves per-session CSRF token)
 		if cookie, err := r.Cookie(SessionCookieName); err == nil && cookie.Value != "" {
 			sessHash := HashCredential(cookie.Value)
 			sess, user, err := db.GetSessionByHash(ctx, sessHash)
 			if err == nil {
-				exp, _ := time.Parse(time.RFC3339Nano, sess.ExpiresAt)
-				if time.Now().Before(exp) && user.Status != "suspended" {
+				exp, parseErr := time.Parse(time.RFC3339Nano, sess.ExpiresAt)
+				if parseErr != nil {
+					exp, parseErr = time.Parse(time.RFC3339, sess.ExpiresAt)
+				}
+				if parseErr == nil && time.Now().Before(exp) && user.Status != "suspended" {
 					_ = json.NewEncoder(w).Encode(map[string]any{
 						"authenticated": true,
 						"user":          toUserProfileDTO(user),
@@ -372,20 +450,15 @@ func SessionHandler(db *store.DB) http.HandlerFunc {
 			}
 		}
 
-		// 2. Try Bearer token
-		if raw, ok := bearerCredential(r); ok && raw != "" {
-			tokHash := HashCredential(raw)
-			tok, err := db.GetAccessTokenByHash(ctx, tokHash)
-			if err == nil {
-				user, err := db.GetUser(ctx, tok.UserID)
-				if err == nil && user.Status != "suspended" {
-					_ = json.NewEncoder(w).Encode(map[string]any{
-						"authenticated": true,
-						"user":          toUserProfileDTO(user),
-						"csrfToken":     "bearer-authenticated",
-					})
-					return
-				}
+		// 2. Try Bearer credential via unified resolver (API keys key_/pat_/crsr_, access tokens, or session tokens)
+		if _, ok := bearerCredential(r); ok {
+			if user, err := ResolveUser(ctx, db, r); err == nil && user != nil {
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"authenticated": true,
+					"user":          toUserProfileDTO(*user),
+					"csrfToken":     "bearer-authenticated",
+				})
+				return
 			}
 		}
 

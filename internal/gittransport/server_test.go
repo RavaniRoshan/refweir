@@ -475,3 +475,225 @@ func TestGitTransport_PushEventHookTriggered(t *testing.T) {
 		t.Fatal("timed out waiting for OnPushHook to be called after git push")
 	}
 }
+
+func TestGitSmartHTTP_ExpiredLeaseReturnsSpecificReason(t *testing.T) {
+	ctx := context.Background()
+	db, err := store.Open(":memory:")
+	if err != nil {
+		t.Fatalf("store.Open: %v", err)
+	}
+	defer db.Close()
+
+	git, err := gitstore.New(filepath.Join(t.TempDir(), "git"))
+	if err != nil {
+		t.Fatalf("gitstore.New: %v", err)
+	}
+
+	nsID := idgen.NewNS()
+	_ = db.CreateNamespace(ctx, store.Namespace{ID: nsID, Slug: "acme", Type: "user", Name: "Acme"})
+	repoID := idgen.NewRepo()
+	_ = db.CreateRepo(ctx, store.Repo{ID: repoID, NamespaceID: nsID, Name: "demo", FullName: "acme/demo", DefaultBranch: "main"})
+
+	leaseSecret := []byte("agent-signing-secret-key-12345678")
+	gitHandler := NewServer(db, git)
+	gitHandler.SetLeaseSecret(leaseSecret)
+
+	expiredTok, _, err := agentlease.Issue(leaseSecret, "agent-1", repoID, []string{"refs/heads/agent/"}, nil, -2*time.Minute)
+	if err != nil {
+		t.Fatalf("Issue expired lease: %v", err)
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "/acme/demo.git/info/refs?service=git-receive-pack", nil)
+	req.SetBasicAuth("agent", expiredTok)
+	rec := httptest.NewRecorder()
+	gitHandler.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("status = %d, want 401", rec.Code)
+	}
+	if !strings.Contains(strings.ToLower(rec.Body.String()), "expired") {
+		t.Errorf("401 body = %q, want specific expired lease reason", rec.Body.String())
+	}
+}
+
+func TestGitSmartHTTP_RelativeGitStoreRootWorks(t *testing.T) {
+	ctx := context.Background()
+	work := t.TempDir()
+	t.Chdir(work)
+
+	db, err := store.Open(":memory:")
+	if err != nil {
+		t.Fatalf("store.Open: %v", err)
+	}
+	defer db.Close()
+
+	git, err := gitstore.New("./data/git")
+	if err != nil {
+		t.Fatalf("gitstore.New: %v", err)
+	}
+
+	userID := idgen.NewUser()
+	_ = db.CreateUserWithPassword(ctx, store.User{ID: userID, Login: "reldev", Email: "rel@refweir.dev"})
+	rawKey, prefix, hash, _ := auth.GenerateAPIKey()
+	_ = db.CreateAPIKey(ctx, store.APIKey{
+		ID: idgen.New("key"), UserID: userID, KeyHash: hash, KeyPrefix: prefix, Name: "rel-key", Scopes: "*",
+	})
+	nsID := idgen.NewNS()
+	_ = db.CreateNamespace(ctx, store.Namespace{ID: nsID, Slug: "acme", Type: "user", Name: "Acme", OwnerUserID: userID})
+	repoID := idgen.NewRepo()
+	_ = db.CreateRepo(ctx, store.Repo{ID: repoID, NamespaceID: nsID, Name: "demo", FullName: "acme/demo", DefaultBranch: "main", Visibility: "public"})
+	if _, err := git.Init("acme", "demo", "main"); err != nil {
+		t.Fatal(err)
+	}
+	sig := object.Signature{Name: "Dev", Email: "dev@refweir.dev", When: time.Now().UTC()}
+	if _, err := git.WriteFiles("acme", "demo", "main", []gitstore.FileChange{{Path: "README.md", Content: "# Hi\n"}}, sig, "init"); err != nil {
+		t.Fatal(err)
+	}
+
+	gitHandler := NewServer(db, git)
+	srv := httptest.NewServer(gitHandler)
+	defer srv.Close()
+
+	cloneURL := strings.Replace(srv.URL, "http://", "http://reldev:"+rawKey+"@", 1) + "/acme/demo.git"
+	cloneDir := filepath.Join(t.TempDir(), "clone")
+	cmd := exec.Command("git", "clone", cloneURL, cloneDir)
+	cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("git clone with relative store root failed: %v\n%s", err, string(out))
+	}
+}
+
+func TestGitSmartHTTP_LeaseMatchesRepoFullNameAndArchivedRevocation(t *testing.T) {
+	ctx := context.Background()
+	db, err := store.Open(":memory:")
+	if err != nil {
+		t.Fatalf("store.Open: %v", err)
+	}
+	defer db.Close()
+
+	git, err := gitstore.New(filepath.Join(t.TempDir(), "git"))
+	if err != nil {
+		t.Fatalf("gitstore.New: %v", err)
+	}
+
+	refweirdBin := filepath.Join(t.TempDir(), "refweird")
+	if out, err := exec.Command("go", "build", "-o", refweirdBin, "refweir.dev/cmd/refweird").CombinedOutput(); err != nil {
+		t.Fatalf("build refweird: %v\n%s", err, string(out))
+	}
+	t.Setenv("REFWEIRD_PATH", refweirdBin)
+
+	userID := idgen.NewUser()
+	_ = db.CreateUserWithPassword(ctx, store.User{ID: userID, Login: "acme", Email: "acme@refweir.dev"})
+	nsID := idgen.NewNS()
+	_ = db.CreateNamespace(ctx, store.Namespace{ID: nsID, Slug: "acme", Type: "user", Name: "Acme", OwnerUserID: userID})
+	otherNSID := idgen.NewNS()
+	_ = db.CreateNamespace(ctx, store.Namespace{ID: otherNSID, Slug: "other", Type: "user", Name: "Other", OwnerUserID: userID})
+
+	repoID := idgen.NewRepo()
+	_ = db.CreateRepo(ctx, store.Repo{
+		ID:            repoID,
+		NamespaceID:   nsID,
+		Name:          "demo",
+		FullName:      "acme/demo",
+		DefaultBranch: "main",
+		Visibility:    "public",
+	})
+	otherRepoID := idgen.NewRepo()
+	_ = db.CreateRepo(ctx, store.Repo{
+		ID:            otherRepoID,
+		NamespaceID:   otherNSID,
+		Name:          "repo",
+		FullName:      "other/repo",
+		DefaultBranch: "main",
+		Visibility:    "public",
+	})
+
+	sig := object.Signature{Name: "Acme", Email: "acme@refweir.dev", When: time.Now().UTC()}
+	if _, err := git.Init("acme", "demo", "main"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := git.WriteFiles("acme", "demo", "main", []gitstore.FileChange{{Path: "README.md", Content: "# Demo\n"}}, sig, "init"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := git.Init("other", "repo", "main"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := git.WriteFiles("other", "repo", "main", []gitstore.FileChange{{Path: "README.md", Content: "# Other\n"}}, sig, "init"); err != nil {
+		t.Fatal(err)
+	}
+
+	leaseSecret := []byte("agent-signing-secret-key-12345678")
+	gitHandler := NewServer(db, git)
+	gitHandler.SetLeaseSecret(leaseSecret)
+	srv := httptest.NewServer(gitHandler)
+	defer srv.Close()
+
+	// Issue a capability lease using owner/repo full name (as `refweir lease issue -R acme/demo` does).
+	tok, _, err := agentlease.Issue(leaseSecret, "agent-1", "acme/demo", []string{"refs/heads/agent/"}, nil, 15*time.Minute)
+	if err != nil {
+		t.Fatalf("Issue lease: %v", err)
+	}
+
+	// 1. Cloning acme/demo.git with lease.RepoID == "acme/demo" MUST succeed.
+	cloneDir := filepath.Join(t.TempDir(), "clone")
+	cloneURL := strings.Replace(srv.URL, "http://", "http://agent:"+tok+"@", 1) + "/acme/demo.git"
+	cloneCmd := exec.Command("git", "clone", cloneURL, cloneDir)
+	cloneCmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
+	if out, err := cloneCmd.CombinedOutput(); err != nil {
+		t.Fatalf("git clone with FullName lease failed: %v\n%s", err, string(out))
+	}
+
+	// 2. Pushing under refs/heads/agent/... MUST succeed.
+	gitExec := func(args ...string) (string, error) {
+		c := exec.Command("git", args...)
+		c.Dir = cloneDir
+		c.Env = append(os.Environ(),
+			"GIT_TERMINAL_PROMPT=0",
+			"GIT_AUTHOR_NAME=Agent1",
+			"GIT_AUTHOR_EMAIL=agent1@refweir.dev",
+			"GIT_COMMITTER_NAME=Agent1",
+			"GIT_COMMITTER_EMAIL=agent1@refweir.dev",
+		)
+		out, err := c.CombinedOutput()
+		return string(out), err
+	}
+	if out, err := gitExec("checkout", "-b", "agent/fix-1"); err != nil {
+		t.Fatalf("git checkout: %v\n%s", err, out)
+	}
+	if err := os.WriteFile(filepath.Join(cloneDir, "patch.txt"), []byte("hello\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := gitExec("add", "patch.txt"); err != nil {
+		t.Fatalf("git add: %v\n%s", err, out)
+	}
+	if out, err := gitExec("commit", "-m", "agent fix"); err != nil {
+		t.Fatalf("git commit: %v\n%s", err, out)
+	}
+	if out, err := gitExec("push", "origin", "agent/fix-1:refs/heads/agent/fix-1"); err != nil {
+		t.Fatalf("git push under FullName lease failed: %v\n%s", err, out)
+	}
+
+	// 3. Another repository (other/repo) MUST still be rejected.
+	otherReq := httptest.NewRequest(http.MethodGet, "/other/repo.git/info/refs?service=git-upload-pack", nil)
+	otherReq.SetBasicAuth("agent", tok)
+	otherRec := httptest.NewRecorder()
+	gitHandler.ServeHTTP(otherRec, otherReq)
+	if otherRec.Code != http.StatusUnauthorized {
+		t.Fatalf("other/repo status = %d, want 401 (%s)", otherRec.Code, otherRec.Body.String())
+	}
+
+	// 4. Revoking by canonical repo:<repo.ID> marker (used on repo archival) MUST block the FullName lease too.
+	if err := db.RevokeAgentLease(ctx, "repo:"+repoID, "system", repoID, "repository archived"); err != nil {
+		t.Fatalf("RevokeAgentLease: %v", err)
+	}
+	if out, err := gitExec("push", "origin", "agent/fix-1:refs/heads/agent/fix-2"); err == nil {
+		t.Fatalf("expected push to fail after repo:<repo.ID> revocation, succeeded: %s", out)
+	}
+	revokedReq := httptest.NewRequest(http.MethodGet, "/acme/demo.git/info/refs?service=git-upload-pack", nil)
+	revokedReq.SetBasicAuth("agent", tok)
+	revokedRec := httptest.NewRecorder()
+	gitHandler.ServeHTTP(revokedRec, revokedReq)
+	if revokedRec.Code != http.StatusUnauthorized {
+		t.Fatalf("revoked repo lease status = %d, want 401 (%s)", revokedRec.Code, revokedRec.Body.String())
+	}
+}

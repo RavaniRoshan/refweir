@@ -406,6 +406,9 @@ func (s *Server) executeGitCommand(conn *ssh.ServerConn, channel ssh.Channel, ra
 	if gitProtocol != "" {
 		env = append(env, "GIT_PROTOCOL="+gitProtocol)
 	}
+	if refweirdPath := os.Getenv("REFWEIRD_PATH"); refweirdPath != "" {
+		env = append(env, "REFWEIRD_PATH="+refweirdPath)
+	}
 	if repo.ID != "" && s.store != nil {
 		if rulesets, err := s.store.ListRulesets(sessionCtx, repo.ID); err == nil && len(rulesets) > 0 {
 			if rsBytes, err := json.Marshal(rulesets); err == nil {

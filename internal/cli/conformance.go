@@ -73,6 +73,7 @@ func (c *CLI) runConformance(args []string) error {
 func runConformanceSuite(rootURL, token, owner, repo string) []ConformanceResult {
 	client := &http.Client{Timeout: 10 * time.Second}
 	var results []ConformanceResult
+	originToken := token
 
 	testOp := func(name, method, endpoint string, body any, expectedCodes []int) ([]byte, int) {
 		start := time.Now()
@@ -93,8 +94,12 @@ func runConformanceSuite(rootURL, token, owner, repo string) []ConformanceResult
 			})
 			return nil, 0
 		}
-		if token != "" {
-			req.Header.Set("Authorization", "Bearer "+token)
+		authTok := token
+		if strings.HasPrefix(endpoint, "/v1/origin/") && originToken != "" {
+			authTok = originToken
+		}
+		if authTok != "" {
+			req.Header.Set("Authorization", "Bearer "+authTok)
 		}
 		req.Header.Set("Content-Type", "application/json")
 
@@ -147,10 +152,18 @@ func runConformanceSuite(rootURL, token, owner, repo string) []ConformanceResult
 	testOp("GetSystemInfo", "GET", "/api/v1/system/info", nil, []int{200})
 
 	// 3. User Authentication Profile
-	testOp("GetCurrentUser", "GET", "/v1/origin/user", nil, []int{200})
+	testOp("GetCurrentUser", "GET", "/api/v1/auth/session", nil, []int{200})
 
-	// 4. Token Exchange
-	testOp("ExchangeAPIKey", "POST", "/auth/exchange_user_api_key", nil, []int{200, 400})
+	// 4. Token Exchange (if an exchangeable key is supplied, use the minted accessToken for /v1/origin/*)
+	exBody, exCode := testOp("ExchangeAPIKey", "POST", "/auth/exchange_user_api_key", nil, []int{200, 400})
+	if exCode == http.StatusOK {
+		var exResp struct {
+			AccessToken string `json:"accessToken"`
+		}
+		if err := json.Unmarshal(exBody, &exResp); err == nil && exResp.AccessToken != "" {
+			originToken = exResp.AccessToken
+		}
+	}
 
 	// 5. List Namespaces
 	testOp("ListNamespaces", "GET", "/v1/origin/namespaces", nil, []int{200})

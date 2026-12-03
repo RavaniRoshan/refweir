@@ -656,3 +656,99 @@ func TestApp_SyncForkEndpoint(t *testing.T) {
 		t.Errorf("expected merge_type 'fast-forward', got %q", res.MergeType)
 	}
 }
+
+func TestUnmatchedAPIRoutesReturnJSON404(t *testing.T) {
+	cfg := config.Config{
+		ListenAddr: "127.0.0.1:8080",
+		DataDir:    t.TempDir(),
+		PublicURL:  "http://127.0.0.1:8080",
+		GitURL:     "127.0.0.1:8080",
+		JWTSecret:  "app-test-secret-at-least-32-bytes-long!",
+	}
+	application, err := Open(cfg)
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	defer application.Close()
+
+	for _, tc := range []struct {
+		method string
+		path   string
+	}{
+		{http.MethodGet, "/api/v1/does-not-exist"},
+		{http.MethodPost, "/api/v1/repos/acme"},
+		{http.MethodPost, "/repos/acme"},
+		{http.MethodPost, "/arbitrary-nonexistent-post"},
+	} {
+		req := httptest.NewRequest(tc.method, tc.path, nil)
+		rec := httptest.NewRecorder()
+		application.Handler().ServeHTTP(rec, req)
+		if rec.Code != http.StatusNotFound {
+			t.Errorf("%s %s status = %d, want 404 (body: %s)", tc.method, tc.path, rec.Code, rec.Body.String())
+		}
+		if !strings.Contains(rec.Header().Get("Content-Type"), "application/json") {
+			t.Errorf("%s %s Content-Type = %q, want application/json", tc.method, tc.path, rec.Header().Get("Content-Type"))
+		}
+	}
+}
+
+func TestListReposNamespaceFilter(t *testing.T) {
+	cfg := config.Config{
+		ListenAddr: "127.0.0.1:8080",
+		DataDir:    t.TempDir(),
+		PublicURL:  "http://127.0.0.1:8080",
+		GitURL:     "127.0.0.1:8080",
+		JWTSecret:  "app-test-secret-at-least-32-bytes-long!",
+	}
+	application, err := Open(cfg)
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	defer application.Close()
+
+	ctx := context.Background()
+	for _, spec := range []struct {
+		owner string
+		name  string
+	}{
+		{"acme", "demo"},
+		{"beta", "other"},
+	} {
+		if err := application.Store.CreateNamespace(ctx, store.Namespace{
+			ID:   "ns_" + spec.owner,
+			Slug: spec.owner,
+			Type: "org",
+			Name: spec.owner,
+		}); err != nil {
+			t.Fatalf("CreateNamespace(%s): %v", spec.owner, err)
+		}
+		if err := application.Store.CreateRepo(ctx, store.Repo{
+			ID:            "repo_" + spec.owner + "_" + spec.name,
+			NamespaceID:   "ns_" + spec.owner,
+			Name:          spec.name,
+			FullName:      spec.owner + "/" + spec.name,
+			DefaultBranch: "main",
+			Visibility:    "public",
+		}); err != nil {
+			t.Fatalf("CreateRepo(%s/%s): %v", spec.owner, spec.name, err)
+		}
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/repos?namespace=acme", nil)
+	rec := httptest.NewRecorder()
+	application.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET /api/v1/repos?namespace=acme = %d (%s)", rec.Code, rec.Body.String())
+	}
+	var resp struct {
+		Repositories []struct {
+			FullName string `json:"full_name"`
+		} `json:"repositories"`
+	}
+	if err := json.NewDecoder(rec.Body).Decode(&resp); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if len(resp.Repositories) != 1 || resp.Repositories[0].FullName != "acme/demo" {
+		t.Fatalf("expected only acme/demo, got %+v", resp.Repositories)
+	}
+}
