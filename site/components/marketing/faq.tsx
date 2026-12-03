@@ -52,9 +52,6 @@ export function Faq() {
   return (
     <section className="rw-shell rw-faq" id="questions" aria-labelledby="faq-title">
       <div className="rw-faq__head">
-        <p className="rw-eyebrow rw-eyebrow--rule" id="faq-index">
-          Questions
-        </p>
         <h2 className="rw-h2" id="faq-title" data-reveal>
           The answers a reviewer asks for
         </h2>

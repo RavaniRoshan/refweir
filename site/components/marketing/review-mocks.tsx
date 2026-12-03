@@ -11,7 +11,9 @@ import { IconCheck, IconX } from '@/components/icons';
    ran on, why a merge is withheld — not to imitate a live API.
 
    All four render their default state on the server, so the panels keep
-   their content with JavaScript disabled. */
+   their content with JavaScript disabled.
+
+   impeccable-disable undersized-ui-text: these four records draw a reviewer's own pane at reduced scale, so their chrome is metered against the pane (10px labels on a 12px body) rather than against a live page. */
 
 /* ── 01 Lease ─────────────────────────────────────────────────────────── */
 

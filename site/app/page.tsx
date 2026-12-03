@@ -65,25 +65,21 @@ const VIEWS = [
 
 const STEPS = [
   {
-    label: '01 / Lease scope',
     title: 'What this agent was allowed to change',
     lead: 'A lease is issued to one agent for one repository, one ref family and one deadline. Nothing outside that scope can be written, and the record outlives the session.',
     link: { href: '/docs/explanation/capability-leases/', label: 'How capability leases work' },
   },
   {
-    label: '02 / Proposed change',
     title: 'What actually changed',
     lead: 'The review states the comparison it is showing — base, head and merge base — instead of leaving three-dot you to infer. A failed merge base is reported, not hidden behind a diff that looks complete.',
     link: { href: '/docs/explanation/merge-engine/', label: 'How the merge engine compares' },
   },
   {
-    label: '03 / Checks on this commit',
     title: 'Evidence for this exact head',
     lead: 'Check results are attached to the commit they ran on. When a new push lands, the old pass stops counting and the review says so before you merge.',
     link: { href: '/docs/how-to/rulesets/', label: 'Required checks and rulesets' },
   },
   {
-    label: '04 / Merge decision',
     title: 'Why the merge is blocked — or allowed',
     lead: 'Each gate reports its own outcome and the reason behind it. A failing policy, an outdated check and a missing approval are three different blockers, so the panel names them separately.',
     link: { href: '/docs/explanation/merge-engine/', label: 'Read the gate rules' },
@@ -93,22 +89,16 @@ const STEPS = [
 const TRIO = [
   {
     n: '1',
-    tag: 'Install',
-    variant: 'ink',
     title: 'Fetch the release',
     body: 'One command resolves the release for your platform, checks the published checksum and installs both binaries — never a moving branch.',
   },
   {
     n: '2',
-    tag: 'Bootstrap',
-    variant: 'soft',
     title: 'Create the forge',
     body: 'Bootstrap writes the administrator, the namespace and the SQLite database, then prints a token exactly once.',
   },
   {
     n: '3',
-    tag: 'Connect',
-    variant: 'soft',
     title: 'Give an agent a branch',
     body: 'Issue a lease, hand the agent its clone URL and the MCP endpoint, and wait for a pull request instead of a push to main.',
   },
@@ -258,7 +248,6 @@ export default function Home() {
         {/* ── One binary band ──────────────────────────────────────────── */}
         <section className="rw-band" id="one-binary">
           <div className="rw-shell rw-band__grid">
-            <p className="rw-eyebrow rw-eyebrow--rule">Refweir in one binary</p>
             <div className="rw-band__copy">
               <h2 className="rw-h3">Your Git server, not someone else&apos;s.</h2>
               <p className="rw-body">
@@ -294,7 +283,6 @@ export default function Home() {
         <section className="rw-shell" id="walkthrough">
           <div className="rw-pair" id="features">
             <div className="rw-hero__inner rw-hero__inner--start">
-              <p className="rw-eyebrow rw-eyebrow--rule">The review</p>
               <h2 className="rw-h2" data-reveal>
                 Agent access is a lease, not a login.
               </h2>
@@ -307,10 +295,10 @@ export default function Home() {
 
           <div className="rw-steps">
             {STEPS.map((step, index) => (
-              <details className="rw-step" key={step.label} name="rw-review" open={index === 0}>
+              <details className="rw-step" key={step.title} name="rw-review" open={index === 0}>
                 <summary>
-                  <span>
-                    <span className="rw-step__label">{step.label}</span>
+                  <span className="rw-step__head">
+                    <span className="rw-step__index">{String(index + 1).padStart(2, '0')}</span>
                     <span className="rw-h3">{step.title}</span>
                   </span>
                   <span className="rw-step__plus" aria-hidden="true" />
@@ -341,7 +329,6 @@ export default function Home() {
         <section className="rw-shell rw-trio" id="install">
           <div className="rw-trio__head">
             <div className="rw-hero__inner rw-hero__inner--start">
-              <p className="rw-eyebrow rw-eyebrow--rule">Install</p>
               <h2 className="rw-h2" data-reveal>
                 Get to a first pull request in three steps
               </h2>
@@ -356,13 +343,6 @@ export default function Home() {
             {TRIO.map((item) => (
               <div className="rw-trio__item" key={item.n} data-reveal>
                 <div className="rw-trio__index">{item.n}</div>
-                <span
-                  className={`rw-tag rw-trio__tag ${
-                    item.variant === 'ink' ? 'rw-tag--neutral' : 'rw-tag--accent'
-                  }`}
-                >
-                  {item.tag}
-                </span>
                 <h3 className="rw-h4">{item.title}</h3>
                 <p className="rw-body rw-trio__body">{item.body}</p>
               </div>
@@ -429,7 +409,6 @@ export default function Home() {
         <section className="rw-shell rw-panels" id="evidence-panels">
           <div className="rw-pair">
             <div className="rw-hero__inner rw-hero__inner--start">
-              <p className="rw-eyebrow rw-eyebrow--rule">The flow</p>
               <h2 className="rw-h2" data-reveal>
                 From lease to merge
               </h2>
@@ -519,7 +498,6 @@ export default function Home() {
         {/* ── Evidence band ────────────────────────────────────────────── */}
         <section className="rw-shell rw-evidence" id="evidence">
           <div className="rw-hero__inner rw-hero__inner--start">
-            <p className="rw-eyebrow rw-eyebrow--rule">In the open</p>
             <h2 className="rw-h2" data-reveal style={{ maxWidth: '22ch' }}>
               Claims come with their source
             </h2>

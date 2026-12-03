@@ -16,7 +16,6 @@ export function Team() {
     <section className="rw-team" id="team" aria-labelledby="team-title">
       <div className="rw-shell rw-team__inner">
         <div className="rw-team__head">
-          <p className="rw-eyebrow rw-team__eyebrow">Who builds this</p>
           <h2 className="rw-team__title" id="team-title" data-reveal>
             Built by one person, in the open.
           </h2>

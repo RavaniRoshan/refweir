@@ -52,6 +52,9 @@ scratch/
 .agents/*
 !.agents/skills/
 !.agents/skills/**
+# The Impeccable install ships a 27MB platform-specific engine binary; run
+# `npx impeccable install` locally instead of tracking it.
+.agents/skills/impeccable/
 skills-lock.json
 
 # Internal, non-published notes

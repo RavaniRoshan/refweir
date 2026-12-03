@@ -5,6 +5,8 @@
  * selectable, and can be read by a screen reader. Nothing here calls the
  * network and nothing is a screenshot: the values are fixtures, and the
  * caption under each slide says so. Styled by `.rw-forge*` in landing.css.
+ *
+ * impeccable-disable undersized-ui-text, cramped-padding, low-contrast, nested-cards: this file draws the product's own application window at roughly two-thirds of life size, so its chrome is metered against that window (10px micro-labels against a 12px body) rather than against a live page. Pushing those labels to the 11px page floor would make the depicted app's chrome taller than its content rows and stop it reading as an app.
  */
 
 const REPO = 'acme/checkout-service';
@@ -90,10 +92,10 @@ export function PullRequestMock() {
       <Tabs active="Pull requests" />
 
       <div className="rw-forge__prhead">
-        <h3>
+        <p className="rw-forge__title">
           Guard the refund path when the order is already captured
           <span className="rw-forge__num">#41</span>
-        </h3>
+        </p>
         <p className="rw-forge__meta">
           <span className="rw-forge__state">Open</span>
           <span className="rw-forge__meta-text">
@@ -137,7 +139,7 @@ export function PullRequestMock() {
 
         <aside className="rw-forge__side">
           <section className="rw-forge__panel">
-            <h4>Agent access</h4>
+            <p className="rw-forge__label">Agent access</p>
             <div className="rw-forge__lease">
               <span className="rw-forge__lease-id">AG_7F3C_A91</span>
               <span className="rw-forge__tag rw-forge__tag--live">Active</span>
@@ -152,9 +154,9 @@ export function PullRequestMock() {
           </section>
 
           <section className="rw-forge__panel">
-            <h4>
+            <p className="rw-forge__label">
               Checks on this commit <code>9f2c1ab</code>
-            </h4>
+            </p>
             <ul className="rw-forge__checks">
               <li data-state="pass">
                 <span className="rw-forge__dot" aria-hidden="true" />
@@ -239,7 +241,7 @@ export function LeasesMock() {
 
       <div className="rw-forge__page">
         <div className="rw-forge__page-head">
-          <h3>Agent leases</h3>
+          <p className="rw-forge__title">Agent leases</p>
           <span className="rw-forge__button rw-forge__button--sm" aria-hidden="true">
             Issue lease
           </span>
@@ -280,9 +282,9 @@ export function LeasesMock() {
         </div>
 
         <section className="rw-forge__panel rw-forge__panel--log">
-          <h4>
+          <p className="rw-forge__label">
             Lease events <span>— retained after revocation</span>
-          </h4>
+          </p>
           <ul className="rw-forge__events">
             {EVENTS.map((event) => (
               <li key={`${event.time}-${event.what}`}>
@@ -321,9 +323,9 @@ export function RepositoryMock() {
 
       <div className="rw-forge__page">
         <div className="rw-forge__page-head">
-          <h3>
+          <p className="rw-forge__title">
             {REPO} <span className="rw-forge__tag">Public</span>
-          </h3>
+          </p>
           <span className="rw-forge__button rw-forge__button--sm" aria-hidden="true">
             Code
           </span>
@@ -340,7 +342,7 @@ export function RepositoryMock() {
 
         <div className="rw-forge__cols rw-forge__cols--repo">
           <section className="rw-forge__panel">
-            <h4>Needs review</h4>
+            <p className="rw-forge__label">Needs review</p>
             <ul className="rw-forge__queue">
               <li>
                 <span className="rw-forge__pr">#41 Guard the refund path</span>
@@ -358,7 +360,7 @@ export function RepositoryMock() {
           </section>
 
           <section className="rw-forge__panel">
-            <h4>Recent commits</h4>
+            <p className="rw-forge__label">Recent commits</p>
             <ul className="rw-forge__commits">
               <li>
                 <code>9f2c1ab</code> Reject a stale check on a moved head
@@ -377,9 +379,9 @@ export function RepositoryMock() {
         </div>
 
         <section className="rw-forge__panel rw-forge__panel--wide">
-          <h4>
+          <p className="rw-forge__label">
             Branches <code>3</code> <span>— main plus one per agent branch</span>
-          </h4>
+          </p>
           <ul className="rw-forge__branches">
             {BRANCHES.map((branch) => (
               <li key={branch.name}>
@@ -393,9 +395,9 @@ export function RepositoryMock() {
         </section>
 
         <section className="rw-forge__panel rw-forge__panel--wide">
-          <h4>
+          <p className="rw-forge__label">
             Ruleset <code>main</code> <span>— the same rules the merge panel reads</span>
-          </h4>
+          </p>
           <ul className="rw-forge__checks rw-forge__checks--two">
             <li data-state="pass">
               <span className="rw-forge__dot" aria-hidden="true" />

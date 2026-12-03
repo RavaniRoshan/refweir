@@ -17,6 +17,8 @@
  * hidden, the reader can stop it and step through the beats by hand, and a
  * reader who has asked for reduced motion gets the last frame and the full
  * sequence without anything moving on its own.
+ *
+ * impeccable-disable undersized-ui-text: the beats draw the forge's own window at two-thirds of life size, so each beat's chrome is metered against that window (10px labels on a 12px body) and not against a live page.
  */
 
 import { MotionConfig, motion, useInView, useReducedMotion } from 'motion/react';
@@ -86,7 +88,7 @@ function LeaseScreen({ active }: { active: boolean }) {
   return (
     <div className="rw-demo__screen">
       <div className="rw-demo__screen-head">
-        <h4>Capability lease</h4>
+        <p className="rw-demo__screen-title">Capability lease</p>
         <span className="rw-demo__chip" data-tone="live">
           active
         </span>
@@ -152,7 +154,7 @@ function PushScreen({ active }: { active: boolean }) {
   return (
     <div className="rw-demo__screen">
       <div className="rw-demo__screen-head">
-        <h4>git push</h4>
+        <p className="rw-demo__screen-title">git push</p>
         <span className="rw-demo__chip" data-tone="live">
           accepted
         </span>
@@ -183,9 +185,9 @@ function ChecksScreen({ active }: { active: boolean }) {
   return (
     <div className="rw-demo__screen">
       <div className="rw-demo__screen-head">
-        <h4>
+        <p className="rw-demo__screen-title">
           Checks on <code>9f2c1ab</code>
-        </h4>
+        </p>
         <span className="rw-demo__chip" data-tone="live">
           bound to head
         </span>
@@ -216,7 +218,7 @@ function RefusedScreen({ active }: { active: boolean }) {
   return (
     <div className="rw-demo__screen">
       <div className="rw-demo__screen-head">
-        <h4>git push origin main</h4>
+        <p className="rw-demo__screen-title">git push origin main</p>
         <span className="rw-demo__chip" data-tone="stop">
           refused
         </span>
@@ -242,9 +244,9 @@ function MergeScreen({ active }: { active: boolean }) {
   return (
     <div className="rw-demo__screen">
       <div className="rw-demo__screen-head">
-        <h4>
+        <p className="rw-demo__screen-title">
           #41 Guard the refund path <code>9f2c1ab</code>
-        </h4>
+        </p>
         <span className="rw-demo__chip" data-tone="done">
           merged
         </span>
@@ -352,7 +354,6 @@ export function DemoLoop() {
       >
         <div className="rw-shell" ref={ref}>
           <header className="rw-demo__head">
-            <p className="rw-eyebrow">The loop</p>
             <h2 className="rw-demo__title" id="rw-demo-title">
               Normally you take the diff on trust.
               <br />

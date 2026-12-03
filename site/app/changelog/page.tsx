@@ -159,7 +159,6 @@ export default function ChangelogPage() {
 
       <main id="main" className="rw-shell rw-log">
         <div className="rw-log__intro">
-          <p className="rw-eyebrow rw-eyebrow--rule">Changelog</p>
           <h1 className="rw-display">What shipped, and when.</h1>
           <p className="rw-lead">
             Released work only. Unfinished capabilities are listed as frozen or absent rather than

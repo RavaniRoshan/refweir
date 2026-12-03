@@ -146,12 +146,31 @@ SHA, ref and command.
 | `--t-lead` | `clamp(1.0625rem, 1.35vw, 1.3125rem)` / 1.5 / 400 | standfirst |
 | `--t-body` | `1rem` / 1.55 / 400 | prose |
 | `--t-ui` | `0.875rem` / 1.4 / 500 | inline links, controls |
-| `--t-label` | `0.75rem` / 1 / 500 / `0.12–0.18em` uppercase, mono | eyebrows, pills |
+| `--t-label` | `0.75rem` / 1 / 500 / `0.12–0.18em` uppercase, mono | group labels, pills |
 
 Two steps of heading, no more: a section head on the page is `--t-h2`, and the
 one statement inside a full-bleed band — the loop, the client band, the team,
 the closing CTA — is `--t-statement`. Both are 740 at 105% width with the same
 tracking, so a heading never changes weight because it moved section.
+
+No section is introduced by a label. A mono micro-label above a heading is a
+kicker, and a kicker is a caption for a heading that could not carry itself:
+it is not used on this page at any size, and the section heads open on the
+claim instead. The only uppercase mono that survives is a **group label** — a
+caption for a *list* of links or a set of tiles (`(PRODUCT)`, `(DOCS)` in the
+footer, the `Sign in` rail in the nav sheet) — and the row index in a numbered
+list, where it is an ordinal rather than a descriptor.
+
+**Floor.** Functional text — links, buttons, nav items, table cells, meta rows
+— is 11px minimum; nothing on the page is set below it. Smallprint that is
+neither read at speed nor clicked sits at 12px and above. The one documented
+exception is the drawn product window (`forge-mock.tsx`, `demo-loop.tsx`,
+`review-mocks.tsx`): those paint Refweir's own application at roughly two
+thirds of life size, so their chrome is metered against a 12px body *inside*
+that window — 10px labels, in the way a real app's chrome is smaller than its
+content. Lifting them to the page floor would make the depicted chrome taller
+than the rows it labels and stop the window reading as an application. The
+exception is stated in each of those three files and nowhere else.
 
 The forge keeps its own 13–14px scale in `web/`; only the family and the
 palette are shared.
@@ -222,14 +241,22 @@ Order is fixed unless a reader would notice the change:
 2. **Capture stage** — full-bleed sky wash holding a browser-chrome frame with
    the Forge drawn in markup (`forge-mock.tsx`), not a screenshot; dots and
    arrows below; captions state that the data is seeded.
-3. **Statement band** — off-white, eyebrow / copy / outline pill, with a
+3. **Statement band** — off-white, statement / copy / outline pill, with a
    terminal receipt as the art. The receipt repeats the install output so the
    sentence stays checkable.
 4. **Editorial pair + accordion** — H2 left, standfirst right, then four
    colour-stepped `<details>` rows (Lease → Change → Checks → Merge). Native
-   `name` makes them exclusive without JavaScript.
-5. **Three-step numerals** — oversized figures joined by an accent hairline, a
-   pill tag per step, then the two real commands.
+   `name` makes them exclusive without JavaScript. Each row opens on a
+   **hanging ordinal**: a two-digit mono index holds its own column outside the
+   text measure and every other line in the row — title, explanation, record —
+   starts on one shared edge, so the stack reads as a numbered list rather than
+   as four indents. The index column narrows below 46rem instead of eating a
+   third of the line.
+5. **Three-step numerals** — oversized figures joined by an accent hairline,
+   the Promise statement under each, then the two real commands as full-width
+   rows: command left, copy button inside the same pill on the right. The
+   button never floats over its neighbour, and the row's `min-width: 0` keeps
+   an unbroken command from pushing the pill past its column.
 6. **Client band** — one full-bleed cobalt field (`--patina`): a centred
    statement in four lines, then the clients as monochrome marks on a
    2 / 3 / 6-column grid, vendor mark above an uppercase mono name, each
@@ -278,11 +305,14 @@ Order is fixed unless a reader would notice the change:
    card is the only price-panel-shaped object on the page, and it carries a
    version rather than a price.
 13. **Closing CTA** — sky wash, right-aligned, headline in `--ink-blue`.
-14. **Footer** — near-black. A dominant left block (eyebrow, oversized
-    `refweir` mark, one-line positioning, the ask-an-AI tiles) beside a site map
-    of mono-labelled groups — three narrow columns on a desktop, two below it,
-    one on a phone. A bottom bar carries the visitor's live local clock,
-    `Back to top`, the version, and the copyright. The mark is a real link to
+14. **Footer** — near-black. A dominant left block (oversized `refweir` mark,
+    one-line positioning, the ask-an-AI tiles) beside a site map of mono-labelled
+    groups — three narrow columns on a desktop, two below it, one on a phone. A
+    bottom bar carries the visitor's live local clock, `Back to top`, the
+    version, and the copyright. The mark is set in solid `--plate-ink-1`, never
+    gradient text — a clipped gradient on the largest type on the page is
+    decoration standing in for emphasis, and it flattens to a single muddy tone
+    in the print stylesheet. It is a real link to
     `/` whose glyphs are `aria-hidden` so a screen reader hears the label once;
     it is hidden in print.
 
@@ -344,6 +374,15 @@ the status tokens come from `web/src/styles/tokens.css`.
 To change a view, edit the component and the `.rw-forge*` block in
 `landing.css`. Do not replace it with an image: an image cannot reflow, cannot be
 read aloud, and silently drifts from the product.
+
+The window is metered against itself, not against the page. Its body is 12px and
+its chrome 10px, which is the relationship a real application has between a
+table cell and the label beside it; the page's 11px floor for functional text
+does not apply inside it, and the exception is declared in the file. The mock is
+drawn at life size — no transform scale — so those values are the ones a reader
+sees. Both mocks and the demo loop carry an `impeccable-disable` comment naming
+the rules they suppress and why, so a future scan reports the reason instead of
+the finding.
 
 The PNGs below predate this and are now used only by the docs and the Open Graph
 image (`site/app/layout.tsx`). They were captured with:
