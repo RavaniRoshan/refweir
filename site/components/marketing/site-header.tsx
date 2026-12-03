@@ -202,7 +202,8 @@ export function SiteHeader({ current }: { current?: Current }) {
         </Link>
 
         <nav className="rw-nav" aria-label="Primary">
-          <ul className="rw-nav__list">
+          <div className="rw-nav__capsule">
+            <ul className="rw-nav__list">
             {menuKeys.map((key) => (
               <li
                 key={key}
@@ -269,6 +270,7 @@ export function SiteHeader({ current }: { current?: Current }) {
               </Link>
             </li>
           </ul>
+          </div>
         </nav>
 
         <div className="rw-bar__actions">
@@ -281,7 +283,7 @@ export function SiteHeader({ current }: { current?: Current }) {
           >
             <IconGitHub className="rw-bar__github" />
           </a>
-          <Link href="/docs/getting-started/" className="rw-pill rw-pill--lime rw-pill--sm">
+          <Link href="/docs/getting-started/" className="rw-pill rw-pill--primary rw-pill--sm">
             Install
           </Link>
         </div>
@@ -346,7 +348,7 @@ export function SiteHeader({ current }: { current?: Current }) {
 
                 <Link
                   href="/docs/getting-started/"
-                  className="rw-pill rw-pill--lime rw-sheet__cta"
+                  className="rw-pill rw-pill--primary rw-sheet__cta"
                   onClick={() => setSheet(false)}
                 >
                   Install

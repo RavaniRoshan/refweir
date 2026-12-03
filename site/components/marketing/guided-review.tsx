@@ -566,7 +566,7 @@ export function GuidedReview() {
                   <div className="rw-review__gate-actions">
                     <button
                       type="button"
-                      className={approvedPreview ? 'rw-pill rw-pill--sm rw-pill--plate-outline' : 'rw-pill rw-pill--sm rw-pill--lime'}
+                      className={approvedPreview ? 'rw-pill rw-pill--sm rw-pill--plate-outline' : 'rw-pill rw-pill--sm rw-pill--primary'}
                       onClick={() => setApprovedPreview((prev) => !prev)}
                     >
                       {approvedPreview

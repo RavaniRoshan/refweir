@@ -29,7 +29,7 @@ Three surfaces:
 | Marketing components | `site/components/marketing/` | header, hero, guided review, bento, team, faq, footer, reveal |
 | Client marks | `site/components/marketing/brand-marks.tsx` | vendor glyphs for the integration tiles |
 | PR #41 fixture | `site/components/marketing/pr41-fixture.ts` | shared demo fixture for the hero verdict card and guided review |
-| Fonts | `site/app/layout.tsx` | Mona Sans Variable, `standard.css` (weight + width axes) |
+| Fonts | `site/app/layout.tsx`, `web/src/main.tsx` | `Instrument Sans Variable` + `IBM Plex Mono` (400/500/600/700) |
 | Claims gate | `site/scripts/audit-claims.mjs`, `internal/claims/coherence_test.go` | verifiable claims |
 
 A colour changes in `web/src/styles/tokens.css` first, then in
@@ -37,116 +37,63 @@ A colour changes in `web/src/styles/tokens.css` first, then in
 
 ---
 
-## Palette
+## Palette — Signal Scanner Indigo & Crisp White
 
-Dark-first. The five brand values are the owner's design system verbatim, in
-OKLab, and every semantic token below is a translation of them rather than a
-separate choice:
+Light-first on public pages and docs (`defaultTheme: 'light'`, `forcedTheme: 'light'`), paired with a harmonised deep indigo-slate dark mode in the embedded Forge (`web/`):
 
-| Brand value | OKLab | Becomes |
-|---|---|---|
-| text | `oklab(19.05% -0.013 -0.030)` | the dark page field, and the light-mode ink |
-| background | `oklab(96.89% -0.006 -0.010)` | the dark-mode ink, and the light field |
-| primary | `oklab(39.51% -0.028 -0.100)` | `--patina`, the one interactive accent |
-| secondary | `oklab(73.69% 0.080 0.070)` | `--brass`, the warm counterweight |
-| accent | `oklab(78.14% -0.087 0.150)` | `--lime`, reserved for act-or-notice |
-
-`:root` carries the dark half; `@media (prefers-color-scheme: light)` restores
-the literal palette. Nothing in a component reads the media query, so both
-modes are one system and a section can never be half-converted.
-
-| Token | Dark (default) | Light | Role |
+| Role | Token | Value | Use |
 |---|---|---|---|
-| `--canvas` | `oklab(19.05% -0.013 -0.03)` | `oklab(96.89% -0.006 -0.01)` | page field |
-| `--slab` | `oklab(22.4% -0.013 -0.028)` | `oklab(99.4% -0.003 -0.005)` | cards, capture chrome |
-| `--raised` | `oklab(25.2% -0.012 -0.026)` | `oklab(93.6% -0.008 -0.012)` | hover, inset |
-| `--text-1` | `oklab(96.89% -0.006 -0.01)` | `oklab(19.05% -0.013 -0.03)` | ink |
-| `--text-2` | `oklab(75.5% -0.008 -0.016)` | `oklab(43% -0.012 -0.024)` | muted copy |
-| `--patina` | `oklab(48% -0.055 -0.12)` | `oklab(39.51% -0.028 -0.10)` | accent, saturated bands |
-| `--patina-bright` | `oklab(70% -0.08 -0.15)` | `oklab(50% -0.1 -0.19)` | links and accent ink |
-| `--lime` | `oklab(78.14% -0.087 0.15)` | same | the one loud colour |
-| `--brass` / `--warn` | `oklab(73.69% 0.08 0.07)` | same | pending, stale |
-| `--danger` | `oklch(70% 0.155 25)` | `oklch(55% 0.21 27)` | blocked, failed |
-| `--success` | `oklch(72% 0.14 150)` | `oklch(53% 0.13 152)` | passed |
+| Canvas | `--canvas` | `#FFFFFF` (web `#F9F9FC` light / `#161724` dark) | editorial studio background |
+| Card slab | `--slab` | `#FFFFFF` (web `#1F2133` dark) | flat cards & chrome |
+| Warm border | `--hairline` | `#D2C7BB` | structural dividers & outlines |
+| Primary ink | `--text-1` | `#111827` (dark `#F8FAFC`) | display & body ink |
+| Secondary ink | `--text-2` | `#4B5563` (dark `#CBD5E1`) | muted descriptions |
+| Primary accent | `--signal` / `--patina` | `#4F5FD5` (hover `#3F4EC4`) | primary CTA fills, links |
+| Signal accent | `--patina-bright` / `--signal-bright` | `#8B6EF7` | scanner highlights, focus accents |
+| Live signal beacon | `--lime` | `#C8FF3C` | live status dot / CLI terminal cursor accents |
+| Status | `--success` / `--danger` / `--warn` | `#16A34A` / `#DC2626` / `#D97706` | check pass, blocked merge, stale |
 
-Three tokens exist because a token can only mean one thing:
+### Plate (`#2D2F46`) — deep indigo-slate scanner panels
 
-- `--patina-ink` — light ink for a saturated band, in both modes. The team band
-  and the client band paint their own field, so their ink may not follow the
-  page's polarity.
-- `--inverse-bg` / `--inverse-ink` / `--inverse-accent` — objects that invert
-  against the page: the open question row and the release card. On a dark page
-  they lift one step; on a light page they go fully dark.
-- `--cta-ink` — the closing CTA. On the dark half it is page ink, because
-  `--ink-blue` is a band fill there and would vanish into the wash.
-
-### Plate — the four bands that stay dark in both modes
-
-The fold, the demo loop, the bento and the footer paint their own field
-whatever the device prefers, so their ink may not follow the page's polarity
-either. They all read one ramp, which is why the page has one dark instead of
-four near-blacks, and why the raised and sunken steps are the same distance
-apart in every one of them.
+The hero scanner card, the guided review console, the enforcement bento, the sticky release panel, and the footer render on deep indigo-slate (`#2D2F46`) with stepped inner wells (`#232539` sunken, `#353754` raised):
 
 | Token | Value | Role |
 |---|---|---|
-| `--plate` | `oklch(0.148 0.012 265)` | the field |
-| `--plate-raised` | `oklch(0.196 0.013 265)` | windows, cards on the field |
-| `--plate-sunken` | `oklch(0.142 0.012 265)` | transcripts, gates |
-| `--plate-ink-1/2/3` | `0.97 / 0.75 / 0.64` at the same hue | heading, body, label |
-| `--plate-hairline-soft/–/strong` | white at `5 / 8 / 14%` | rules on the field |
-| `--plate-cobalt` | `oklch(0.78 0.135 258)` | the accent that survives charcoal |
-| `--plate-pass` / `--plate-fail` | `0.8 0.15 150` / `0.76 0.16 27` | state dots, verdicts |
+| `--plate` | `#2D2F46` | scanner surface field |
+| `--plate-raised` | `#353754` | nested cards & telemetry tiles |
+| `--plate-sunken` | `#222437` | CLI transcripts, code diffs & merge gates |
+| `--plate-ink-1/2/3` | `#F8FAFC` / `#CBD5E1` / `#94A3B8` | heading, body, label contrast |
+| `--plate-hairline-soft/–/strong` | white `8%` / `13%` / `rgba(139, 110, 247, 0.34)` | structural & scanner borders |
+| `--plate-cobalt` / `--plate-indigo` | `#8B6EF7` / `#4F5FD5` | telemetry highlights & active rings |
+| `--plate-pass` / `--plate-fail` / `--plate-stale` | `#34D399` / `#FB7185` / `#FBBF24` | semantic status indicators paired with text labels |
 
-Anything that reads a `--plate-*` token is a plate; anything that reads
-`--text-*` follows the device. A section may not mix the two.
+Contrast targets across every section: **>= 4.5:1** for body copy and labels, **>= 3:1** for large display headings. Pure CSS fallback ensures immediate readability when JavaScript or WebGL is unavailable.
 
-Contrast commitments, measured through canvas-resolved computed colours rather
-than by parsing `getComputedStyle` strings: **zero** text roles below 4.5:1 (or
-3:1 at display sizes) in either mode, across every section of the landing page.
-`--patina-bright` and `--lime` are never body copy.
+### Studio Washes (`site/` only)
 
-### Marketing washes (`site/` only)
+| Token | Value | Used by |
+|---|---|---|
+| `--wash-band` | `#F7F7FB` | subtle alternating band & table hover |
+| `--wash-sky` | `#F3F5FD` | guided review canvas & closing CTA field |
+| `--wash-lilac` | `#F4F1FE` | secondary signal highlights |
+| `--wash-cream` | `#FAF7F3` | warm neutral secondary wells aligned with `#D2C7BB` |
 
-The forge never paints a wash; the public pages use five. In dark mode each is
-the same hue at a low lightness, so a pastel panel reads as a lit surface on a
-dark page rather than a hole punched in it.
+## Type — `IBM Plex Mono` + `Instrument Sans`
 
-| Token | Dark | Light | Used by |
-|---|---|---|---|
-| `--wash-band` | `oklab(21.5% -0.01 -0.022)` | `oklab(98% -0.002 -0.004)` | statement band, mock bars |
-| `--wash-sky` | `oklch(0.315 0.045 250)` | `oklch(0.93 0.038 245)` | capture stage, closing CTA |
-| `--wash-lilac` | `oklch(0.335 0.05 300)` | `oklch(0.94 0.042 300)` | band art, checks panel |
-| `--wash-cream` | `oklch(0.325 0.048 60)` | `oklch(0.955 0.022 75)` | diff panel |
-| `--wash-butter-1..4` | `oklch(0.325 0.055 258)` → `oklch(0.256 0.046 258)` | `oklch(0.94 0.045 258)` → `oklch(0.865 0.052 258)` | accordion steps |
-
-The accordion is four steps of the brand indigo in both modes. It used to be
-four steps of the lime accent, which loses its chroma at low lightness and
-turns olive — the one green on a page whose accents are cobalt and lime, and a
-different object in each mode.
-
-A wash is a background, never a text colour. The dark ramp stops at 0.285
-rather than inverting the light one, because body ink on a wash has to clear
-4.5:1 in both modes.
-
-## Type
-
-Mona Sans Variable with both the weight and width axes loaded
-(`@fontsource-variable/mona-sans/standard.css`), so headings can run wider than
-body without a second font. Mono is the system stack; it carries every label,
-SHA, ref and command.
+- **`IBM Plex Mono`** (400, 500, 600, 700): display statements, telemetry HUD headers, ordinals, commit SHAs, lease IDs, refs, and CLI commands (`tabular-nums`).
+- **`Instrument Sans Variable`**: body paragraphs, descriptions, FAQ prose, and UI labels (`web/` & `site/`).
 
 | Token | Spec | Use |
 |---|---|---|
-| `--t-display` | `clamp(2.75rem, 6.4vw, 4.5rem)` / 0.97 / 760 / `-0.035em` / stretch 108% | hero |
-| `--t-statement` | `clamp(2.25rem, 3.4vw, 3.25rem)` / 1.05 / 740 / `-0.03em` | full-bleed band statements |
-| `--t-h2` | `clamp(2rem, 3.9vw, 2.75rem)` / 1.05 / 740 / `-0.03em` | section leads |
-| `--t-h3` | `1.9375rem` / 1.10 / 720 | accordion row titles |
-| `--t-h4` | `1.4375rem` / 1.15 / 700 | panel titles, band heading |
-| `--t-lead` | `clamp(1.0625rem, 1.35vw, 1.3125rem)` / 1.5 / 400 | standfirst |
-| `--t-body` | `1rem` / 1.55 / 400 | prose |
-| `--t-ui` | `0.875rem` / 1.4 / 500 | inline links, controls |
-| `--t-label` | `0.75rem` / 1 / 500 / `0.12–0.18em` uppercase, mono | group labels, pills |
+| `--t-display` | `clamp(2.25rem, 4.9vw, 3.85rem)` / 0.98 / `-0.03em` | hero promise |
+| `--t-statement` | `clamp(2rem, 3.2vw, 3rem)` / 1.05 / `-0.03em` | full-bleed band statements |
+| `--t-h2` | `clamp(1.85rem, 3.4vw, 2.5rem)` / 1.06 / `-0.03em` | section heads |
+| `--t-h3` | `1.5rem` / 1.15 | step / card titles |
+| `--t-h4` | `1.25rem` / 1.2 | secondary headings |
+| `--t-lead` | `clamp(1rem, 1.25vw, 1.1875rem)` / 1.5 | standfirst prose |
+| `--t-body` | `1rem` / 1.55 | prose |
+| `--t-ui` | `0.875rem` / 1.4 / 500 | controls & links |
+| `--t-label` | `0.75rem` / 1 / 500 / uppercase `IBM Plex Mono` | HUD badges, ordinals |
 
 Two steps of heading, no more: a section head on the page is `--t-h2`, and the
 one statement inside a full-bleed band — the loop, the client band, the team,
@@ -184,13 +131,13 @@ wherever two of them meet.
 
 | Token | Value | Surface |
 |---|---|---|
-| `--pill` | `999px` | buttons, tags, dots, the ref probes in the lease record |
-| `--radius-xl` | `1.5rem` | captures, panels, accordion stack, art blocks (`--card-radius`) |
-| `--radius-lg` | `1.125rem` | client tiles (`--tile-radius`) |
-| `--radius-md` | `0.875rem` | review records, code wells (`--mock-radius`) |
-| `--radius-sm` | `0.625rem` | interior chips, step numbers |
-| `--radius-xs` | `0.375rem` | small controls |
-| `--radius-2xs` | `0.25rem` | inline tags |
+| `--pill` | `9999px` | buttons, pills, nav shell, badges |
+| `--radius-xl` | `1.625rem` (26px) | outer Signal Scanner panels, bento cards, accordion stack |
+| `--radius-lg` | `1.5625rem` (25px) | interactive tabs, step controls, client tiles |
+| `--radius-md` | `1.125rem` (18px) | review records, inner modules |
+| `--radius-sm` | `0.75rem` (12px) | code wells, check cards |
+| `--radius-xs` | `0.5rem` (8px) | compact controls |
+| `--radius-2xs` | `0.25rem` (4px) | inline tags |
 
 No rule in `landing.css` writes a radius literal: it names a step, so a new
 surface lands on the scale instead of beside it.

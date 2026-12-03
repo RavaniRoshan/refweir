@@ -297,7 +297,7 @@ export default function Home() {
               every PR before anything reaches main.
             </p>
             <div className="rw-cta__actions">
-              <Link href="/docs/getting-started/" className="rw-pill rw-pill--lime">
+              <Link href="/docs/getting-started/" className="rw-pill rw-pill--primary">
                 Try Refweir locally
                 <IconArrowRight className="rw-pill__arrow" />
               </Link>

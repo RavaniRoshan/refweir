@@ -103,3 +103,41 @@ test('built out/index.html matches configured basePath without unprefixed doc li
   const { failures: issues } = findHtmlLinkIssues(html, '/index.html', activeBase, () => true);
   assert.deepEqual(issues, []);
 });
+
+test('site and web share Signal Scanner palette (#4F5FD5/#8B6EF7/#2D2F46) and self-hosted fonts', () => {
+  const layoutSrc = readFileSync(join(siteRoot, 'app', 'layout.tsx'), 'utf8');
+  const globalCss = readFileSync(join(siteRoot, 'app', 'global.css'), 'utf8');
+  const webTokensCss = readFileSync(resolve(siteRoot, '..', 'web', 'src', 'styles', 'tokens.css'), 'utf8');
+
+  assert.match(layoutSrc, /@fontsource-variable\/instrument-sans/);
+  assert.match(layoutSrc, /@fontsource\/ibm-plex-mono/);
+  assert.doesNotMatch(globalCss, /fonts\.googleapis\.com/);
+
+  for (const needle of ['#4f5fd5', '#8b6ef7', '#111827']) {
+    assert.ok(globalCss.toLowerCase().includes(needle), `site/app/global.css missing ${needle}`);
+    assert.ok(webTokensCss.toLowerCase().includes(needle), `web/src/styles/tokens.css missing ${needle}`);
+  }
+  assert.ok(globalCss.toLowerCase().includes('#2d2f46'), 'site/app/global.css missing #2d2f46 plate');
+  assert.ok(globalCss.toLowerCase().includes('#d2c7bb'), 'site/app/global.css missing #d2c7bb border');
+  assert.match(globalCss, /'Instrument Sans Variable'/);
+  assert.match(globalCss, /'IBM Plex Mono'/);
+  assert.match(webTokensCss, /"Instrument Sans Variable"/);
+  assert.match(webTokensCss, /"IBM Plex Mono"/);
+});
+
+test('Hero uses SignalDitherField and preserves PR #41 copy, CTAs, and Demo data label', () => {
+  const heroSrc = readFileSync(join(siteRoot, 'components', 'marketing', 'hero.tsx'), 'utf8');
+  const ditherPath = join(siteRoot, 'components', 'marketing', 'signal-dither-field.tsx');
+  assert.ok(existsSync(ditherPath), 'signal-dither-field.tsx must exist');
+
+  const ditherSrc = readFileSync(ditherPath, 'utf8');
+  assert.match(ditherSrc, /prefers-reduced-motion: reduce/);
+  assert.match(heroSrc, /SignalDitherField/);
+  assert.doesNotMatch(heroSrc, /chromatic-drift/);
+  assert.match(heroSrc, /Give agents/);
+  assert.match(heroSrc, /a branch\./);
+  assert.match(heroSrc, /Keep the merge\./);
+  assert.match(heroSrc, /href="\/docs\/getting-started\/"/);
+  assert.match(heroSrc, /href="#blocked-merge"/);
+  assert.match(heroSrc, /Demo data/);
+});
