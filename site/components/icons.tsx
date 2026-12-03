@@ -114,6 +114,24 @@ export function IconMoon(props: IconProps) {
   );
 }
 
+export function IconChevron(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M6 9.5l6 6 6-6" />
+    </svg>
+  );
+}
+
+export function IconDoc(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M6 3.5h7.5L19 9v11.5H6Z" />
+      <path d="M13.5 3.5V9H19" />
+      <path d="M9 13h7M9 16.5h4.5" />
+    </svg>
+  );
+}
+
 export function IconGitHub(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>

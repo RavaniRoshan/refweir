@@ -79,6 +79,10 @@
   --tile-radius: var(--radius-lg);
   --mock-radius: var(--radius-md);
   --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--patina-bright);
+  /* Hover panels and sheets lift off the plate with shade, not with a glow:
+     in dark mode a light halo reads as fog, so the shadow stays black in both
+     themes and only its weight changes. */
+  --shadow-panel: 0 24px 56px -24px oklch(0 0 0 / 0.55);
 
   /* ── Rhythm ─────────────────────────────────────────────────────────
      One vertical measure for the whole page. Every band opens and closes on
@@ -144,6 +148,9 @@
   --card-radius: var(--radius-xl);
   --shell: 82rem;
   --gutter: 1.5rem;
+  /* The navigation bar's height. Shared with the mobile sheet, which is
+     portalled to the body and so cannot inherit it from the bar itself. */
+  --bar-h: 3.75rem;
 
   --t-display: clamp(2.75rem, 6.4vw, 4.5rem);
   --t-statement: clamp(2.25rem, 3.4vw, 3.25rem);
@@ -240,6 +247,7 @@
     --inverse-bg: var(--text-1);
     --inverse-ink: var(--slab);
     --inverse-accent: var(--patina-bright);
+    --shadow-panel: 0 24px 56px -24px oklch(0 0 0 / 0.18);
   }
 }
 

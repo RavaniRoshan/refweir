@@ -191,13 +191,21 @@ own compact rhythm.
 
 ## Public page grammar
 
-Chrome is one floating ink capsule rather than a full-width band: `--pill`
-radius, 3.5rem tall, inset 0.75rem from the top, capped at 64rem, white ink on
-`--text-1` at 94% with an 18px blur so the page reads faintly behind it. The
-sticky track around it is transparent and only reserves space, so nothing is
-severed from the page and there is no hairline to scroll away. Below 62rem the
-same capsule keeps brand and disclosure; its panel is an opaque ink card that
-hangs under the capsule instead of covering the full width.
+Chrome is a bar attached to the top edge, not a floating capsule. It is
+`var(--bar-h)` (3.75rem) tall, sticky at `top: 0`, and its inner track is the
+same `--shell` + `--gutter` measure as every section, so the wordmark starts on
+the identical left edge as the headings below it — the old capsule was capped
+at 64rem, which left the chrome 57px inside the page at desktop widths. At rest
+the bar has no surface and no border, so the fold is uninterrupted; after 8px
+of travel it takes `--slab` at 86% with a 16px blur and a `--hairline` under it,
+and the page scrolls beneath that plate rather than under a lid. Two menus
+(Workflow, Docs) open under their triggers on hover or on click, as a
+`--raised` card with `--radius-xl`, `--shadow-panel` and a two-column grid of
+inset `--canvas` tiles; every destination in them is a section of this page or
+a docs route that exists. Below 62rem the same bar keeps brand and a hairline
+toggle, and the sheet is portalled to `<body>` — `position: fixed` inside the
+bar would be trapped by its own `backdrop-filter` — with a scroll lock, Escape
+to close and focus returned to the toggle.
 
 Order is fixed unless a reader would notice the change:
 
@@ -205,7 +213,7 @@ Order is fixed unless a reader would notice the change:
    grid-chrome canvas behind a display headline that breaks over three lines,
    and one lime pill under it. The CLI ships a centred frame with its own nav
    bar and Michroma display type; the site keeps the composition and drops the
-   rest — the capsule header already owns navigation, the display type is the
+   rest — the site bar already owns navigation, the display type is the
    site's own sans at 760 weight, and the drifting grid is filtered to
    monochrome so the lime CTA is the only colour on the fold. The plate stays
    dark in both modes — its frame is a vendored black, so its ink is literal
