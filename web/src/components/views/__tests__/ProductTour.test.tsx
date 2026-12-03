@@ -108,4 +108,18 @@ describe('ProductTour Component - 3-Step First-Run Checklist', () => {
 
     expect(container.textContent).not.toMatch(/sovereign/i)
   })
+
+  it('dismisses on Escape key and uses valid executable CLI commands', () => {
+    const onClose = vi.fn()
+    const { container } = render(<ProductTour isOpen={true} onClose={onClose} />)
+
+    expect(container.textContent).not.toContain('refweir auth token create')
+    fireEvent.click(screen.getByRole('button', { name: /next/i }))
+    fireEvent.click(screen.getByRole('button', { name: /next/i }))
+    expect(container.textContent).not.toContain('./scripts/seed.sh')
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(localStorage.getItem('refweir_onboarding_tour_completed')).toBe('true')
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
 })

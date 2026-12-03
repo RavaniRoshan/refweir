@@ -2,10 +2,12 @@ package auth
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"refweir.dev/internal/store"
 )
@@ -113,5 +115,170 @@ func TestWebAuthLifecycle(t *testing.T) {
 
 	if logoutRec.Code != http.StatusNoContent {
 		t.Fatalf("logout status = %d", logoutRec.Code)
+	}
+}
+
+func TestSessionHandler_AcceptsAPIKeyBearer(t *testing.T) {
+	db, err := store.Open(":memory:")
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	defer db.Close()
+
+	ctx := context.Background()
+	if err := db.CreateUserWithPassword(ctx, store.User{
+		ID:     "usr-sess-key",
+		Email:  "alice@refweir.dev",
+		Login:  "alice",
+		Name:   "Alice",
+		Role:   "admin",
+		Status: "active",
+	}); err != nil {
+		t.Fatalf("CreateUserWithPassword: %v", err)
+	}
+
+	rawKey, prefix, hash, err := GenerateAPIKey()
+	if err != nil {
+		t.Fatalf("GenerateAPIKey: %v", err)
+	}
+	if err := db.CreateAPIKey(ctx, store.APIKey{
+		ID:        "key-sess-1",
+		UserID:    "usr-sess-key",
+		KeyHash:   hash,
+		KeyPrefix: prefix,
+		Name:      "cli-key",
+		Scopes:    "*",
+		CreatedAt: time.Now().UTC().Format(time.RFC3339Nano),
+	}); err != nil {
+		t.Fatalf("CreateAPIKey: %v", err)
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/auth/session", nil)
+	req.Header.Set("Authorization", "Bearer "+rawKey)
+	rec := httptest.NewRecorder()
+	SessionHandler(db).ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("SessionHandler(Bearer API key) = %d (%s), want 200", rec.Code, rec.Body.String())
+	}
+
+	var resp struct {
+		Authenticated bool           `json:"authenticated"`
+		User          UserProfileDTO `json:"user"`
+	}
+	if err := json.NewDecoder(rec.Body).Decode(&resp); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if !resp.Authenticated || resp.User.Login != "alice" {
+		t.Fatalf("unexpected session response: %+v", resp)
+	}
+
+	// Revoked API key must be rejected.
+	if err := db.RevokeAPIKey(ctx, "key-sess-1"); err != nil {
+		t.Fatalf("RevokeAPIKey: %v", err)
+	}
+	revReq := httptest.NewRequest(http.MethodGet, "/api/v1/auth/session", nil)
+	revReq.Header.Set("Authorization", "Bearer "+rawKey)
+	revRec := httptest.NewRecorder()
+	SessionHandler(db).ServeHTTP(revRec, revReq)
+	if revRec.Code != http.StatusUnauthorized {
+		t.Fatalf("SessionHandler(revoked key) = %d, want 401", revRec.Code)
+	}
+}
+
+func TestTokenLoginHandler(t *testing.T) {
+	db, err := store.Open(":memory:")
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	defer db.Close()
+
+	ctx := context.Background()
+	if err := db.CreateUserWithPassword(ctx, store.User{
+		ID:     "usr-tok-login",
+		Email:  "bob@refweir.dev",
+		Login:  "bob",
+		Name:   "Bob",
+		Role:   "admin",
+		Status: "active",
+	}); err != nil {
+		t.Fatalf("CreateUserWithPassword: %v", err)
+	}
+
+	rawKey, prefix, hash, err := GenerateAPIKey()
+	if err != nil {
+		t.Fatalf("GenerateAPIKey: %v", err)
+	}
+	if err := db.CreateAPIKey(ctx, store.APIKey{
+		ID:        "key-login-1",
+		UserID:    "usr-tok-login",
+		KeyHash:   hash,
+		KeyPrefix: prefix,
+		Name:      "bootstrap",
+		Scopes:    "*",
+		CreatedAt: time.Now().UTC().Format(time.RFC3339Nano),
+	}); err != nil {
+		t.Fatalf("CreateAPIKey: %v", err)
+	}
+
+	// Valid token login creates a web session cookie + CSRF token.
+	body, _ := json.Marshal(map[string]string{"token": rawKey})
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/token-login", bytes.NewReader(body))
+	rec := httptest.NewRecorder()
+	TokenLoginHandler(db).ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("TokenLoginHandler valid = %d (%s), want 200", rec.Code, rec.Body.String())
+	}
+
+	var loginResp struct {
+		User         UserProfileDTO `json:"user"`
+		SessionToken string         `json:"sessionToken"`
+		CSRFToken    string         `json:"csrfToken"`
+	}
+	if err := json.NewDecoder(rec.Body).Decode(&loginResp); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if loginResp.User.Login != "bob" || loginResp.SessionToken == "" || loginResp.CSRFToken == "" {
+		t.Fatalf("incomplete token-login response: %+v", loginResp)
+	}
+
+	var sessionCookie *http.Cookie
+	for _, c := range rec.Result().Cookies() {
+		if c.Name == SessionCookieName && c.Value != "" {
+			sessionCookie = c
+			break
+		}
+	}
+	if sessionCookie == nil {
+		t.Fatal("expected Set-Cookie for session after token-login")
+	}
+
+	// Cookie returned by token-login authenticates SessionHandler.
+	sessReq := httptest.NewRequest(http.MethodGet, "/api/v1/auth/session", nil)
+	sessReq.AddCookie(sessionCookie)
+	sessRec := httptest.NewRecorder()
+	SessionHandler(db).ServeHTTP(sessRec, sessReq)
+	if sessRec.Code != http.StatusOK {
+		t.Fatalf("SessionHandler(cookie from token-login) = %d, want 200", sessRec.Code)
+	}
+
+	// Invalid token must return 401.
+	badReq := httptest.NewRequest(http.MethodPost, "/api/v1/auth/token-login", bytes.NewBufferString(`{"token":"key_invalid"}`))
+	badRec := httptest.NewRecorder()
+	TokenLoginHandler(db).ServeHTTP(badRec, badReq)
+	if badRec.Code != http.StatusUnauthorized {
+		t.Fatalf("TokenLoginHandler invalid = %d, want 401", badRec.Code)
+	}
+
+	// Revoked key must also return 401.
+	if err := db.RevokeAPIKey(ctx, "key-login-1"); err != nil {
+		t.Fatalf("RevokeAPIKey: %v", err)
+	}
+	revReq := httptest.NewRequest(http.MethodPost, "/api/v1/auth/token-login", bytes.NewReader(body))
+	revRec := httptest.NewRecorder()
+	TokenLoginHandler(db).ServeHTTP(revRec, revReq)
+	if revRec.Code != http.StatusUnauthorized {
+		t.Fatalf("TokenLoginHandler revoked = %d, want 401", revRec.Code)
 	}
 }

@@ -32,13 +32,8 @@ func main() {
 		return
 	}
 
-	cfg, err := config.Load()
-	if err != nil {
-		log.Fatalf("config: %v", err)
-	}
-	cfg.Version = version
-
-	// Check for CLI subcommands
+	// Check for hook subprocess BEFORE config.Load() so running inside bare repo
+	// directories never side-effect creates ./data/jwt_secret.
 	if len(os.Args) > 1 && os.Args[1] == "hook" {
 		if len(os.Args) > 2 && os.Args[2] == "pre-receive" {
 			closeAudit := openHookAudit()
@@ -57,7 +52,11 @@ func main() {
 		fs := flag.NewFlagSet("bootstrap", flag.ExitOnError)
 		email := fs.String("email", "", "Admin user email address (required)")
 		namespace := fs.String("namespace", "", "Initial admin namespace slug (required)")
-		dataDir := fs.String("data-dir", cfg.DataDir, "Path to refweir.dev data directory")
+		defaultDir := os.Getenv("REFWEIR_DATA_DIR")
+		if defaultDir == "" {
+			defaultDir = "data"
+		}
+		dataDir := fs.String("data-dir", defaultDir, "Path to refweir.dev data directory")
 		if err := fs.Parse(os.Args[2:]); err != nil {
 			log.Fatalf("bootstrap: %v", err)
 		}
@@ -67,8 +66,19 @@ func main() {
 			os.Exit(1)
 		}
 
+		absDir := *dataDir
+		if *dataDir != "" && *dataDir != ":memory:" {
+			if abs, err := filepath.Abs(*dataDir); err == nil {
+				absDir = abs
+			}
+		}
+
 		if os.Getenv("REFWEIR_TELEMETRY_OPT_IN") == "" {
-			if info, err := os.Stdin.Stat(); err == nil && info.Mode()&os.ModeCharDevice != 0 {
+			inInfo, inErr := os.Stdin.Stat()
+			outInfo, outErr := os.Stdout.Stat()
+			if inErr == nil && outErr == nil &&
+				inInfo.Mode()&os.ModeCharDevice != 0 &&
+				outInfo.Mode()&os.ModeCharDevice != 0 {
 				fmt.Print("Send an anonymous activation metric? [y/N] ")
 				answer, _ := bufio.NewReader(os.Stdin).ReadString('\n')
 				choice := "0"
@@ -76,12 +86,16 @@ func main() {
 				case "y", "yes":
 					choice = "1"
 				}
-				_ = os.MkdirAll(*dataDir, 0o700)
-				_ = os.WriteFile(filepath.Join(*dataDir, "telemetry_opt_in"), []byte(choice), 0o600)
+				_ = os.MkdirAll(absDir, 0o700)
+				_ = os.WriteFile(filepath.Join(absDir, "telemetry_opt_in"), []byte(choice), 0o600)
 			}
 		}
 
-		cfg.DataDir = *dataDir
+		cfg, err := config.LoadWithDataDir(absDir)
+		if err != nil {
+			log.Fatalf("config: %v", err)
+		}
+		cfg.Version = version
 		res, err := app.Bootstrap(context.Background(), cfg, *email, *namespace)
 		if err != nil {
 			log.Fatalf("bootstrap failed: %v", err)
@@ -92,9 +106,15 @@ func main() {
 		fmt.Printf("User:       %s (id: %s)\n", res.User.Email, res.User.ID)
 		fmt.Printf("Namespace:  %s (id: %s)\n", res.Namespace.Slug, res.Namespace.ID)
 		fmt.Printf("Repository: %s\n", res.Repo.FullName)
+		fmt.Printf("Clone URL:  %s\n", res.Repo.CloneURL)
 		fmt.Printf("API Key:    %s\n", res.RawKey)
 		fmt.Println("--------------------------------------------------------------------------------")
 		fmt.Println("IMPORTANT: Store this API key securely. It will not be shown again.")
+		fmt.Println()
+		fmt.Println("Next steps:")
+		fmt.Printf("  1. Start server:  REFWEIR_DATA_DIR=%q refweird\n", cfg.DataDir)
+		fmt.Printf("  2. Web UI login:  Open %s -> Sign In -> API Key / Token (%s)\n", cfg.PublicURL, res.RawKey)
+		fmt.Printf("  3. Configure CLI: export REFWEIR_ENDPOINT=%q REFWEIR_TOKEN=%q\n", cfg.PublicURL, res.RawKey)
 		fmt.Println()
 		fmt.Println("=== Agent Configuration Snippets ===")
 		fmt.Println()
@@ -145,6 +165,18 @@ func main() {
 		return
 	}
 
+	cfg, err := config.Load()
+	if err != nil {
+		log.Fatalf("config: %v", err)
+	}
+	cfg.Version = version
+	if cfg.DataDir != "" && cfg.DataDir != ":memory:" {
+		if absDataDir, absErr := filepath.Abs(cfg.DataDir); absErr == nil {
+			cfg.DataDir = absDataDir
+			_ = os.Setenv("REFWEIR_DATA_DIR", absDataDir)
+		}
+	}
+
 	// Durable audit trail: append every event to a JSON-lines file alongside the
 	// database. The in-memory ring buffer remains available to the admin API.
 	// Set REFWEIR_AUDIT_LOG to a path to override, or "off" to disable the file.
@@ -153,6 +185,9 @@ func main() {
 		auditPath = filepath.Join(cfg.DataDir, "audit.log")
 	}
 	if auditPath != "off" {
+		if absAudit, absErr := filepath.Abs(auditPath); absErr == nil {
+			auditPath = absAudit
+		}
 		auditDir := filepath.Clean(filepath.Dir(auditPath))
 		// #nosec G703 -- operator configured audit directory
 		if mkErr := os.MkdirAll(auditDir, 0o700); mkErr != nil {

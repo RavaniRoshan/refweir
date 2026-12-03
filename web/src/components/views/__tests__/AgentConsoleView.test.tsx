@@ -41,6 +41,7 @@ vi.mock('@/lib/api', async () => {
 describe('AgentConsoleView Component', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.mocked(api.isDemoModeActive).mockReturnValue(false)
   })
 
   it('renders hero title and tabs', async () => {
@@ -62,7 +63,7 @@ describe('AgentConsoleView Component', () => {
     })
 
     expect(screen.getByText('list_pull_requests')).toBeInTheDocument()
-    expect(screen.getByText('24ms')).toBeInTheDocument()
+    expect(screen.getAllByText('24ms').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText('Fetched 3 open pull requests')).toBeInTheDocument()
   })
 
@@ -165,7 +166,8 @@ describe('AgentConsoleView Component', () => {
     })
   })
 
-  it('filters capability leases table by search and status filter', async () => {
+  it('filters capability leases table by search and status filter in demo mode', async () => {
+    vi.mocked(api.isDemoModeActive).mockReturnValue(true)
     render(<AgentConsoleView />)
 
     const leasesTab = screen.getByText('Capability Leases')
@@ -179,6 +181,50 @@ describe('AgentConsoleView Component', () => {
 
     expect(screen.getByText('agent:security-reviewer-bot')).toBeInTheDocument()
     expect(screen.queryByText('agent:refweir-autonomous-worker')).not.toBeInTheDocument()
+  })
+
+  it('starts with 0 mock leases and honest empty KPIs in live idle mode, uses active repo prop, and reports lease errors without alert()', async () => {
+    vi.mocked(api.getAgentActivities).mockResolvedValueOnce([])
+    vi.mocked(api.issueAgentLease).mockRejectedValueOnce(new Error('401 Unauthorized'))
+    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {})
+
+    render(
+      <AgentConsoleView
+        repo={{
+          ownerSlug: 'acme',
+          name: 'demo',
+          description: '',
+          defaultBranch: 'main',
+          isPrivate: false,
+          starsCount: 0,
+          forksCount: 0,
+          updatedAt: 'Now',
+          cloneUrlHttp: 'http://127.0.0.1:8080/acme/demo.git',
+          cloneUrlSsh: 'git@127.0.0.1:2222/acme/demo.git',
+        }}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.queryByText('refweir-agent')).not.toBeInTheDocument()
+    })
+
+    // No fabricated 100% / ~12ms / Active Fleet 1 on zero activities
+    expect(screen.queryByText('~12ms')).not.toBeInTheDocument()
+    expect(screen.queryByText('100%')).not.toBeInTheDocument()
+    expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(2)
+
+    // Capability Leases starts empty (0) and defaults target repo to acme/demo
+    fireEvent.click(screen.getByText('Capability Leases'))
+    expect(screen.queryByText('agent:refweir-autonomous-worker')).not.toBeInTheDocument()
+    expect(screen.getByDisplayValue('acme/demo')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /sign & issue capability lease/i }))
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(/401 Unauthorized/i)
+    })
+    expect(alertSpy).not.toHaveBeenCalled()
+    alertSpy.mockRestore()
   })
 
   it('switches to Workflow Topology tab and displays interactive containment graph', async () => {

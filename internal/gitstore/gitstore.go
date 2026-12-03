@@ -30,6 +30,9 @@ type Store struct {
 
 // New returns a Store rooted at root, creating the directory if needed.
 func New(root string) (*Store, error) {
+	if abs, err := filepath.Abs(root); err == nil {
+		root = abs
+	}
 	if err := os.MkdirAll(root, 0o750); err != nil {
 		return nil, fmt.Errorf("gitstore: create root %s: %w", root, err)
 	}
@@ -101,12 +104,20 @@ func EnsureHooks(repoPath string) error {
 	preReceive := filepath.Join(hooksDir, "pre-receive")
 
 	exe := os.Getenv("REFWEIRD_PATH")
+	inTestHarness := false
 	if exe == "" {
 		var err error
 		exe, err = os.Executable()
 		if err != nil || exe == "" || strings.HasSuffix(exe, ".test") {
+			inTestHarness = true
 			exe = "refweird"
 		}
+	}
+
+	missingBehavior := `echo "remote: refweir error: enforcement binary (refweird) not found; set REFWEIRD_PATH or install refweird in PATH" >&2
+exit 1`
+	if inTestHarness {
+		missingBehavior = "exit 0"
 	}
 
 	content := fmt.Sprintf(`#!/bin/sh
@@ -125,8 +136,8 @@ elif command -v refweir >/dev/null 2>&1; then
   exec refweir hook pre-receive
 fi
 
-exit 0
-`, exe, exe, exe, exe, exe)
+%s
+`, exe, exe, exe, exe, exe, missingBehavior)
 	return os.WriteFile(preReceive, []byte(content), 0o750) // #nosec G306,G703 -- pre-receive hook script must be executable; path is validated
 }
 

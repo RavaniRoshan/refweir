@@ -80,4 +80,16 @@ describe('Canonical Refweir PR MergeBox Component', () => {
     expect(screen.getByRole('button', { name: /disable auto-merge/i })).toBeInTheDocument()
     expect(screen.getByText(/auto-merge is enabled/i)).toBeInTheDocument()
   })
+
+  it('syncs commitTitle and commitMessage when defaultTitle/defaultMessage props change', () => {
+    const { rerender } = render(
+      <MergeBox onMerge={() => {}} defaultTitle="First PR (#1)" defaultMessage="Msg 1" />
+    )
+    rerender(
+      <MergeBox onMerge={() => {}} defaultTitle="Second PR (#2)" defaultMessage="Msg 2" />
+    )
+    fireEvent.click(screen.getByRole('button', { name: /create a merge commit/i }))
+    expect(screen.getByDisplayValue('Second PR (#2)')).toBeInTheDocument()
+    expect(screen.getByDisplayValue('Msg 2')).toBeInTheDocument()
+  })
 })

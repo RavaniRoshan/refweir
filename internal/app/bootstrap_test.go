@@ -33,6 +33,9 @@ func TestBootstrap(t *testing.T) {
 	if res.User.Email != "admin@refweir.dev" {
 		t.Errorf("User email = %q, want %q", res.User.Email, "admin@refweir.dev")
 	}
+	if res.User.Login != "acme" {
+		t.Errorf("User login = %q, want %q", res.User.Login, "acme")
+	}
 	if res.Namespace.Slug != "acme" {
 		t.Errorf("Namespace slug = %q, want %q", res.Namespace.Slug, "acme")
 	}
@@ -73,5 +76,23 @@ func TestBootstrapValidation(t *testing.T) {
 	}
 	if _, err := app.Bootstrap(ctx, cfg, "admin@refweir.dev", ""); err == nil {
 		t.Error("Bootstrap with empty namespace succeeded, want error")
+	}
+}
+
+func TestBootstrapCloneURLIncludesScheme(t *testing.T) {
+	tmpDir := t.TempDir()
+	cfg := config.Config{
+		DataDir:    tmpDir,
+		ListenAddr: "127.0.0.1:0",
+		PublicURL:  "http://127.0.0.1:8080",
+		GitURL:     "127.0.0.1:8080",
+		JWTSecret:  "test-secret-key-32-bytes-long!",
+	}
+	res, err := app.Bootstrap(context.Background(), cfg, "admin@refweir.dev", "acme")
+	if err != nil {
+		t.Fatalf("Bootstrap failed: %v", err)
+	}
+	if !strings.HasPrefix(res.Repo.CloneURL, "http://") {
+		t.Errorf("Repo.CloneURL = %q, want http:// scheme prefix", res.Repo.CloneURL)
 	}
 }

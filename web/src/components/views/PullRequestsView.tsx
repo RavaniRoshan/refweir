@@ -19,7 +19,6 @@ import {
   Lock,
   Tag,
   Users,
-  ChevronDown,
   Search,
   CheckCheck,
   X,
@@ -28,6 +27,7 @@ import confetti from 'canvas-confetti'
 import { Button } from '@/components/ui/Button'
 import { Box, BoxHeader, BoxBody, BoxRow, BoxFooter } from '@/components/ui/Card'
 import { Badge, StateLabel } from '@/components/ui/Badge'
+import { Markdown } from '@/components/ui/Markdown'
 import { LivingAvatar } from '@/components/ui/LivingAvatar'
 import { MergeBox } from '@/components/ui/MergeBox'
 import { CreatePullRequestModal } from '@/components/modals/CreatePullRequestModal'
@@ -36,11 +36,14 @@ import {
   type PullRequest,
   type RepoInfo,
   type AgentReviewResult,
+  type RulesetRecord,
   addPullRequestComment,
   getPullRequestComments,
   getAutoMergeStatus,
   setAutoMerge,
   triggerAgentReview,
+  fetchRulesets,
+  checkActiveSession,
   isDemoModeActive,
   samplePullRequests,
 } from '@/lib/api'
@@ -89,6 +92,27 @@ export const PullRequestsView: React.FC<PullRequestsViewProps> = ({
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [autoMergeEnabled, setAutoMergeEnabled] = useState(false)
   const [autoMergeMethod, setAutoMergeMethod] = useState<'merge' | 'squash' | 'rebase'>('squash')
+  const [authorFilter, setAuthorFilter] = useState<string>('all')
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'comments'>('newest')
+  const [rulesets, setRulesets] = useState<RulesetRecord[]>([])
+  const [operatorName, setOperatorName] = useState<string>('Current Operator')
+
+  useEffect(() => {
+    let active = true
+    fetchRulesets(owner, repoName).then((data) => {
+      if (active) setRulesets(data || [])
+    }).catch(() => {
+      if (active) setRulesets([])
+    })
+    checkActiveSession().then((sess) => {
+      if (active && sess.authenticated && sess.user) {
+        setOperatorName(sess.user.name || sess.user.login || 'Current Operator')
+      }
+    }).catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [owner, repoName])
 
   useEffect(() => {
     if (prsData) {
@@ -104,8 +128,8 @@ export const PullRequestsView: React.FC<PullRequestsViewProps> = ({
           }
         } else if (!p.get('filter')) {
           const hasOpen = prsData.some((p) => p.state === 'open')
-          const hasMerged = prsData.some((p) => p.state === 'merged')
-          if (!hasOpen && hasMerged) {
+          const hasClosed = prsData.some((p) => p.state === 'merged' || p.state === 'closed')
+          if (!hasOpen && hasClosed) {
             setActiveFilter('merged')
           }
         }
@@ -187,20 +211,28 @@ export const PullRequestsView: React.FC<PullRequestsViewProps> = ({
   }, [selectedPr?.number, owner, repoName])
 
   const openPrsCount = prs.filter((p) => p.state === 'open').length
-  const mergedPrsCount = prs.filter((p) => p.state === 'merged').length
+  const closedPrsCount = prs.filter((p) => p.state === 'merged' || p.state === 'closed').length
+  const authorOptions = Array.from(new Set(prs.map((p) => getAuthorName(p.author))))
 
-  const filteredPrs = prs.filter((pr) => {
-    if (activeFilter === 'open' && pr.state !== 'open') return false
-    if (activeFilter === 'merged' && pr.state !== 'merged') return false
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase()
-      const matchesTitle = pr.title.toLowerCase().includes(q)
-      const matchesAuthor = getAuthorName(pr.author).toLowerCase().includes(q)
-      const matchesNumber = pr.number.toString().includes(q)
-      return matchesTitle || matchesAuthor || matchesNumber
-    }
-    return true
-  })
+  const filteredPrs = prs
+    .filter((pr) => {
+      if (activeFilter === 'open' && pr.state !== 'open') return false
+      if (activeFilter === 'merged' && pr.state !== 'merged' && pr.state !== 'closed') return false
+      if (authorFilter !== 'all' && getAuthorName(pr.author) !== authorFilter) return false
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase()
+        const matchesTitle = pr.title.toLowerCase().includes(q)
+        const matchesAuthor = getAuthorName(pr.author).toLowerCase().includes(q)
+        const matchesNumber = pr.number.toString().includes(q)
+        return matchesTitle || matchesAuthor || matchesNumber
+      }
+      return true
+    })
+    .sort((a, b) => {
+      if (sortOrder === 'oldest') return a.number - b.number
+      if (sortOrder === 'comments') return (b.comments?.length || 0) - (a.comments?.length || 0)
+      return b.number - a.number
+    })
 
   const handleMergePr = async (method: 'merge' | 'squash' | 'rebase') => {
     if (!selectedPr) return
@@ -222,7 +254,7 @@ export const PullRequestsView: React.FC<PullRequestsViewProps> = ({
 
       const mergeComment = {
         id: `c-merge-${Date.now()}`,
-        author: 'Roshan Ravani',
+        author: operatorName,
         isAgent: false,
         createdAt: 'Just now',
         body: `Merged pull request #${prNumber} via ${method.toUpperCase()} merge. Ruleset branch protection and cryptographic checks verified.`,
@@ -384,8 +416,8 @@ git push origin feature/agent-capabilities`
 
               {/* State Badge and Branch Description */}
               <div className="flex items-center gap-2 text-xs flex-wrap">
-                <StateLabel state={selectedPr.state === 'merged' ? 'merged' : 'open'}>
-                  {selectedPr.state === 'merged' ? 'Merged' : 'Open'}
+                <StateLabel state={selectedPr.state === 'merged' ? 'merged' : selectedPr.state === 'closed' ? 'closed' : 'open'}>
+                  {selectedPr.state === 'merged' ? 'Merged' : selectedPr.state === 'closed' ? 'Closed' : 'Open'}
                 </StateLabel>
 
                 <span className="text-muted-foreground">
@@ -508,9 +540,12 @@ git push origin feature/agent-capabilities`
                         </Badge>
                       </BoxHeader>
                       <BoxBody className="p-4 text-xs sm:text-sm text-foreground leading-relaxed">
-                        <p>
-                          Proposes branch updates to incorporate verified capabilities and enterprise ruleset requirements into <code className="font-mono text-xs bg-secondary px-1 py-0.5 rounded">{selectedPr.baseRef}</code>.
-                        </p>
+                        <Markdown
+                          content={
+                            selectedPr.body?.trim() ||
+                            `Proposes merging branch \`${selectedPr.headRef}\` into \`${selectedPr.baseRef}\`.`
+                          }
+                        />
                       </BoxBody>
                     </Box>
 
@@ -705,22 +740,33 @@ git push origin feature/agent-capabilities`
                       </div>
                     </BoxHeader>
                     <BoxBody className="p-0 divide-y divide-border">
-                      {(selectedPr.checks || []).map((chk) => (
-                        <div key={chk.id} className="flex items-center justify-between p-3.5 text-xs">
-                          <div className="flex items-center gap-3">
-                            <CheckCircle2 className="w-4 h-4 text-success" />
-                            <div>
-                              <div className="font-semibold text-foreground">{chk.name}</div>
-                              <div className="text-muted-foreground text-[11px]">
-                                Completed in {chk.duration} • Enterprise CI Agent
+                      {(selectedPr.checks || []).length === 0 ? (
+                        <div className="p-4 text-xs text-muted-foreground">No check runs reported for this pull request yet.</div>
+                      ) : (
+                        (selectedPr.checks || []).map((chk) => {
+                          const isFailed = chk.conclusion === 'failure' || chk.conclusion === 'action_required'
+                          return (
+                            <div key={chk.id} className="flex items-center justify-between p-3.5 text-xs">
+                              <div className="flex items-center gap-3">
+                                {isFailed ? (
+                                  <AlertCircle className="w-4 h-4 text-destructive" />
+                                ) : (
+                                  <CheckCircle2 className="w-4 h-4 text-success" />
+                                )}
+                                <div>
+                                  <div className="font-semibold text-foreground">{chk.name}</div>
+                                  <div className="text-muted-foreground text-[11px]">
+                                    {isFailed ? `Failed (${chk.conclusion})` : `Completed in ${chk.duration}`} • CI & Policy Gate
+                                  </div>
+                                </div>
                               </div>
+                              <Badge variant={isFailed ? 'closed' : 'success'} className="text-[10px]">
+                                {isFailed ? 'Failed' : 'Passed'}
+                              </Badge>
                             </div>
-                          </div>
-                          <Badge variant="success" className="text-[10px]">
-                            Passed
-                          </Badge>
-                        </div>
-                      ))}
+                          )
+                        })
+                      )}
                     </BoxBody>
                   </Box>
                 )}
@@ -829,18 +875,43 @@ git push origin feature/agent-capabilities`
                     <Lock className="w-3.5 h-3.5 text-muted-foreground" />
                   </BoxHeader>
                   <BoxBody className="p-3 space-y-2 text-xs">
-                    <div className="flex items-center justify-between text-muted-foreground">
-                      <span>Require linear history</span>
-                      <Check className="w-3.5 h-3.5 text-success" />
-                    </div>
-                    <div className="flex items-center justify-between text-muted-foreground">
-                      <span>Require signed commits</span>
-                      <Check className="w-3.5 h-3.5 text-success" />
-                    </div>
-                    <div className="flex items-center justify-between text-muted-foreground">
-                      <span>1 approving review</span>
-                      <Check className="w-3.5 h-3.5 text-success" />
-                    </div>
+                    {rulesets.length === 0 ? (
+                      <span className="text-muted-foreground">No branch rulesets configured.</span>
+                    ) : (
+                      rulesets.map((rs) => {
+                        const targetRefs = (rs.includedRefNames || []).join(', ') || 'main'
+                        const prRule = (rs.rules || []).find((r) => r.type === 'pull_request')
+                        const approvals = prRule?.parameters?.required_approving_review_count ?? 1
+                        const hasSigs = (rs.rules || []).some((r) => r.type === 'required_signatures')
+                        const hasNoForce = (rs.rules || []).some((r) => r.type === 'non_fast_forward')
+                        return (
+                          <div key={rs.id} className="space-y-1.5 border-b border-border/50 last:border-0 pb-2 last:pb-0">
+                            <div className="flex items-center justify-between font-medium text-foreground gap-1">
+                              <span className="truncate">{rs.name}</span>
+                              <Badge variant="outline" className="text-[10px] font-mono shrink-0">{targetRefs}</Badge>
+                            </div>
+                            {prRule && (
+                              <div className="flex items-center justify-between text-muted-foreground">
+                                <span>{approvals} approving {approvals === 1 ? 'review' : 'reviews'}</span>
+                                <Check className="w-3.5 h-3.5 text-success" />
+                              </div>
+                            )}
+                            {hasSigs && (
+                              <div className="flex items-center justify-between text-muted-foreground">
+                                <span>Signed commits</span>
+                                <Check className="w-3.5 h-3.5 text-success" />
+                              </div>
+                            )}
+                            {hasNoForce && (
+                              <div className="flex items-center justify-between text-muted-foreground">
+                                <span>Block force-pushes</span>
+                                <Check className="w-3.5 h-3.5 text-success" />
+                              </div>
+                            )}
+                          </div>
+                        )
+                      })
+                    )}
                   </BoxBody>
                 </Box>
               </div>
@@ -916,27 +987,35 @@ git push origin feature/agent-capabilities`
                     }`}
                   >
                     <Check className="w-4 h-4 text-info" />
-                    <span>{mergedPrsCount} Closed</span>
+                    <span>{closedPrsCount} Closed</span>
                   </button>
                 </div>
 
-                <div className="hidden sm:flex items-center gap-4 text-xs text-muted-foreground">
-                  <button className="flex items-center gap-1 hover:text-foreground transition-colors">
-                    <span>Author</span>
-                    <ChevronDown className="w-3 h-3" />
-                  </button>
-                  <button className="flex items-center gap-1 hover:text-foreground transition-colors">
-                    <span>Label</span>
-                    <ChevronDown className="w-3 h-3" />
-                  </button>
-                  <button className="flex items-center gap-1 hover:text-foreground transition-colors">
-                    <span>Projects</span>
-                    <ChevronDown className="w-3 h-3" />
-                  </button>
-                  <button className="flex items-center gap-1 hover:text-foreground transition-colors">
-                    <span>Sort</span>
-                    <ChevronDown className="w-3 h-3" />
-                  </button>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <select
+                    aria-label="Filter by author"
+                    value={authorFilter}
+                    onChange={(e) => setAuthorFilter(e.target.value)}
+                    className="h-7 px-2 bg-input border border-border rounded text-foreground text-xs outline-none focus:border-ring cursor-pointer"
+                  >
+                    <option value="all">Author: All</option>
+                    {authorOptions.map((a) => (
+                      <option key={a} value={a}>
+                        {a}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    aria-label="Sort pull requests"
+                    value={sortOrder}
+                    onChange={(e) => setSortOrder(e.target.value as any)}
+                    className="h-7 px-2 bg-input border border-border rounded text-foreground text-xs outline-none focus:border-ring cursor-pointer"
+                  >
+                    <option value="newest">Sort: Newest</option>
+                    <option value="oldest">Oldest</option>
+                    <option value="comments">Most commented</option>
+                  </select>
                 </div>
               </BoxHeader>
 

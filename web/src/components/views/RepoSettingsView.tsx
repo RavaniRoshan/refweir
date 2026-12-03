@@ -90,6 +90,9 @@ export const RepoSettingsView: React.FC<RepoSettingsViewProps> = ({
   const [newCollabRole, setNewCollabRole] = useState<'write' | 'read' | 'admin'>('write')
   const [addingCollab, setAddingCollab] = useState(false)
   const [collabError, setCollabError] = useState<string | null>(null)
+  const [pendingRemoveCollab, setPendingRemoveCollab] = useState<string | null>(null)
+  const [removingCollab, setRemovingCollab] = useState(false)
+  const [settingsError, setSettingsError] = useState<string | null>(null)
 
   // Deploy Keys State
   const [deployKeys, setDeployKeys] = useState<DeployKeyItem[]>([])
@@ -198,11 +201,12 @@ export const RepoSettingsView: React.FC<RepoSettingsViewProps> = ({
   }
 
   const handleDeleteDeployKey = async (id: string) => {
+    setSettingsError(null)
     try {
       await deleteDeployKey(owner, repoName, id)
       setDeployKeys(deployKeys.filter((k) => k.id !== id))
     } catch (err: any) {
-      alert(err.message || 'Failed to delete deploy key')
+      setSettingsError(err.message || 'Failed to delete deploy key')
     }
   }
 
@@ -247,6 +251,7 @@ export const RepoSettingsView: React.FC<RepoSettingsViewProps> = ({
   }
 
   const handleDeleteWebhook = async (id: string) => {
+    setSettingsError(null)
     try {
       await deleteRepoWebhook(owner, repoName, id)
       setWebhooks(webhooks.filter((w) => w.id !== id))
@@ -254,12 +259,13 @@ export const RepoSettingsView: React.FC<RepoSettingsViewProps> = ({
         setSelectedHookDeliveries(null)
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to delete webhook')
+      setSettingsError(err.message || 'Failed to delete webhook')
     }
   }
 
   const handleTestWebhook = async (id: string) => {
     setTestingHookId(id)
+    setSettingsError(null)
     try {
       await testRepoWebhook(owner, repoName, id)
       setWebhookFeedback('Test ping dispatched successfully')
@@ -269,7 +275,7 @@ export const RepoSettingsView: React.FC<RepoSettingsViewProps> = ({
         setSelectedHookDeliveries({ hook: selectedHookDeliveries.hook, deliveries: delivs })
       }
     } catch (err: any) {
-      alert('Test ping failed: ' + err.message)
+      setSettingsError('Test ping failed: ' + err.message)
     } finally {
       setTestingHookId(null)
     }
@@ -287,6 +293,7 @@ export const RepoSettingsView: React.FC<RepoSettingsViewProps> = ({
 
   const handleRedeliver = async (hookId: string, delId: string) => {
     setRedeliveringDelId(delId)
+    setSettingsError(null)
     try {
       await redeliverRepoWebhook(owner, repoName, hookId, delId)
       setWebhookFeedback('Redelivery dispatched successfully')
@@ -296,7 +303,7 @@ export const RepoSettingsView: React.FC<RepoSettingsViewProps> = ({
         setSelectedHookDeliveries({ hook: selectedHookDeliveries.hook, deliveries: delivs })
       }
     } catch (err: any) {
-      alert('Redelivery failed: ' + err.message)
+      setSettingsError('Redelivery failed: ' + err.message)
     } finally {
       setRedeliveringDelId(null)
     }
@@ -357,13 +364,23 @@ export const RepoSettingsView: React.FC<RepoSettingsViewProps> = ({
     }
   }
 
-  const handleRemoveCollaborator = async (login: string) => {
-    if (!confirm(`Are you sure you want to remove @${login} from this repository?`)) return
+  const handleRemoveCollaborator = (login: string) => {
+    setSettingsError(null)
+    setPendingRemoveCollab(login)
+  }
+
+  const confirmRemoveCollaborator = async () => {
+    if (!pendingRemoveCollab) return
+    setRemovingCollab(true)
+    setSettingsError(null)
     try {
-      await removeCollaborator(owner, repoName, login)
-      setCollaborators((prev) => prev.filter((c) => c.login !== login))
+      await removeCollaborator(owner, repoName, pendingRemoveCollab)
+      setCollaborators((prev) => prev.filter((c) => c.login !== pendingRemoveCollab))
+      setPendingRemoveCollab(null)
     } catch (err: any) {
-      alert(err.message || 'Failed to remove collaborator')
+      setSettingsError(err.message || 'Failed to remove collaborator')
+    } finally {
+      setRemovingCollab(false)
     }
   }
 
@@ -441,6 +458,21 @@ export const RepoSettingsView: React.FC<RepoSettingsViewProps> = ({
 
       {/* Main Settings Panel */}
       <section className="md:col-span-3 space-y-6">
+        {settingsError && (
+          <div
+            role="alert"
+            className="p-3 rounded-md bg-destructive/10 border border-destructive/30 text-xs text-destructive flex items-center justify-between gap-2"
+          >
+            <span>{settingsError}</span>
+            <button
+              type="button"
+              onClick={() => setSettingsError(null)}
+              className="text-xs underline cursor-pointer shrink-0"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
         {/* 1. General Section */}
         {activeSection === 'general' && (
           <form onSubmit={handleSaveGeneral} className="space-y-6">
@@ -1412,6 +1444,28 @@ export const RepoSettingsView: React.FC<RepoSettingsViewProps> = ({
             </Button>
           </div>
         </form>
+      </Dialog>
+
+      <Dialog
+        isOpen={Boolean(pendingRemoveCollab)}
+        onClose={() => setPendingRemoveCollab(null)}
+        title="Remove collaborator"
+        description={`Remove @${pendingRemoveCollab || ''} from ${owner}/${repoName}? They will immediately lose repository access.`}
+      >
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+          <Button type="button" variant="outline" size="sm" onClick={() => setPendingRemoveCollab(null)}>
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="danger"
+            size="sm"
+            disabled={removingCollab}
+            onClick={confirmRemoveCollaborator}
+          >
+            {removingCollab ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Confirm removal'}
+          </Button>
+        </div>
       </Dialog>
     </div>
   )

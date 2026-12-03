@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   KeyRound,
   Bot,
@@ -57,6 +57,26 @@ export const ProductTour: React.FC<ProductTourProps> = ({
     onClose()
   }
 
+  useEffect(() => {
+    if (!isOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        handleSkip()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [isOpen])
+
+  const mcpOrigin =
+    typeof window !== 'undefined' &&
+    window.location?.origin &&
+    window.location.origin !== 'null' &&
+    !window.location.origin.includes('localhost:3000')
+      ? window.location.origin
+      : 'http://127.0.0.1:8080'
+
   const toggleStepDone = (index: number) => {
     setCompletedSteps((prev) => ({
       ...prev,
@@ -69,24 +89,24 @@ export const ProductTour: React.FC<ProductTourProps> = ({
       id: 'create-token',
       title: 'Create Personal Access Token',
       shortLabel: '1. Create Token',
-      subtitle: 'Generate an API token with repo and agent capability permissions',
+      subtitle: 'Authenticate the CLI or mint an agent capability lease for scoped branch writes',
       icon: <KeyRound className="w-5 h-5 text-primary" />,
       badge: 'Step 1 of 3',
       content: (
         <div className="space-y-4">
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Autonomous coding agents and CLI runners authenticate to Refweir using scoped personal access tokens or cryptographic capability leases.
+            Autonomous coding agents and CLI runners authenticate to Refweir using your bootstrap key, personal access tokens, or HMAC/Ed25519 capability leases.
           </p>
 
           <div className="p-3 rounded-md bg-secondary/40 border border-border space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-foreground">CLI Command</span>
+              <span className="font-semibold text-foreground">Issue Scoped Agent Lease (CLI)</span>
               <Badge variant="outline" className="font-mono text-[10px]">refweir-cli</Badge>
             </div>
             <div className="flex items-center justify-between bg-input p-2 rounded border border-border font-mono text-xs text-foreground">
-              <span className="truncate">refweir auth token create --name "agent-token" --scopes "repo,agent"</span>
+              <span className="truncate">refweir lease issue -R acme/demo --agent coder --ttl 30m</span>
               <button
-                onClick={() => handleCopy('refweir auth token create --name "agent-token" --scopes "repo,agent"', 'token-cli')}
+                onClick={() => handleCopy('refweir lease issue -R acme/demo --agent coder --ttl 30m', 'token-cli')}
                 aria-label="Copy CLI token command"
                 className="p-1 text-muted-foreground hover:text-foreground cursor-pointer shrink-0 ml-2"
               >
@@ -97,13 +117,13 @@ export const ProductTour: React.FC<ProductTourProps> = ({
 
           <div className="p-3 rounded-md bg-secondary/20 border border-border space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-foreground">cURL API Alternative</span>
-              <span className="text-[10px] text-muted-foreground font-mono">POST /api/v1/auth/tokens</span>
+              <span className="font-semibold text-foreground">Create Personal Access Token (API)</span>
+              <span className="text-[10px] text-muted-foreground font-mono">POST /api/v1/user/tokens</span>
             </div>
             <div className="flex items-center justify-between bg-input p-2 rounded border border-border font-mono text-[11px] text-foreground">
-              <span className="truncate">curl -X POST http://localhost:8080/api/v1/auth/tokens -H "Authorization: Bearer $REFWEIR_TOKEN" -d '&#123;"name":"agent"&#125;'</span>
+              <span className="truncate">{`curl -X POST ${mcpOrigin}/api/v1/user/tokens -H "Authorization: Bearer $REFWEIR_TOKEN" -d '{"name":"agent"}'`}</span>
               <button
-                onClick={() => handleCopy('curl -X POST http://localhost:8080/api/v1/auth/tokens -H "Authorization: Bearer $REFWEIR_TOKEN" -d \'{"name":"agent"}\'', 'token-curl')}
+                onClick={() => handleCopy(`curl -X POST ${mcpOrigin}/api/v1/user/tokens -H "Authorization: Bearer $REFWEIR_TOKEN" -d '{"name":"agent"}'`, 'token-curl')}
                 aria-label="Copy cURL token command"
                 className="p-1 text-muted-foreground hover:text-foreground cursor-pointer shrink-0 ml-2"
               >
@@ -136,7 +156,7 @@ export const ProductTour: React.FC<ProductTourProps> = ({
 {`{
   "mcpServers": {
     "refweir": {
-      "url": "http://127.0.0.1:8080/mcp",
+      "url": "${mcpOrigin}/mcp",
       "headers": {
         "Authorization": "Bearer <YOUR_TOKEN>"
       }
@@ -148,7 +168,7 @@ export const ProductTour: React.FC<ProductTourProps> = ({
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => handleCopy(`{\n  "mcpServers": {\n    "refweir": {\n      "url": "http://127.0.0.1:8080/mcp",\n      "headers": {\n        "Authorization": "Bearer <YOUR_TOKEN>"\n      }\n    }\n  }\n}`, 'mcp-json')}
+                onClick={() => handleCopy(`{\n  "mcpServers": {\n    "refweir": {\n      "url": "${mcpOrigin}/mcp",\n      "headers": {\n        "Authorization": "Bearer <YOUR_TOKEN>"\n      }\n    }\n  }\n}`, 'mcp-json')}
                 className="text-xs gap-1.5"
               >
                 {copiedKey === 'mcp-json' ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
@@ -163,13 +183,13 @@ export const ProductTour: React.FC<ProductTourProps> = ({
       id: 'run-agent-loop',
       title: 'Run Agent Loop on Seeded Demo Repo',
       shortLabel: '3. Run Agent Loop',
-      subtitle: 'Seed the data room with demo repositories and start the autonomous agent loop',
+      subtitle: 'Verify daemon health and run your first lease-scoped pull request flow',
       icon: <Terminal className="w-5 h-5 text-primary" />,
       badge: 'Step 3 of 3',
       content: (
         <div className="space-y-4">
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Seed the demo repositories with passing checks, leases, and an audit trail, then trigger the autonomous loop to execute branch leases and pull requests.
+            Run <code className="px-1 py-0.5 rounded bg-secondary font-mono text-[11px]">refweir doctor</code> to confirm connectivity and auth, issue a scoped branch lease, and inspect open pull requests.
           </p>
 
           <div className="p-3 rounded-md bg-secondary/40 border border-border space-y-2">
@@ -178,9 +198,9 @@ export const ProductTour: React.FC<ProductTourProps> = ({
               <Badge variant="outline" className="font-mono text-[10px]">bash</Badge>
             </div>
             <div className="flex items-center justify-between bg-input p-2 rounded border border-border font-mono text-xs text-foreground">
-              <span className="truncate">./scripts/seed.sh && refweir agent loop --repo demo/agent-lab</span>
+              <span className="truncate">refweir doctor && refweir lease issue -R acme/demo --agent coder && refweir pr list -R acme/demo</span>
               <button
-                onClick={() => handleCopy('./scripts/seed.sh && refweir agent loop --repo demo/agent-lab', 'seed-cmd')}
+                onClick={() => handleCopy('refweir doctor && refweir lease issue -R acme/demo --agent coder && refweir pr list -R acme/demo', 'seed-cmd')}
                 aria-label="Copy seed and agent loop command"
                 className="p-1 text-muted-foreground hover:text-foreground cursor-pointer shrink-0 ml-2"
               >
@@ -227,11 +247,11 @@ export const ProductTour: React.FC<ProductTourProps> = ({
               {currentStep.icon}
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-sm font-semibold text-foreground tracking-tight">
                   Refweir Quickstart Checklist
                 </h2>
-                <Badge variant="outline" className="text-[10px] font-mono">
+                <Badge variant="outline" className="text-[10px] font-mono shrink-0 whitespace-nowrap">
                   {currentStep.badge}
                 </Badge>
               </div>

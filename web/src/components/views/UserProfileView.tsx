@@ -127,18 +127,28 @@ export interface UserProfileViewProps {
 
 export const UserProfileView: React.FC<UserProfileViewProps> = ({ onSelectRepo }) => {
   const [activeTab, setActiveTab] = useState<'overview' | 'repos' | 'stars' | 'keys' | 'tokens'>('overview')
-  const [user, setUser] = useState<UserProfile>({
-    id: 'user-1',
-    login: 'shiva',
-    name: 'Roshan Ravani',
-    email: 'roshan@refweir.dev',
-    role: 'admin',
-    status: 'active',
-    createdAt: '2026-01-01T00:00:00Z',
-  })
-  const [bio, setBio] = useState('Architecting sovereign, enterprise-grade Git systems with native AI agents & SQLite WAL engine.')
+  const [user, setUser] = useState<UserProfile | null>(() =>
+    isDemoModeActive()
+      ? {
+          id: 'user-1',
+          login: 'shiva',
+          name: 'Roshan Ravani',
+          email: 'roshan@refweir.dev',
+          role: 'admin',
+          status: 'active',
+          createdAt: '2026-01-01T00:00:00Z',
+        }
+      : null
+  )
+  const [loadingSession, setLoadingSession] = useState(() => !isDemoModeActive())
+  const [bio, setBio] = useState(() =>
+    isDemoModeActive()
+      ? 'Architecting self-hosted Git infrastructure with native AI agents & SQLite WAL engine.'
+      : ''
+  )
   const [isEditingBio, setIsEditingBio] = useState(false)
   const [editBioDraft, setEditBioDraft] = useState(bio)
+  const [profileSaveNote, setProfileSaveNote] = useState<string | null>(null)
 
   // SSH Keys State
   const [sshKeys, setSshKeys] = useState<UserSSHKey[]>([])
@@ -170,15 +180,33 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onSelectRepo }
 
   // Load initial session, keys, tokens, and live repos
   useEffect(() => {
-    checkActiveSession().then((res) => {
-      if (res.authenticated && res.user) {
-        setUser(res.user)
-      }
-    })
+    let active = true
+    checkActiveSession()
+      .then((res) => {
+        if (!active) return
+        if (res.authenticated && res.user) {
+          setUser(res.user)
+          try {
+            const savedBio = localStorage.getItem(`refweir_bio_${res.user.id}`)
+            if (savedBio) {
+              setBio(savedBio)
+              setEditBioDraft(savedBio)
+            }
+          } catch {}
+        } else if (!isDemoModeActive()) {
+          setUser(null)
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingSession(false)
+      })
     fetchUserSSHKeys().then(setSshKeys)
     fetchUserTokens().then(setTokens)
 
     loadRepos()
+    return () => {
+      active = false
+    }
   }, [])
 
   const loadRepos = () => {
@@ -300,8 +328,10 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onSelectRepo }
   }
 
   const handleDeleteToken = async (tokenId: string) => {
-    await deleteUserToken(tokenId)
-    setTokens((prev) => prev.filter((t) => t.id !== tokenId))
+    const ok = await deleteUserToken(tokenId)
+    if (ok) {
+      setTokens((prev) => prev.filter((t) => t.id !== tokenId))
+    }
   }
 
   const filteredRepos = userRepos.filter((r) => {
@@ -320,6 +350,36 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onSelectRepo }
 
   const months = ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct']
 
+  if (!isDemoModeActive() && loadingSession) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-8 items-start" aria-label="Loading profile">
+        <div className="md:col-span-1 space-y-4">
+          <div className="w-48 h-48 rounded-full bg-raised animate-pulse" />
+          <div className="h-6 w-36 rounded bg-raised animate-pulse" />
+        </div>
+        <div className="md:col-span-3 space-y-4">
+          <div className="h-10 rounded bg-raised animate-pulse" />
+          <div className="h-44 rounded bg-raised animate-pulse" />
+        </div>
+      </div>
+    )
+  }
+
+  if (!isDemoModeActive() && !user) {
+    return (
+      <div className="max-w-lg mx-auto my-8 p-6 rounded-lg border border-hairline bg-slab text-center space-y-3">
+        <KeyRound className="w-8 h-8 mx-auto text-signal" />
+        <h2 className="text-base font-semibold text-text-1">Sign in required</h2>
+        <p className="text-xs text-text-2">
+          Use the Sign In button in the header (with email/password or your bootstrap <code className="font-mono text-text-1">key_...</code>) to manage your profile, SSH keys, and personal access tokens.
+        </p>
+      </div>
+    )
+  }
+
+  const displayUser = user!
+  const displayName = displayUser.name || displayUser.login || 'Developer'
+
   return (
     <div className="space-y-6">
       {/* 2-Column Profile Grid */}
@@ -330,33 +390,31 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onSelectRepo }
           <div className="relative group">
             <div className="w-48 h-48 sm:w-56 sm:h-56 rounded-full bg-secondary border-2 border-border overflow-hidden flex items-center justify-center shadow-md relative mx-auto md:mx-0">
               <span className="text-6xl font-bold text-foreground">
-                {user.name.charAt(0).toUpperCase()}
+                {displayName.charAt(0).toUpperCase()}
               </span>
-              <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-xs font-semibold text-foreground bg-card/80 backdrop-blur-xs cursor-pointer">
-                Change avatar
+            </div>
+            {isDemoModeActive() && (
+              <div
+                className="absolute bottom-2 right-4 md:right-8 bg-card border border-border shadow-xs rounded-full px-2.5 py-1 flex items-center gap-1.5 text-xs font-medium text-foreground"
+                title="Current status"
+              >
+                <span>🎯</span>
+                <span className="hidden sm:inline">Building refweir.dev</span>
               </div>
-            </div>
-            {/* Online Status Pill */}
-            <div
-              className="absolute bottom-2 right-4 md:right-8 bg-card border border-border shadow-xs rounded-full px-2.5 py-1 flex items-center gap-1.5 text-xs font-medium text-foreground"
-              title="Current status"
-            >
-              <span>🎯</span>
-              <span className="hidden sm:inline">Building refweir.dev</span>
-            </div>
+            )}
           </div>
 
           {/* Names & Handle */}
           <div className="pt-2">
             <h1 className="text-2xl font-bold tracking-tight text-foreground leading-tight">
-              {user.name}
+              {displayName}
             </h1>
             <div className="text-lg font-normal text-muted-foreground font-mono">
-              @{user.login}
+              @{displayUser.login || 'admin'}
             </div>
             <div className="mt-1">
               <Badge variant="outline" className="border-primary/40 text-primary bg-primary/10 text-[11px] font-semibold">
-                Enterprise Owner
+                {isDemoModeActive() ? 'Enterprise Owner' : displayUser.role === 'admin' ? 'Administrator' : 'Member'}
               </Badge>
             </div>
           </div>
@@ -367,6 +425,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onSelectRepo }
               <textarea
                 value={editBioDraft}
                 onChange={(e) => setEditBioDraft(e.target.value)}
+                placeholder="Add a short profile bio..."
                 className="w-full text-xs p-2 rounded-md bg-input border border-border text-foreground focus:ring-1 focus:ring-primary focus:outline-none"
                 rows={3}
               />
@@ -376,6 +435,10 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onSelectRepo }
                   onClick={() => {
                     setBio(editBioDraft)
                     setIsEditingBio(false)
+                    try {
+                      localStorage.setItem(`refweir_bio_${displayUser.id}`, editBioDraft)
+                      setProfileSaveNote('Saved locally on this browser.')
+                    } catch {}
                   }}
                 >
                   Save
@@ -394,11 +457,21 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onSelectRepo }
             </div>
           ) : (
             <div>
-              <p className="text-sm text-foreground/90 leading-relaxed">{bio}</p>
+              {bio ? (
+                <p className="text-sm text-foreground/90 leading-relaxed">{bio}</p>
+              ) : (
+                <p className="text-xs text-muted-foreground italic">No bio configured yet.</p>
+              )}
+              {profileSaveNote && (
+                <p className="text-[11px] text-muted-foreground mt-1">{profileSaveNote}</p>
+              )}
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => setIsEditingBio(true)}
+                onClick={() => {
+                  setEditBioDraft(bio)
+                  setIsEditingBio(true)
+                }}
                 className="w-full mt-3 font-medium text-xs"
               >
                 Edit profile
@@ -406,77 +479,89 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onSelectRepo }
             </div>
           )}
 
-          {/* Social Counts */}
-          <div className="flex items-center gap-3 text-xs text-muted-foreground pt-1">
-            <span className="flex items-center gap-1 hover:text-primary cursor-pointer">
-              <strong className="text-foreground font-semibold">24</strong> followers
-            </span>
-            <span>•</span>
-            <span className="flex items-center gap-1 hover:text-primary cursor-pointer">
-              <strong className="text-foreground font-semibold">12</strong> following
-            </span>
-          </div>
+          {/* Social Counts (Demo only) */}
+          {isDemoModeActive() && (
+            <div className="flex items-center gap-3 text-xs text-muted-foreground pt-1">
+              <span className="flex items-center gap-1 hover:text-primary cursor-pointer">
+                <strong className="text-foreground font-semibold">24</strong> followers
+              </span>
+              <span>•</span>
+              <span className="flex items-center gap-1 hover:text-primary cursor-pointer">
+                <strong className="text-foreground font-semibold">12</strong> following
+              </span>
+            </div>
+          )}
 
           {/* Metadata List */}
           <div className="pt-3 border-t border-border space-y-2 text-xs text-muted-foreground">
-            <div className="flex items-center gap-2">
-              <Building className="w-4 h-4 shrink-0" />
-              <span className="text-foreground">refweir.dev Inc.</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 shrink-0" />
-              <span>San Francisco, CA</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 shrink-0" />
-              <span>UTC+05:30 (14:15 local)</span>
-            </div>
+            {isDemoModeActive() && (
+              <>
+                <div className="flex items-center gap-2">
+                  <Building className="w-4 h-4 shrink-0" />
+                  <span className="text-foreground">refweir.dev Inc.</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-4 h-4 shrink-0" />
+                  <span>San Francisco, CA</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 shrink-0" />
+                  <span>UTC+05:30 (14:15 local)</span>
+                </div>
+              </>
+            )}
             <div className="flex items-center gap-2">
               <Mail className="w-4 h-4 shrink-0" />
-              <a href={`mailto:${user.email}`} className="text-foreground hover:underline">
-                {user.email}
+              <a href={`mailto:${displayUser.email}`} className="text-foreground hover:underline truncate">
+                {displayUser.email}
               </a>
             </div>
-            <div className="flex items-center gap-2">
-              <LinkIcon className="w-4 h-4 shrink-0" />
-              <a href="https://refweir.dev" target="_blank" rel="noreferrer" className="text-primary hover:underline">
-                https://refweir.dev
-              </a>
-            </div>
-            <div className="flex items-center gap-2">
-              <Globe className="w-4 h-4 shrink-0" />
-              <a href="https://twitter.com/refweir_io" target="_blank" rel="noreferrer" className="hover:underline">
-                @refweir_io
-              </a>
-            </div>
+            {isDemoModeActive() && (
+              <>
+                <div className="flex items-center gap-2">
+                  <LinkIcon className="w-4 h-4 shrink-0" />
+                  <a href="https://refweir.dev" target="_blank" rel="noreferrer" className="text-primary hover:underline">
+                    https://refweir.dev
+                  </a>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Globe className="w-4 h-4 shrink-0" />
+                  <a href="https://twitter.com/refweir_io" target="_blank" rel="noreferrer" className="hover:underline">
+                    @refweir_io
+                  </a>
+                </div>
+              </>
+            )}
           </div>
 
-          {/* Organizations Section */}
-          <div className="pt-4 border-t border-border space-y-2">
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Organizations
+          {/* Organizations Section (Demo only; live namespaces shown on Repositories) */}
+          {isDemoModeActive() && (
+            <div className="pt-4 border-t border-border space-y-2">
+              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Organizations
+              </div>
+              <div className="flex items-center gap-2">
+                <div
+                  className="w-8 h-8 rounded-md bg-secondary border border-border flex items-center justify-center font-bold text-xs shadow-2xs hover:border-primary cursor-pointer"
+                  title="refweir-enterprise"
+                >
+                  EE
+                </div>
+                <div
+                  className="w-8 h-8 rounded-md bg-secondary border border-border flex items-center justify-center font-bold text-xs shadow-2xs hover:border-primary cursor-pointer"
+                  title="acme-corp"
+                >
+                  AC
+                </div>
+                <div
+                  className="w-8 h-8 rounded-md bg-secondary border border-border flex items-center justify-center font-bold text-xs shadow-2xs hover:border-primary cursor-pointer"
+                  title="agentic-core"
+                >
+                  AG
+                </div>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <div
-                className="w-8 h-8 rounded-md bg-secondary border border-border flex items-center justify-center font-bold text-xs shadow-2xs hover:border-primary cursor-pointer"
-                title="refweir-enterprise"
-              >
-                EE
-              </div>
-              <div
-                className="w-8 h-8 rounded-md bg-secondary border border-border flex items-center justify-center font-bold text-xs shadow-2xs hover:border-primary cursor-pointer"
-                title="acme-corp"
-              >
-                AC
-              </div>
-              <div
-                className="w-8 h-8 rounded-md bg-secondary border border-border flex items-center justify-center font-bold text-xs shadow-2xs hover:border-primary cursor-pointer"
-                title="agentic-core"
-              >
-                AG
-              </div>
-            </div>
-          </div>
+          )}
         </aside>
 
         {/* Right Column: Tabbed Content */}
@@ -509,7 +594,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onSelectRepo }
                 {userRepos.length === 0 ? (
                   <div className="p-8 rounded-md border border-dashed border-border text-center space-y-2.5">
                     <BookOpen className="w-6 h-6 text-muted-foreground mx-auto" />
-                    <p className="text-xs text-muted-foreground">{user.login} doesn't have any public repositories yet.</p>
+                    <p className="text-xs text-muted-foreground">{displayUser.login} doesn't have any public repositories yet.</p>
                     <Button size="xs" variant="primary" onClick={() => setIsCreateRepoModalOpen(true)}>
                       Create repository
                     </Button>
@@ -704,7 +789,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onSelectRepo }
               <Box flush>
                 {filteredRepos.length === 0 ? (
                   <div className="py-12 text-center text-xs text-muted-foreground space-y-2">
-                    <p>{user.login} doesn't have any repositories matching this criteria.</p>
+                    <p>{displayUser.login} doesn't have any repositories matching this criteria.</p>
                     <Button size="xs" variant="primary" onClick={() => setIsCreateRepoModalOpen(true)}>
                       Create repository
                     </Button>
@@ -1128,12 +1213,12 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onSelectRepo }
       <CreateRepoModal
         isOpen={isCreateRepoModalOpen}
         onClose={() => setIsCreateRepoModalOpen(false)}
-        defaultOwner={user.login}
+        defaultOwner={displayUser.login}
         onSuccess={(newRepo) => {
           setUserRepos((prev) => [
             {
               name: newRepo.name,
-              owner: newRepo.full_name?.split('/')[0] || user.login,
+              owner: newRepo.full_name?.split('/')[0] || displayUser.login,
               description: newRepo.description || '',
               language: newRepo.language || 'Go',
               languageColor: newRepo.languageColor || '#00ADD8',
@@ -1151,12 +1236,12 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onSelectRepo }
       <MigrateRepoModal
         isOpen={isMigrateRepoModalOpen}
         onClose={() => setIsMigrateRepoModalOpen(false)}
-        defaultOwner={user.login}
+        defaultOwner={displayUser.login}
         onSuccess={(migratedRepo) => {
           setUserRepos((prev) => [
             {
               name: migratedRepo.name,
-              owner: user.login,
+              owner: displayUser.login,
               description: 'Migrated repository from external forge',
               language: 'Go',
               languageColor: '#00ADD8',

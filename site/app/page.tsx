@@ -3,6 +3,7 @@ import Link from 'next/link';
 import './landing.css';
 import { CopyCommand } from '@/components/copy-command';
 import { IconArrowRight, IconArrowUpRight } from '@/components/icons';
+import { Bento } from '@/components/marketing/bento';
 import {
   ClaudeMark,
   ClineMark,
@@ -11,17 +12,9 @@ import {
   GitMark,
   McpMark,
 } from '@/components/marketing/brand-marks';
-import {
-  LeasesMock,
-  PullRequestMock,
-  RepositoryMock,
-} from '@/components/marketing/forge-mock';
-import { ChecksMock, DiffMock, LeaseMock, MergeMock } from '@/components/marketing/review-mocks';
-import Hero62 from '@/components/originkit/hero-62';
-import { Bento } from '@/components/marketing/bento';
-import { DemoLoop } from '@/components/marketing/demo-loop';
 import { Faq } from '@/components/marketing/faq';
-import { Rail } from '@/components/marketing/rail';
+import { GuidedReview } from '@/components/marketing/guided-review';
+import { Hero } from '@/components/marketing/hero';
 import { Reveal } from '@/components/marketing/reveal';
 import { SiteFooter } from '@/components/marketing/site-footer';
 import { SiteHeader } from '@/components/marketing/site-header';
@@ -35,74 +28,8 @@ const INSTALL_COMMAND =
   'curl -fsSL https://raw.githubusercontent.com/RavaniRoshan/refweir/main/scripts/install.sh | bash';
 const BOOTSTRAP_COMMAND =
   'refweird bootstrap --email admin@corp.refweir.dev --namespace acme --data-dir ./data';
+const START_COMMAND = 'REFWEIR_DATA_DIR="$PWD/data" refweird';
 const GITHUB = 'https://github.com/RavaniRoshan/refweir';
-
-/** CSS custom properties are not part of React's style type. */
-const delay = (ms: number) => ({ '--reveal-delay': `${ms}ms` }) as React.CSSProperties;
-
-/**
- * The capture stage renders the forge as markup, not as a screenshot, so it
- * reflows, stays readable by a screen reader and cannot drift from the
- * product's own tokens. Fixture values, labelled as such under each view.
- */
-const VIEWS = [
-  {
-    tag: 'Pull request',
-    caption: 'Lease scope, the checks recorded on 9f2c1ab, and why the merge is blocked.',
-    View: PullRequestMock,
-  },
-  {
-    tag: 'Agent leases',
-    caption: 'Every agent holds a scoped, expiring lease — never repository-wide access.',
-    View: LeasesMock,
-  },
-  {
-    tag: 'Repository',
-    caption: 'The forge you run yourself: review queue, recent commits and the clone URL.',
-    View: RepositoryMock,
-  },
-];
-
-const STEPS = [
-  {
-    title: 'What this agent was allowed to change',
-    lead: 'A lease is issued to one agent for one repository, one ref family and one deadline. Nothing outside that scope can be written, and the record outlives the session.',
-    link: { href: '/docs/explanation/capability-leases/', label: 'How capability leases work' },
-  },
-  {
-    title: 'What actually changed',
-    lead: 'The review states the comparison it is showing — base, head and merge base — instead of leaving three-dot you to infer. A failed merge base is reported, not hidden behind a diff that looks complete.',
-    link: { href: '/docs/explanation/merge-engine/', label: 'How the merge engine compares' },
-  },
-  {
-    title: 'Evidence for this exact head',
-    lead: 'Check results are attached to the commit they ran on. When a new push lands, the old pass stops counting and the review says so before you merge.',
-    link: { href: '/docs/how-to/rulesets/', label: 'Required checks and rulesets' },
-  },
-  {
-    title: 'Why the merge is blocked — or allowed',
-    lead: 'Each gate reports its own outcome and the reason behind it. A failing policy, an outdated check and a missing approval are three different blockers, so the panel names them separately.',
-    link: { href: '/docs/explanation/merge-engine/', label: 'Read the gate rules' },
-  },
-];
-
-const TRIO = [
-  {
-    n: '1',
-    title: 'Fetch the release',
-    body: 'One command resolves the release for your platform, checks the published checksum and installs both binaries — never a moving branch.',
-  },
-  {
-    n: '2',
-    title: 'Create the forge',
-    body: 'Bootstrap writes the administrator, the namespace and the SQLite database, then prints a token exactly once.',
-  },
-  {
-    n: '3',
-    title: 'Give an agent a branch',
-    body: 'Issue a lease, hand the agent its clone URL and the MCP endpoint, and wait for a pull request instead of a push to main.',
-  },
-];
 
 const CLIENTS = [
   { name: 'Claude Code', href: '/docs/tutorials/claude-code/', note: 'MCP + Git', mark: ClaudeMark },
@@ -113,63 +40,51 @@ const CLIENTS = [
   { name: 'Git over SSH', href: '/docs/how-to/git-transport/', note: 'Transport', mark: GitMark },
 ];
 
-const PANELS = [
-  {
-    tone: 'sky',
-    index: '01 · Lease',
-    title: 'Scope before write',
-    link: { href: '/docs/explanation/capability-leases/', label: 'Capability leases' },
-  },
-  {
-    tone: 'cream',
-    index: '02 · Change',
-    title: 'A diff with its provenance',
-    link: { href: '/docs/explanation/merge-engine/', label: 'Merge engine' },
-  },
-  {
-    tone: 'lilac',
-    index: '03 · Checks',
-    title: 'Results bound to a commit',
-    link: { href: '/docs/how-to/rulesets/', label: 'Rulesets' },
-  },
-  {
-    tone: 'butter',
-    index: '04 · Merge',
-    title: 'The gate explains itself',
-    link: { href: '/docs/tutorials/first-agent/', label: 'First agent walkthrough' },
-  },
-];
-
 const EVIDENCE = [
   {
-    label: 'Changelog',
-    value: 'Every change, dated',
-    note: 'Released work and known limits in one file.',
-    href: `${GITHUB}/blob/main/CHANGELOG.md`,
-  },
-  {
     label: 'Threat model',
-    value: 'What Refweir trusts',
-    note: 'The security boundary, written down.',
+    value: 'Trust boundaries & assumptions',
+    note: 'What Refweir enforces at HTTP, SSH, MCP, and hooks.',
     href: `${GITHUB}/blob/main/THREAT_MODEL.md`,
   },
   {
     label: 'Readiness',
-    value: 'What we have not verified',
-    note: 'Open gates, kept next to the release.',
+    value: 'Open gates & limitations',
+    note: 'Verified paths alongside unverified or frozen modules.',
     href: `${GITHUB}/blob/main/LAUNCH_READINESS.md`,
   },
   {
+    label: 'Changelog',
+    value: 'Dated release notes',
+    note: 'Changes by release tag alongside known caveats.',
+    href: `${GITHUB}/blob/main/CHANGELOG.md`,
+  },
+  {
     label: 'Loop contract',
-    value: 'What an agent may do',
-    note: 'The agent loop, step by step.',
+    value: 'Agent workflow bounds',
+    note: 'How lease scope, checks, and review fit together.',
     href: `${GITHUB}/blob/main/LOOP_GOALS.md`,
   },
   {
     label: 'Releases',
-    value: 'Signed artefacts',
-    note: 'Binaries and checksums, per version.',
+    value: 'Binaries & SHA256SUMS',
+    note: 'Signed checksum manifests and platform archives.',
     href: `${GITHUB}/releases`,
+  },
+];
+
+const LIMITATIONS = [
+  {
+    title: 'Single-host SQLite WAL storage',
+    body: 'Metadata sits in ./data/meta.db rather than a multi-primary distributed SQL database; back up the data directory as one unit.',
+  },
+  {
+    title: 'In-process go-git pack handling',
+    body: 'Git objects are served directly in Go without spawning host Git for pack generation; large monorepos need matching host RAM.',
+  },
+  {
+    title: 'Experimental and disabled enterprise paths',
+    body: 'Git LFS locks and SCIM (/scim/v2/Users) are experimental and frozen; OIDC/SAML SSO fails closed with HTTP 501; Terraform and Helm are source-only.',
   },
 ];
 
@@ -177,347 +92,186 @@ export default function Home() {
   return (
     <div className="rw-page" id="top">
       <noscript>
-        <style>{'[data-reveal]{opacity:1!important;transform:none!important}'}</style>
-        {/* The loop is a client component. Without JavaScript it must still
-            read as five screens, not one frozen frame — the same guard
-            `[data-reveal]` uses above. */}
         <style>
-          {`.rw-demo__panels{grid-template-areas:none;gap:1.5rem}
-            .rw-demo__panel{grid-area:auto!important;opacity:1!important;transform:none!important;pointer-events:auto}
-            .rw-demo__panel+.rw-demo__panel{padding-top:1.5rem;border-top:1px solid oklch(1 0 0/.08)}
-            .rw-demo__panel-tag{display:block!important}
-            .rw-demo__progress,.rw-demo__counter,.rw-demo__control{display:none!important}
-            .rw-demo__line,.rw-demo__body{opacity:1!important;transform:none!important}
-            .rw-demo__beat{pointer-events:none}`}
+          {
+            '[data-reveal]{opacity:1!important;transform:none!important}#walkthrough .rw-review__panel[hidden],#pr41-diff-panel[hidden]{display:grid!important}'
+          }
         </style>
       </noscript>
-
       <a href="#main" className="rw-skip">
         Skip to content
       </a>
-
       <SiteHeader />
       <Reveal />
 
       <main id="main">
-        {/* ── Hero — Originkit hero-62, wired to the site's palette and copy ── */}
-        <div className="rw-hero62">
-          <Hero62 />
-        </div>
+        {/* ── 1. Hero and compact PR #41 verdict ───────────────────────── */}
+        <Hero />
 
-        {/* ── Capture stage ────────────────────────────────────────────── */}
-        <section className="rw-stage" aria-label="Product views">
-          <div className="rw-stage__frame">
-            <div className="rw-chrome">
-              <span className="rw-chrome__dots" aria-hidden="true">
-                <i /> <i /> <i />
-              </span>
-              <span className="rw-chrome__url">http://localhost:8080</span>
-            </div>
+        {/* ── 2. Primary guided review (lease → push → checks → refused push → blocked merge) */}
+        <GuidedReview />
 
-            <div
-              className="rw-carousel__track"
-              id="capture-track"
-              role="group"
-              aria-label="Product views"
-              tabIndex={0}
-            >
-              {VIEWS.map(({ tag, caption, View }) => (
-                <figure className="rw-slide" key={tag}>
-                  <View />
-                  <figcaption className="rw-slide__caption">
-                    <span className="rw-slide__tag">{tag}</span>
-                    <span>{caption}</span>
-                    <span>Demo data, seeded locally</span>
-                  </figcaption>
-                </figure>
-              ))}
+        {/* ── 3. Local install and client setup ────────────────────────── */}
+        <section className="rw-install-section" id="install" aria-labelledby="install-title">
+          <div className="rw-shell">
+            <header className="rw-install-section__head">
+              <h2 className="rw-h2" id="install-title">
+                Run Refweir locally in three steps
+              </h2>
+              <p className="rw-lead rw-install-section__lead">
+                Install <code>refweird</code> (the server) and <code>refweir</code> (the CLI),
+                initialize a local database, and start the daemon against that same directory.
+              </p>
+            </header>
+
+            <ol className="rw-install-list">
+              <li className="rw-install-step">
+                <div className="rw-install-step__head">
+                  <span className="rw-install-step__num">Step 1</span>
+                  <h3 className="rw-install-step__title">Install the binaries</h3>
+                </div>
+                <CopyCommand
+                  shell="Bash — Linux, macOS, or Windows (WSL / Git Bash)"
+                  command={INSTALL_COMMAND}
+                  label="Copy install command"
+                />
+                <p className="rw-install-step__note">
+                  Using native Windows PowerShell?{' '}
+                  <Link href="/docs/getting-started/#windows-native-powershell" className="rw-link">
+                    Download the Windows ZIP release and verify SHA256SUMS
+                  </Link>{' '}
+                  (documented from the GoReleaser manifest; tested locally on Linux).
+                </p>
+              </li>
+
+              <li className="rw-install-step">
+                <div className="rw-install-step__head">
+                  <span className="rw-install-step__num">Step 2</span>
+                  <h3 className="rw-install-step__title">Bootstrap data and admin key</h3>
+                </div>
+                <CopyCommand
+                  shell="Bash / Shell"
+                  command={BOOTSTRAP_COMMAND}
+                  label="Copy bootstrap command"
+                />
+                <p className="rw-install-step__note">
+                  Creates <code>./data/meta.db</code>, the starter repository{' '}
+                  <code>acme/demo</code>, and prints an API key prefixed <code>key_</code> once —
+                  save it before scrolling.
+                </p>
+              </li>
+
+              <li className="rw-install-step">
+                <div className="rw-install-step__head">
+                  <span className="rw-install-step__num">Step 3</span>
+                  <h3 className="rw-install-step__title">
+                    Start the server using the same data directory
+                  </h3>
+                </div>
+                <CopyCommand
+                  shell="Bash · Keep running in Terminal 1"
+                  command={START_COMMAND}
+                  label="Copy daemon start command"
+                />
+                <div className="rw-install-signal" aria-label="Expected server startup output">
+                  <p className="rw-install-signal__label">Ready when Terminal 1 prints:</p>
+                  <pre className="rw-install-signal__pre">
+                    <code>
+                      refweird SSH listening on 127.0.0.1:2222{'\n'}
+                      refweird listening on 127.0.0.1:8080
+                    </code>
+                  </pre>
+                  <p className="rw-install-step__note">
+                    Once both listening lines appear, open{' '}
+                    <a href="http://localhost:8080" rel="noreferrer">
+                      <code>http://localhost:8080</code>
+                    </a>{' '}
+                    in your browser and open a second terminal for <code>refweir</code> and{' '}
+                    <code>git</code> commands. Full walkthrough in{' '}
+                    <Link href="/docs/getting-started/" className="rw-link">
+                      Getting started
+                    </Link>
+                    .
+                  </p>
+                </div>
+              </li>
+            </ol>
+
+            <div className="rw-clients-block" id="clients">
+              <div className="rw-clients-block__head">
+                <h3 className="rw-h4">Connect any MCP or Git client</h3>
+                <p className="rw-clients-block__sub">
+                  Agents push to lease-scoped branches and open pull requests through standard Git
+                  Smart-HTTP/SSH or <code>/mcp</code>. Each tile links to a setup guide — no vendor
+                  endorsement or customer claim is implied.
+                </p>
+              </div>
+
+              <ul className="rw-clients-block__grid">
+                {CLIENTS.map((client) => (
+                  <li key={client.name}>
+                    <Link
+                      href={client.href}
+                      className="rw-client-tile"
+                      aria-label={`${client.name} — ${client.note}`}
+                    >
+                      <client.mark className="rw-client-tile__mark" />
+                      <span className="rw-client-tile__text">
+                        <span className="rw-client-tile__name">{client.name}</span>
+                        <span className="rw-client-tile__note">{client.note}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
-
-          <Rail
-            trackId="capture-track"
-            trackLabel="view"
-            labels={VIEWS.map((view) => view.tag)}
-          />
         </section>
 
-        {/* ── The loop — one agent session, played back ─────────────────── */}
-        <DemoLoop />
+        {/* ── 4. Architecture and trust evidence ───────────────────────── */}
+        <Bento />
 
-        {/* ── One binary band ──────────────────────────────────────────── */}
-        <section className="rw-band" id="one-binary">
-          <div className="rw-shell rw-band__grid">
-            <div className="rw-band__copy">
-              <h2 className="rw-h3">Your Git server, not someone else&apos;s.</h2>
-              <p className="rw-body">
-                One binary serves the API, the Git transport and the review UI. SQLite in WAL mode
-                is the only state store, so a backup is a file, not a database migration.
+        <section className="rw-shell rw-trust" id="evidence" aria-labelledby="trust-title">
+          <span id="one-binary" className="rw-anchor" aria-hidden="true" />
+          <div className="rw-trust__head">
+            <div>
+              <h2 className="rw-h2" id="trust-title">
+                Architecture, release status, and known limits
+              </h2>
+              <p className="rw-lead rw-trust__lead">
+                Every capability claim maps back to testable files in the repository, alongside the
+                known boundaries of the current <code>v0.6.0-beta</code> build.
               </p>
+            </div>
+            <div className="rw-trust__head-links">
               <Link href="/docs/architecture/" className="rw-pill rw-pill--outline rw-pill--sm">
                 Read the architecture
                 <IconArrowUpRight className="rw-pill__arrow" />
               </Link>
-            </div>
-            <div className="rw-band__art">
-              <div className="rw-receipt" aria-hidden="true">
-                <div>
-                  <b>refweird</b> v0.6.0-beta · linux/amd64
-                </div>
-                <div>
-                  checksum <span className="rw-receipt__ok">verified</span>
-                </div>
-                <div>
-                  namespace <b>acme</b> created
-                </div>
-                <div>
-                  listening <b>:8080</b> <b>:2222</b>
-                </div>
-                <div>sqlite wal · data ./data</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ── Walkthrough ──────────────────────────────────────────────── */}
-        <section className="rw-shell" id="walkthrough">
-          <div className="rw-pair" id="features">
-            <div className="rw-hero__inner rw-hero__inner--start">
-              <h2 className="rw-h2" data-reveal>
-                Agent access is a lease, not a login.
-              </h2>
-            </div>
-            <p className="rw-lead rw-pair__lead" data-reveal style={delay(80)}>
-              Four questions, answered on one screen. Open each step to see the record a reviewer
-              actually reads before merging.
-            </p>
-          </div>
-
-          <div className="rw-steps">
-            {STEPS.map((step, index) => (
-              <details className="rw-step" key={step.title} name="rw-review" open={index === 0}>
-                <summary>
-                  <span className="rw-step__head">
-                    <span className="rw-step__index">{String(index + 1).padStart(2, '0')}</span>
-                    <span className="rw-h3">{step.title}</span>
-                  </span>
-                  <span className="rw-step__plus" aria-hidden="true" />
-                </summary>
-                <div className="rw-step__body">
-                  <div className="rw-step__reveal">
-                    <div>
-                      <div className="rw-step__intro">
-                        <p className="rw-body">{step.lead}</p>
-                        <Link href={step.link.href} className="rw-link">
-                          {step.link.label}
-                          <IconArrowRight className="rw-pill__arrow" />
-                        </Link>
-                      </div>
-                      {index === 0 ? <LeaseMock /> : null}
-                      {index === 1 ? <DiffMock /> : null}
-                      {index === 2 ? <ChecksMock /> : null}
-                      {index === 3 ? <MergeMock /> : null}
-                    </div>
-                  </div>
-                </div>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        {/* ── Three steps + install ────────────────────────────────────── */}
-        <section className="rw-shell rw-trio" id="install">
-          <div className="rw-trio__head">
-            <div className="rw-hero__inner rw-hero__inner--start">
-              <h2 className="rw-h2" data-reveal>
-                Get to a first pull request in three steps
-              </h2>
-            </div>
-            <p className="rw-lead" data-reveal style={delay(80)}>
-              Refweir runs where your Git already runs. You need Go 1.22 or newer on the build
-              host, or the release binary for your platform, and Git on the machine that clones.
-            </p>
-          </div>
-
-          <div className="rw-trio__grid">
-            {TRIO.map((item) => (
-              <div className="rw-trio__item" key={item.n} data-reveal>
-                <div className="rw-trio__index">{item.n}</div>
-                <h3 className="rw-h4">{item.title}</h3>
-                <p className="rw-body rw-trio__body">{item.body}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="rw-install">
-            <div className="rw-install__step">
-              <span className="rw-install__label">
-                <b>Step 1</b> install the release
-              </span>
-              <CopyCommand command={INSTALL_COMMAND} label="Copy the install command" />
-            </div>
-            <div className="rw-install__step">
-              <span className="rw-install__label">
-                <b>Step 2</b> bootstrap the forge
-              </span>
-              <CopyCommand command={BOOTSTRAP_COMMAND} label="Copy the bootstrap command" />
-            </div>
-            <p className="rw-install__note rw-install__note--wide">
-              Then open <code>http://localhost:8080</code>. The bootstrap output prints an
-              administrative token once — store it before the terminal scrolls. Flags, source
-              builds and troubleshooting are in{' '}
-              <Link href="/docs/getting-started/" className="rw-link">
-                getting started
+              <Link href="/docs/development/status/" className="rw-pill rw-pill--outline rw-pill--sm">
+                Release status &amp; matrix
+                <IconArrowUpRight className="rw-pill__arrow" />
               </Link>
-              .
-            </p>
-          </div>
-        </section>
-
-        {/* ── Client band ──────────────────────────────────────────────── */}
-        <section className="rw-clients" id="clients">
-          <div className="rw-shell rw-clients__inner">
-            <h2 className="rw-clients__statement" data-reveal>
-              Any client that speaks MCP or plain Git works here. It clones a branch, pushes
-              inside a lease, and opens a pull request — never a push to main.
-            </h2>
-
-            <ul className="rw-clients__grid">
-              {CLIENTS.map((client, index) => (
-                <li key={client.name}>
-                  <Link
-                    href={client.href}
-                    className="rw-client"
-                    aria-label={`${client.name} — ${client.note}`}
-                    data-reveal
-                    style={delay(index * 40)}
-                  >
-                    <client.mark className="rw-client__mark" />
-                    <span className="rw-client__name">{client.name}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-
-            <p className="rw-clients__note" data-reveal style={delay(260)}>
-              Each has a tested setup guide. No customer relationship, no vendor endorsement.
-            </p>
-          </div>
-        </section>
-
-        {/* ── Evidence panels ──────────────────────────────────────────── */}
-        <section className="rw-shell rw-panels" id="evidence-panels">
-          <div className="rw-pair">
-            <div className="rw-hero__inner rw-hero__inner--start">
-              <h2 className="rw-h2" data-reveal>
-                From lease to merge
-              </h2>
             </div>
-            <p className="rw-lead rw-pair__lead" data-reveal>
-              Read left to right, or drag. Each panel is the record a reviewer opens at that stage,
-              and each one links to the documentation that specifies it.
-            </p>
           </div>
 
-          <div
-            className="rw-panels__track"
-            id="panel-track"
-            role="group"
-            aria-label="Review evidence panels"
-            tabIndex={0}
-          >
-            <article className="rw-panel" data-reveal>
-              <div className="rw-panel__head">
-                <span className="rw-panel__index">{PANELS[0].index}</span>
-                <h3 className="rw-panel__title">{PANELS[0].title}</h3>
+          <div className="rw-limits">
+            {LIMITATIONS.map((item) => (
+              <div className="rw-limits__card" key={item.title}>
+                <h3 className="rw-limits__title">{item.title}</h3>
+                <p className="rw-limits__body">{item.body}</p>
               </div>
-              <div className="rw-panel__body">
-                <LeaseMock compact />
-                <Link href={PANELS[0].link.href} className="rw-panel__link">
-                  {PANELS[0].link.label} →
-                </Link>
-              </div>
-            </article>
-
-            <article className="rw-panel rw-panel--cream" data-reveal>
-              <div className="rw-panel__head">
-                <span className="rw-panel__index">{PANELS[1].index}</span>
-                <h3 className="rw-panel__title">{PANELS[1].title}</h3>
-              </div>
-              <div className="rw-panel__body">
-                <DiffMock />
-                <Link href={PANELS[1].link.href} className="rw-panel__link">
-                  {PANELS[1].link.label} →
-                </Link>
-              </div>
-            </article>
-
-            <article className="rw-panel rw-panel--lilac" data-reveal>
-              <div className="rw-panel__head">
-                <span className="rw-panel__index">{PANELS[2].index}</span>
-                <h3 className="rw-panel__title">{PANELS[2].title}</h3>
-              </div>
-              <div className="rw-panel__body">
-                <ChecksMock />
-                <Link href={PANELS[2].link.href} className="rw-panel__link">
-                  {PANELS[2].link.label} →
-                </Link>
-              </div>
-            </article>
-
-            <article className="rw-panel rw-panel--butter" data-reveal>
-              <div className="rw-panel__head">
-                <span className="rw-panel__index">{PANELS[3].index}</span>
-                <h3 className="rw-panel__title">{PANELS[3].title}</h3>
-              </div>
-              <div className="rw-panel__body">
-                <MergeMock />
-                <Link href={PANELS[3].link.href} className="rw-panel__link">
-                  {PANELS[3].link.label} →
-                </Link>
-              </div>
-            </article>
-          </div>
-
-          <div className="rw-panels__bar">
-            <p className="rw-eyebrow" style={{ margin: 0 }}>
-              Drag or use the arrows
-            </p>
-            <Rail
-              trackId="panel-track"
-              trackLabel="evidence panel"
-              labels={PANELS.map((panel) => panel.index)}
-              dots={false}
-            />
-          </div>
-        </section>
-
-        {/* ── Bento — what the server refuses ──────────────────────────── */}
-        <Bento />
-
-        {/* ── Evidence band ────────────────────────────────────────────── */}
-        <section className="rw-shell rw-evidence" id="evidence">
-          <div className="rw-hero__inner rw-hero__inner--start">
-            <h2 className="rw-h2" data-reveal style={{ maxWidth: '22ch' }}>
-              Claims come with their source
-            </h2>
-            <p className="rw-lead" data-reveal style={{ maxWidth: '38rem' }}>
-              Version numbers, open gates and known limits live in the repository next to the code,
-              not only on this page. These are the files a reviewer can read before trusting a
-              release.
-            </p>
+            ))}
           </div>
 
           <div className="rw-evidence__grid">
-            {EVIDENCE.map((item, index) => (
+            {EVIDENCE.map((item) => (
               <a
                 key={item.label}
                 href={item.href}
                 target="_blank"
                 rel="noreferrer"
                 className="rw-evidence__item"
-                data-reveal
-                style={delay(index * 40)}
               >
                 <span className="rw-evidence__label">{item.label}</span>
                 <span className="rw-evidence__value">{item.value}</span>
@@ -527,28 +281,30 @@ export default function Home() {
           </div>
         </section>
 
+        {/* ── 5. Maintainer and FAQ ────────────────────────────────────── */}
         <Team />
 
         <Faq />
 
-        {/* ── Closing CTA ──────────────────────────────────────────────── */}
-        <section className="rw-cta">
+        {/* ── 6. Final install action ──────────────────────────────────── */}
+        <section className="rw-cta" aria-labelledby="closing-cta-title">
           <div className="rw-shell rw-cta__inner">
-            <h2 className="rw-cta__title">Keep the merge.</h2>
+            <h2 className="rw-cta__title" id="closing-cta-title">
+              Keep the merge.
+            </h2>
             <p className="rw-cta__lead">
-              Human merge authority, backed by server-side policy. Your agents get a branch; the
-              decision stays with you.
+              Give coding agents an expiring branch, keep server policy on your own host, and review
+              every PR before anything reaches main.
             </p>
-            <Link href="/docs/getting-started/" className="rw-pill">
-              Start the quickstart
-              <IconArrowRight className="rw-pill__arrow" />
-            </Link>
-            <p className="rw-cta__note">
-              or{' '}
-              <a href="#walkthrough" className="rw-link rw-link--quiet">
-                walk through a review
+            <div className="rw-cta__actions">
+              <Link href="/docs/getting-started/" className="rw-pill rw-pill--primary">
+                Try Refweir locally
+                <IconArrowRight className="rw-pill__arrow" />
+              </Link>
+              <a href="#blocked-merge" className="rw-link rw-cta__secondary">
+                See a blocked merge
               </a>
-            </p>
+            </div>
           </div>
         </section>
       </main>
@@ -557,4 +313,3 @@ export default function Home() {
     </div>
   );
 }
-

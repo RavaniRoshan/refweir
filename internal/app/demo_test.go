@@ -41,6 +41,9 @@ func newDemoTestApp(t *testing.T, demoMode bool) *App {
 	})
 
 	ctx := context.Background()
+	if _, err := application.Store.GetRepo(ctx, "demo", "agent-lab"); err == nil {
+		return application
+	}
 	nsID := idgen.NewNS()
 	if err := application.Store.CreateNamespace(ctx, store.Namespace{
 		ID:   nsID,
@@ -275,5 +278,33 @@ func TestDemoCloneURLUsesLeaseCredentialAndLoopback(t *testing.T) {
 	}
 	if !strings.HasPrefix(got, "https://agent:tok@demo.refweir.dev/demo/agent-lab.git") {
 		t.Fatalf("unexpected clone URL with override: %s", got)
+	}
+}
+
+func TestDemoModeAutoSeedsRepoOnOpen(t *testing.T) {
+	cfg := config.Config{
+		ListenAddr: "127.0.0.1:8080",
+		DataDir:    t.TempDir(),
+		PublicURL:  "http://127.0.0.1:8080",
+		GitURL:     "127.0.0.1:8080",
+		JWTSecret:  "demo-autoseed-secret-at-least-32-bytes!",
+		DemoMode:   true,
+		DemoRepo:   "demo/agent-lab",
+	}
+	application, err := Open(cfg)
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	defer application.Close()
+
+	repo, err := application.Store.GetRepo(context.Background(), "demo", "agent-lab")
+	if err != nil {
+		t.Fatalf("GetRepo demo/agent-lab failed (expected auto-seed): %v", err)
+	}
+	if repo.FullName != "demo/agent-lab" {
+		t.Errorf("repo.FullName = %q, want demo/agent-lab", repo.FullName)
+	}
+	if _, err := application.Git.ResolveRef("demo", "agent-lab", "main"); err != nil {
+		t.Errorf("expected demo/agent-lab main commit to exist: %v", err)
 	}
 }

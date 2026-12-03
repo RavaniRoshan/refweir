@@ -9,14 +9,15 @@ interface CopyCommandProps {
   command: string;
   /** Accessible name for the button, e.g. "Copy install command". */
   label: string;
+  /** Optional shell/platform tag shown beside the command, e.g. "Bash (Linux, macOS, WSL)". */
+  shell?: string;
 }
 
 /**
- * Command block with an explicit failure path: if the clipboard API is blocked
- * or unavailable, the command itself is selected so the reader can copy it by
- * hand, and the button says so instead of silently doing nothing.
+ * Command block on a dark terminal surface with an explicit clipboard fallback:
+ * if the clipboard API is blocked, selects the exact command text.
  */
-export function CopyCommand({ command, label }: CopyCommandProps) {
+export function CopyCommand({ command, label, shell }: CopyCommandProps) {
   const [state, setState] = useState<CopyState>('idle');
   const commandRef = useRef<HTMLSpanElement>(null);
 
@@ -48,32 +49,35 @@ export function CopyCommand({ command, label }: CopyCommandProps) {
 
   return (
     <div className="rw-copy" data-state={state}>
-      <code className="rw-copy__command">
-        <span className="rw-copy__prompt" aria-hidden="true">
-          $
-        </span>
-        <span ref={commandRef} className="rw-copy__text">
-          {command}
-        </span>
-      </code>
-      <button type="button" onClick={onCopy} aria-label={label} className="rw-copy__button">
-        {state === 'copied' ? (
-          <>
-            <IconCheck className="rw-copy__icon rw-copy__icon--done" />
-            <span>Copied</span>
-          </>
-        ) : state === 'failed' ? (
-          <>
-            <IconCopy className="rw-copy__icon" />
-            <span>Select</span>
-          </>
-        ) : (
-          <>
-            <IconCopy className="rw-copy__icon" />
-            <span>Copy</span>
-          </>
-        )}
-      </button>
+      {shell ? <span className="rw-copy__shell">{shell}</span> : null}
+      <div className="rw-copy__row">
+        <code className="rw-copy__command">
+          <span className="rw-copy__prompt" aria-hidden="true">
+            $
+          </span>
+          <span ref={commandRef} className="rw-copy__text">
+            {command}
+          </span>
+        </code>
+        <button type="button" onClick={onCopy} aria-label={label} className="rw-copy__button">
+          {state === 'copied' ? (
+            <>
+              <IconCheck className="rw-copy__icon rw-copy__icon--done" />
+              <span>Copied</span>
+            </>
+          ) : state === 'failed' ? (
+            <>
+              <IconCopy className="rw-copy__icon" />
+              <span>Select</span>
+            </>
+          ) : (
+            <>
+              <IconCopy className="rw-copy__icon" />
+              <span>Copy</span>
+            </>
+          )}
+        </button>
+      </div>
       <p className="rw-copy__hint" role="status" aria-live="polite">
         {state === 'copied'
           ? 'Copied to clipboard.'

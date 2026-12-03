@@ -26,10 +26,10 @@ Three surfaces:
 | Product semantics | `web/src/styles/theme.css` | shadcn-style aliases over the tokens |
 | Site tokens | `site/app/global.css` | the same values plus washes, type ramp, `--color-fd-*` |
 | Public styles | `site/app/landing.css` | the marketing grammar only (`.rw-*`) |
-| Marketing components | `site/components/marketing/` | header, footer, rail, reveal, review records |
+| Marketing components | `site/components/marketing/` | header, hero, guided review, bento, team, faq, footer, reveal |
 | Client marks | `site/components/marketing/brand-marks.tsx` | vendor glyphs for the integration tiles |
-| Demo records | `site/components/marketing/review-mocks.tsx` | the four interactive review records |
-| Fonts | `site/app/layout.tsx` | Mona Sans Variable, `standard.css` (weight + width axes) |
+| PR #41 fixture | `site/components/marketing/pr41-fixture.ts` | shared demo fixture for the hero verdict card and guided review |
+| Fonts | `site/app/layout.tsx`, `web/src/main.tsx` | `Instrument Sans Variable` + `IBM Plex Mono` (400/500/600/700) |
 | Claims gate | `site/scripts/audit-claims.mjs`, `internal/claims/coherence_test.go` | verifiable claims |
 
 A colour changes in `web/src/styles/tokens.css` first, then in
@@ -37,116 +37,63 @@ A colour changes in `web/src/styles/tokens.css` first, then in
 
 ---
 
-## Palette
+## Palette — Signal Scanner Indigo & Crisp White
 
-Dark-first. The five brand values are the owner's design system verbatim, in
-OKLab, and every semantic token below is a translation of them rather than a
-separate choice:
+Light-first on public pages and docs (`defaultTheme: 'light'`, `forcedTheme: 'light'`), paired with a harmonised deep indigo-slate dark mode in the embedded Forge (`web/`):
 
-| Brand value | OKLab | Becomes |
-|---|---|---|
-| text | `oklab(19.05% -0.013 -0.030)` | the dark page field, and the light-mode ink |
-| background | `oklab(96.89% -0.006 -0.010)` | the dark-mode ink, and the light field |
-| primary | `oklab(39.51% -0.028 -0.100)` | `--patina`, the one interactive accent |
-| secondary | `oklab(73.69% 0.080 0.070)` | `--brass`, the warm counterweight |
-| accent | `oklab(78.14% -0.087 0.150)` | `--lime`, reserved for act-or-notice |
-
-`:root` carries the dark half; `@media (prefers-color-scheme: light)` restores
-the literal palette. Nothing in a component reads the media query, so both
-modes are one system and a section can never be half-converted.
-
-| Token | Dark (default) | Light | Role |
+| Role | Token | Value | Use |
 |---|---|---|---|
-| `--canvas` | `oklab(19.05% -0.013 -0.03)` | `oklab(96.89% -0.006 -0.01)` | page field |
-| `--slab` | `oklab(22.4% -0.013 -0.028)` | `oklab(99.4% -0.003 -0.005)` | cards, capture chrome |
-| `--raised` | `oklab(25.2% -0.012 -0.026)` | `oklab(93.6% -0.008 -0.012)` | hover, inset |
-| `--text-1` | `oklab(96.89% -0.006 -0.01)` | `oklab(19.05% -0.013 -0.03)` | ink |
-| `--text-2` | `oklab(75.5% -0.008 -0.016)` | `oklab(43% -0.012 -0.024)` | muted copy |
-| `--patina` | `oklab(48% -0.055 -0.12)` | `oklab(39.51% -0.028 -0.10)` | accent, saturated bands |
-| `--patina-bright` | `oklab(70% -0.08 -0.15)` | `oklab(50% -0.1 -0.19)` | links and accent ink |
-| `--lime` | `oklab(78.14% -0.087 0.15)` | same | the one loud colour |
-| `--brass` / `--warn` | `oklab(73.69% 0.08 0.07)` | same | pending, stale |
-| `--danger` | `oklch(70% 0.155 25)` | `oklch(55% 0.21 27)` | blocked, failed |
-| `--success` | `oklch(72% 0.14 150)` | `oklch(53% 0.13 152)` | passed |
+| Canvas | `--canvas` | `#FFFFFF` (web `#F9F9FC` light / `#161724` dark) | editorial studio background |
+| Card slab | `--slab` | `#FFFFFF` (web `#1F2133` dark) | flat cards & chrome |
+| Warm border | `--hairline` | `#D2C7BB` | structural dividers & outlines |
+| Primary ink | `--text-1` | `#111827` (dark `#F8FAFC`) | display & body ink |
+| Secondary ink | `--text-2` | `#4B5563` (dark `#CBD5E1`) | muted descriptions |
+| Primary accent | `--signal` / `--patina` | `#4F5FD5` (hover `#3F4EC4`) | primary CTA fills, links |
+| Signal accent | `--patina-bright` / `--signal-bright` | `#8B6EF7` | scanner highlights, focus accents |
+| Live signal beacon | `--lime` | `#C8FF3C` | live status dot / CLI terminal cursor accents |
+| Status | `--success` / `--danger` / `--warn` | `#16A34A` / `#DC2626` / `#D97706` | check pass, blocked merge, stale |
 
-Three tokens exist because a token can only mean one thing:
+### Plate (`#2D2F46`) — deep indigo-slate scanner panels
 
-- `--patina-ink` — light ink for a saturated band, in both modes. The team band
-  and the client band paint their own field, so their ink may not follow the
-  page's polarity.
-- `--inverse-bg` / `--inverse-ink` / `--inverse-accent` — objects that invert
-  against the page: the open question row and the release card. On a dark page
-  they lift one step; on a light page they go fully dark.
-- `--cta-ink` — the closing CTA. On the dark half it is page ink, because
-  `--ink-blue` is a band fill there and would vanish into the wash.
-
-### Plate — the four bands that stay dark in both modes
-
-The fold, the demo loop, the bento and the footer paint their own field
-whatever the device prefers, so their ink may not follow the page's polarity
-either. They all read one ramp, which is why the page has one dark instead of
-four near-blacks, and why the raised and sunken steps are the same distance
-apart in every one of them.
+The hero scanner card, the guided review console, the enforcement bento, the sticky release panel, and the footer render on deep indigo-slate (`#2D2F46`) with stepped inner wells (`#232539` sunken, `#353754` raised):
 
 | Token | Value | Role |
 |---|---|---|
-| `--plate` | `oklch(0.148 0.012 265)` | the field |
-| `--plate-raised` | `oklch(0.196 0.013 265)` | windows, cards on the field |
-| `--plate-sunken` | `oklch(0.142 0.012 265)` | transcripts, gates |
-| `--plate-ink-1/2/3` | `0.97 / 0.75 / 0.64` at the same hue | heading, body, label |
-| `--plate-hairline-soft/–/strong` | white at `5 / 8 / 14%` | rules on the field |
-| `--plate-cobalt` | `oklch(0.78 0.135 258)` | the accent that survives charcoal |
-| `--plate-pass` / `--plate-fail` | `0.8 0.15 150` / `0.76 0.16 27` | state dots, verdicts |
+| `--plate` | `#2D2F46` | scanner surface field |
+| `--plate-raised` | `#353754` | nested cards & telemetry tiles |
+| `--plate-sunken` | `#222437` | CLI transcripts, code diffs & merge gates |
+| `--plate-ink-1/2/3` | `#F8FAFC` / `#CBD5E1` / `#94A3B8` | heading, body, label contrast |
+| `--plate-hairline-soft/–/strong` | white `8%` / `13%` / `rgba(139, 110, 247, 0.34)` | structural & scanner borders |
+| `--plate-cobalt` / `--plate-indigo` | `#8B6EF7` / `#4F5FD5` | telemetry highlights & active rings |
+| `--plate-pass` / `--plate-fail` / `--plate-stale` | `#34D399` / `#FB7185` / `#FBBF24` | semantic status indicators paired with text labels |
 
-Anything that reads a `--plate-*` token is a plate; anything that reads
-`--text-*` follows the device. A section may not mix the two.
+Contrast targets across every section: **>= 4.5:1** for body copy and labels, **>= 3:1** for large display headings. Pure CSS fallback ensures immediate readability when JavaScript or WebGL is unavailable.
 
-Contrast commitments, measured through canvas-resolved computed colours rather
-than by parsing `getComputedStyle` strings: **zero** text roles below 4.5:1 (or
-3:1 at display sizes) in either mode, across every section of the landing page.
-`--patina-bright` and `--lime` are never body copy.
+### Studio Washes (`site/` only)
 
-### Marketing washes (`site/` only)
+| Token | Value | Used by |
+|---|---|---|
+| `--wash-band` | `#F7F7FB` | subtle alternating band & table hover |
+| `--wash-sky` | `#F3F5FD` | guided review canvas & closing CTA field |
+| `--wash-lilac` | `#F4F1FE` | secondary signal highlights |
+| `--wash-cream` | `#FAF7F3` | warm neutral secondary wells aligned with `#D2C7BB` |
 
-The forge never paints a wash; the public pages use five. In dark mode each is
-the same hue at a low lightness, so a pastel panel reads as a lit surface on a
-dark page rather than a hole punched in it.
+## Type — `IBM Plex Mono` + `Instrument Sans`
 
-| Token | Dark | Light | Used by |
-|---|---|---|---|
-| `--wash-band` | `oklab(21.5% -0.01 -0.022)` | `oklab(98% -0.002 -0.004)` | statement band, mock bars |
-| `--wash-sky` | `oklch(0.315 0.045 250)` | `oklch(0.93 0.038 245)` | capture stage, closing CTA |
-| `--wash-lilac` | `oklch(0.335 0.05 300)` | `oklch(0.94 0.042 300)` | band art, checks panel |
-| `--wash-cream` | `oklch(0.325 0.048 60)` | `oklch(0.955 0.022 75)` | diff panel |
-| `--wash-butter-1..4` | `oklch(0.325 0.055 258)` → `oklch(0.256 0.046 258)` | `oklch(0.94 0.045 258)` → `oklch(0.865 0.052 258)` | accordion steps |
-
-The accordion is four steps of the brand indigo in both modes. It used to be
-four steps of the lime accent, which loses its chroma at low lightness and
-turns olive — the one green on a page whose accents are cobalt and lime, and a
-different object in each mode.
-
-A wash is a background, never a text colour. The dark ramp stops at 0.285
-rather than inverting the light one, because body ink on a wash has to clear
-4.5:1 in both modes.
-
-## Type
-
-Mona Sans Variable with both the weight and width axes loaded
-(`@fontsource-variable/mona-sans/standard.css`), so headings can run wider than
-body without a second font. Mono is the system stack; it carries every label,
-SHA, ref and command.
+- **`IBM Plex Mono`** (400, 500, 600, 700): display statements, telemetry HUD headers, ordinals, commit SHAs, lease IDs, refs, and CLI commands (`tabular-nums`).
+- **`Instrument Sans Variable`**: body paragraphs, descriptions, FAQ prose, and UI labels (`web/` & `site/`).
 
 | Token | Spec | Use |
 |---|---|---|
-| `--t-display` | `clamp(2.75rem, 6.4vw, 4.5rem)` / 0.97 / 760 / `-0.035em` / stretch 108% | hero |
-| `--t-statement` | `clamp(2.25rem, 3.4vw, 3.25rem)` / 1.05 / 740 / `-0.03em` | full-bleed band statements |
-| `--t-h2` | `clamp(2rem, 3.9vw, 2.75rem)` / 1.05 / 740 / `-0.03em` | section leads |
-| `--t-h3` | `1.9375rem` / 1.10 / 720 | accordion row titles |
-| `--t-h4` | `1.4375rem` / 1.15 / 700 | panel titles, band heading |
-| `--t-lead` | `clamp(1.0625rem, 1.35vw, 1.3125rem)` / 1.5 / 400 | standfirst |
-| `--t-body` | `1rem` / 1.55 / 400 | prose |
-| `--t-ui` | `0.875rem` / 1.4 / 500 | inline links, controls |
-| `--t-label` | `0.75rem` / 1 / 500 / `0.12–0.18em` uppercase, mono | group labels, pills |
+| `--t-display` | `clamp(2.25rem, 4.9vw, 3.85rem)` / 0.98 / `-0.03em` | hero promise |
+| `--t-statement` | `clamp(2rem, 3.2vw, 3rem)` / 1.05 / `-0.03em` | full-bleed band statements |
+| `--t-h2` | `clamp(1.85rem, 3.4vw, 2.5rem)` / 1.06 / `-0.03em` | section heads |
+| `--t-h3` | `1.5rem` / 1.15 | step / card titles |
+| `--t-h4` | `1.25rem` / 1.2 | secondary headings |
+| `--t-lead` | `clamp(1rem, 1.25vw, 1.1875rem)` / 1.5 | standfirst prose |
+| `--t-body` | `1rem` / 1.55 | prose |
+| `--t-ui` | `0.875rem` / 1.4 / 500 | controls & links |
+| `--t-label` | `0.75rem` / 1 / 500 / uppercase `IBM Plex Mono` | HUD badges, ordinals |
 
 Two steps of heading, no more: a section head on the page is `--t-h2`, and the
 one statement inside a full-bleed band — the loop, the client band, the team,
@@ -184,13 +131,13 @@ wherever two of them meet.
 
 | Token | Value | Surface |
 |---|---|---|
-| `--pill` | `999px` | buttons, tags, dots, the ref probes in the lease record |
-| `--radius-xl` | `1.5rem` | captures, panels, accordion stack, art blocks (`--card-radius`) |
-| `--radius-lg` | `1.125rem` | client tiles (`--tile-radius`) |
-| `--radius-md` | `0.875rem` | review records, code wells (`--mock-radius`) |
-| `--radius-sm` | `0.625rem` | interior chips, step numbers |
-| `--radius-xs` | `0.375rem` | small controls |
-| `--radius-2xs` | `0.25rem` | inline tags |
+| `--pill` | `9999px` | buttons, pills, nav shell, badges |
+| `--radius-xl` | `1.625rem` (26px) | outer Signal Scanner panels, bento cards, accordion stack |
+| `--radius-lg` | `1.5625rem` (25px) | interactive tabs, step controls, client tiles |
+| `--radius-md` | `1.125rem` (18px) | review records, inner modules |
+| `--radius-sm` | `0.75rem` (12px) | code wells, check cards |
+| `--radius-xs` | `0.5rem` (8px) | compact controls |
+| `--radius-2xs` | `0.25rem` (4px) | inline tags |
 
 No rule in `landing.css` writes a radius literal: it names a step, so a new
 surface lands on the scale instead of beside it.
@@ -228,91 +175,35 @@ to close and focus returned to the toggle.
 
 Order is fixed unless a reader would notice the change:
 
-1. **Hero** — Originkit's `hero-62` composition, kept intact: an animated
-   grid-chrome canvas behind a display headline that breaks over three lines,
-   and one lime pill under it. The CLI ships a centred frame with its own nav
-   bar and Michroma display type; the site keeps the composition and drops the
-   rest — the site bar already owns navigation, the display type is the
-   site's own sans at 760 weight, and the drifting grid is filtered to
-   monochrome so the lime CTA is the only colour on the fold. The plate stays
-   dark in both modes — its frame is a vendored black, so its ink is literal
-   too, never a token that flips. Copy is the page's own: give agents a branch,
-   keep the merge, set in caps the way the composition sets it.
-2. **Capture stage** — full-bleed sky wash holding a browser-chrome frame with
-   the Forge drawn in markup (`forge-mock.tsx`), not a screenshot; dots and
-   arrows below; captions state that the data is seeded.
-3. **Statement band** — off-white, statement / copy / outline pill, with a
-   terminal receipt as the art. The receipt repeats the install output so the
-   sentence stays checkable.
-4. **Editorial pair + accordion** — H2 left, standfirst right, then four
-   colour-stepped `<details>` rows (Lease → Change → Checks → Merge). Native
-   `name` makes them exclusive without JavaScript. Each row opens on a
-   **hanging ordinal**: a two-digit mono index holds its own column outside the
-   text measure and every other line in the row — title, explanation, record —
-   starts on one shared edge, so the stack reads as a numbered list rather than
-   as four indents. The index column narrows below 46rem instead of eating a
-   third of the line.
-5. **Three-step numerals** — oversized figures joined by an accent hairline,
-   the Promise statement under each, then the two real commands as full-width
-   rows: command left, copy button inside the same pill on the right. The
-   button never floats over its neighbour, and the row's `min-width: 0` keeps
-   an unbroken command from pushing the pill past its column.
-6. **Client band** — one full-bleed cobalt field (`--patina`): a centred
-   statement in four lines, then the clients as monochrome marks on a
-   2 / 3 / 6-column grid, vendor mark above an uppercase mono name, each
-   linking to the tutorial that exists. It names only clients with a doc, and a
-   mono line beneath says there is no customer relationship and no vendor
-   endorsement. It is never arranged or worded as a partnership wall.
-7. **Evidence rail** — horizontal scroll-snap; one pastel panel per step, each
-   linking to the doc that specifies it.
-8. **Bento** — the page's one near-black mid-page field, a hard-edged band
-   between the pastel rail and the light evidence grid. Four cards of unequal
-   size: a tall positioning card with the accent phrase and one CTA; a wide
-   enforcement card listing refused refs with the reason each was refused; and
-   two stacked cards for checks and for the audit trail. The reference fills the
-   wide card with a testimonial; Refweir has no customer, so it carries what the
-   server refuses instead. No carousel and no clock — the rail and the footer
-   already own those. Unlike the footer this field is a surface, not a mode:
-   the tokens stay literal rather than becoming a second theme.
-9. **The loop** — right after the capture stage: the same forge at scale,
-   playing one agent session on its own instead of waiting to be scrolled. A
-   near-black field a step cooler than the bento's neutral charcoal, one
-   headline whose last line is the only lime on the band, then a five-beat rail
-   on the left and one product window on the right. The beats are the loop the
-   product enforces: lease → push → checks bound to the head → a push refused
-   by the pre-receive hook → merge. The window keeps its chrome still while the
-   screen inside it crossfades, so it reads as one product advancing rather
-   than five screenshots; all five screens stay mounted and grid-stacked, so
-   the window never resizes mid-loop and no transcript clips at 360px. The
-   reader can stop it, step through it by hand, or leave it to loop. Under
-   `prefers-reduced-motion` it becomes a still walkthrough — every screen
-   stacked and labelled, nothing on a timer — and the `<noscript>` block does
-   the same without JavaScript. It is a surface, not a second theme: literals,
-   like the bento and the footer, because it paints its own dark field in both
-   modes.
-10. **Evidence grid** — five artefacts in the repository, not testimonials.
-11. **Team** — a deep-blue band (`--ink-blue`), the darker sibling of the
-   cobalt client band, holding a
-   statement top-left and a single portrait card on the right. The portrait is
-   the owner's own avatar duotoned with `mix-blend-mode: luminosity`, so it
-   takes the band's hue and keeps its own luminance. Name, role and bio sit
-   below the frame, with links to the profile the facts came from. No invented
-   illustration of a person, no "trusted by" wall.
-12. **Questions** — six numbered rows as an exclusive `<details>` accordion: the
-   open row inverts to ink with a cobalt index chip, and a sticky ink card
-   carries the release number in large mono with one filled and one outline
-   pill. Numbering is the point: a reader can see how much is being asked. The
-   card is the only price-panel-shaped object on the page, and it carries a
-   version rather than a price.
-13. **Closing CTA** — sky wash, right-aligned, headline in `--ink-blue`.
-14. **Footer** — near-black. A dominant left block (oversized `refweir` mark,
-    one-line positioning, the ask-an-AI tiles) beside a site map of mono-labelled
-    groups — three narrow columns on a desktop, two below it, one on a phone. A
-    bottom bar carries the visitor's live local clock, `Back to top`, the
-    version, and the copyright. The mark is set in solid `--plate-ink-1`, never
-    gradient text — a clipped gradient on the largest type on the page is
-    decoration standing in for emphasis, and it flattens to a single muddy tone
-    in the print stylesheet. It is a real link to
+1. **Hero & verdict** — dark plate (`--plate`) composing the stepped uppercase
+   headline (*Give agents a branch. Keep the merge.*), concise explanation, two
+   differentiated actions (lime *Try Refweir locally* and plate-outline *See a
+   blocked merge*), and a compact `PR41_FIXTURE` verdict preview card on the right
+   with a reduced-height geometric grid/drift pattern along the lower edge.
+2. **Primary guided review** — full-bleed pale blue band (`--wash-sky`)
+   consolidating the lease-to-merge story into one 5-step interactive review
+   (`Lease → Branch push → Checks → Refused push → Blocked merge`) around the
+   same PR #41 fixture. Active tabs highlight in lime (`--lime`), product windows
+   stay near-black (`--plate`) with steady height across steps on desktop,
+   verdict and blocking reason precede the file list and optional *Inspect diff*
+   disclosure on mobile, and playback only runs when requested.
+3. **Local install & client setup** — executable, shell-labeled terminal sequence
+   (`install.sh`, `refweird bootstrap`, `REFWEIR_DATA_DIR="$PWD/data" refweird`)
+   paired with the startup listening signal, native Windows ZIP link, and six
+   compatible MCP / Git integration tiles.
+4. **Architecture & enforcement (`Bento` + `#evidence`)** — near-black `--plate`
+   bento grid linking via Next `<Link>` (`basePath`-aware) to capability leases,
+   Git transport, merge engine, and architecture, followed by grounded v0.6.0-beta
+   limitations and repository artifacts (`THREAT_MODEL.md`, `LAUNCH_READINESS.md`,
+   `CHANGELOG.md`, `LOOP_GOALS.md`, GitHub Releases).
+5. **Compact maintainer block (`#team`)** — deep-blue band (`--patina`) with the
+   duotone `luminosity` portrait beside a compact editorial statement and repo links.
+6. **Questions & sticky release card (`#questions`)** — six numbered `<details>` rows
+   paired with the sticky `v0.6.0-beta · Apache-2.0` card and lime primary CTA.
+7. **Closing CTA** — pale blue wash (`--wash-sky`) repeating *Try Refweir locally*
+   and *See a blocked merge*.
+8. **Footer** — near-black (`--plate`) bar with the `refweir` wordmark, site map,
+   ask-an-AI tiles, live local clock, `Back to top`, and version metadata.
     `/` whose glyphs are `aria-hidden` so a screen reader hears the label once;
     it is hidden in print.
 
@@ -362,29 +253,16 @@ which is coordination no CSS transition can express. Everything else stays CSS.
 
 ---
 
-## Product captures
+## Product & demo markup (`PR41_FIXTURE` + `GuidedReview`)
 
-The homepage does not ship screenshots. `site/components/marketing/forge-mock.tsx`
-renders three views as ordinary HTML — tables, headings, diff rows — so they
-reflow at 360px, keep their text selectable and stay readable by a screen reader.
-Each caption says `Demo data, seeded locally`; every value is invented; nothing
-calls the network. The diff tints are `color-mix` of `--success`/`--danger` and
-the status tokens come from `web/src/styles/tokens.css`.
+`site/components/marketing/pr41-fixture.ts` is the shared source of truth for the
+hero verdict card (`hero.tsx`) and the 5-step guided review (`guided-review.tsx`)
+plus the Bento card examples (`bento.tsx`). Every panel renders ordinary semantic
+HTML (never screenshots or canvases for prose/diffs), shows a `Demo data` label,
+uses consistent pass/blocked/stale badges with paired text and icons, and keeps the
+layout steady across steps on desktop.
 
-To change a view, edit the component and the `.rw-forge*` block in
-`landing.css`. Do not replace it with an image: an image cannot reflow, cannot be
-read aloud, and silently drifts from the product.
-
-The window is metered against itself, not against the page. Its body is 12px and
-its chrome 10px, which is the relationship a real application has between a
-table cell and the label beside it; the page's 11px floor for functional text
-does not apply inside it, and the exception is declared in the file. The mock is
-drawn at life size — no transform scale — so those values are the ones a reader
-sees. Both mocks and the demo loop carry an `impeccable-disable` comment naming
-the rules they suppress and why, so a future scan reports the reason instead of
-the finding.
-
-The PNGs below predate this and are now used only by the docs and the Open Graph
+The PNGs under `site/public/product/` are used only by the docs and the Open Graph
 image (`site/app/layout.tsx`). They were captured with:
 
 ```bash
@@ -407,21 +285,15 @@ screens, and do not caption a screenshot as live data.
 
 ---
 
-## Demo records
+## Interactive steps inside the guided review (`guided-review.tsx`)
 
-`site/components/marketing/review-mocks.tsx` holds four client components. Each
-answers one of the review questions by interaction rather than by illustration:
+- **Step 1 (`Lease`):** interactive ref probe toggling allowed (`refs/heads/agent/refund-guard`) and refused (`refs/heads/main`, `refs/tags/v2.0.0`) examples.
+- **Step 2 (`Branch push`):** accepted Smart-HTTP push transcript recording lease ID `AG_7F3C_A91`.
+- **Step 3 (`Checks`):** radio group binding passing checks to `9f2c1ab` vs marking `3f8a1c0` stale.
+- **Step 4 (`Refused push`):** pre-receive refusal on `refs/heads/main` with expandable secondary refusals and explicit contrast against review policy.
+- **Step 5 (`Blocked merge`):** verdict and blocking reason shown before the file list, with `"Inspect diff"` disclosure and `"Ignore whitespace"` switch.
 
-| Record | Question | Interaction |
-|---|---|---|
-| `LeaseMock` | what was this agent allowed to change? | select a ref → the record says whether the lease covers it; the TTL counts down |
-| `DiffMock` | what actually changed? | an "Ignore whitespace" switch collapses the indentation-only lines and recomputes `+n −n` |
-| `ChecksMock` | what passed on this commit? | arrow-key radio group; the stale row explains which commit it ran on |
-| `MergeMock` | why is the merge allowed or blocked? | resolve each gate; the button enables only when all three pass |
-
-Every value is invented and the surrounding copy says so. No record may carry a
-real token, a real clone URL or a live host name, and none of them calls the
-network. The marks in `brand-marks.tsx` come from the vendors' published glyphs
+The marks in `brand-marks.tsx` come from the vendors' published glyphs
 (simple-icons CC0, LobeHub for Cline) and are filled with `currentColor` so they
 inherit the tile. Attribution of compatibility only — never a claim of
 partnership.

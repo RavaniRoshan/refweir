@@ -186,3 +186,31 @@ func TestPreReceiveHook_RulesetEvaluation(t *testing.T) {
 		t.Fatalf("unexpected stderr output: %s", stderrDel.String())
 	}
 }
+
+func TestFormatPushRejection_RefweirBrand(t *testing.T) {
+	msg := FormatPushRejection([]SecretViolation{
+		{Path: "app.go", LineNumber: 12, Description: "API key", PatternID: "test-key", Snippet: "sk_t...1234"},
+	})
+	if strings.Contains(msg, "EXIST.IO") {
+		t.Errorf("FormatPushRejection contains legacy brand: %s", msg)
+	}
+	if !strings.Contains(msg, "[REFWEIR SECURITY: PUSH REJECTED]") {
+		t.Errorf("FormatPushRejection missing Refweir header: %s", msg)
+	}
+}
+
+func TestPreReceiveHook_DeletionUnderLeaseIncludesGH007(t *testing.T) {
+	t.Setenv("REFWEIR_LEASE_TOKEN", "dummy.jwt.token")
+	t.Setenv("REFWEIR_LEASE_ALLOWED_REFS", "refs/heads/agent/")
+	t.Setenv("REFWEIR_LEASE_EXPIRES_AT", "2099-01-01T00:00:00Z")
+
+	input := bytes.NewBufferString("1111111111111111111111111111111111111111 0000000000000000000000000000000000000000 refs/heads/agent/fix\n")
+	var stderr bytes.Buffer
+	err := PreReceiveHook(input, &stderr)
+	if err == nil {
+		t.Fatal("expected ref deletion under lease to be rejected")
+	}
+	if !strings.Contains(stderr.String(), "GH007") {
+		t.Errorf("stderr = %q, want GH007 code for lease deletion refusal", stderr.String())
+	}
+}

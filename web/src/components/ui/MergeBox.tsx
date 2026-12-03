@@ -48,6 +48,12 @@ export const MergeBox: React.FC<MergeBoxProps> = ({
   const [commitTitle, setCommitTitle] = useState(defaultTitle)
   const [commitMessage, setCommitMessage] = useState(defaultMessage)
 
+  useEffect(() => {
+    setCommitTitle(defaultTitle)
+    setCommitMessage(defaultMessage)
+    setIsConfirming(false)
+  }, [defaultTitle, defaultMessage])
+
   const isBlocked = disabled || Boolean(agentReviewBlocker?.blocked)
 
   const methodLabels = {
@@ -76,8 +82,8 @@ export const MergeBox: React.FC<MergeBoxProps> = ({
 
   if (isMerged) {
     return (
-      <div className={cn('rounded-md border border-info/40 bg-info/15 p-4 flex items-center gap-3', className)}>
-        <div className="w-8 h-8 rounded-full bg-info text-white flex items-center justify-center shrink-0">
+      <div className={cn('rounded-md border border-chart-4/40 bg-chart-4/15 p-4 flex items-center gap-3', className)}>
+        <div className="w-8 h-8 rounded-full bg-chart-4 text-zinc-950 flex items-center justify-center shrink-0">
           <GitMerge className="w-4 h-4" />
         </div>
         <div className="space-y-0.5 text-xs">

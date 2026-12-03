@@ -23,14 +23,19 @@ import {
 import { Button } from '@/components/ui/Button'
 import { Box, BoxHeader, BoxBody, BoxRow } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
+import { Markdown } from '@/components/ui/Markdown'
 import { CreateFileModal } from '@/components/modals/CreateFileModal'
 import {
   type RepoInfo,
   type FileItem,
   type SymbolItem,
   type ReleaseItem,
+  type BranchItem,
+  type CommitItem,
   getFiles,
   getFileContent,
+  getBranches,
+  getCommits,
   searchRepoSymbols,
   isDemoModeActive,
   sampleFiles,
@@ -57,11 +62,14 @@ export const RepoOverview: React.FC<RepoOverviewProps> = ({
 }) => {
   const [files, setFiles] = useState<FileItem[]>([])
   const [loading, setLoading] = useState(true)
+  const [currentPath, setCurrentPath] = useState<string>('')
   const [selectedFile, setSelectedFile] = useState<FileItem | null>(null)
   const [fileContent, setFileContent] = useState<string>('')
   const [loadingContent, setLoadingContent] = useState(false)
   const [copiedCode, setCopiedCode] = useState(false)
   const [currentBranch, setCurrentBranch] = useState(repo.defaultBranch || 'main')
+  const [branches, setBranches] = useState<BranchItem[]>([])
+  const [latestCommit, setLatestCommit] = useState<CommitItem | null>(null)
 
   // Readme State
   const [readmeContent, setReadmeContent] = useState<string>('')
@@ -89,14 +97,24 @@ export const RepoOverview: React.FC<RepoOverviewProps> = ({
   const cloneSsh = repo.cloneUrlSsh || `git@${window.location.hostname}:2222/${owner}/${name}.git`
   const activeCloneUrl = cloneProtocol === 'http' ? cloneHttp : cloneSsh
 
-  const loadTree = async () => {
+  const loadTree = async (targetPath: string = currentPath) => {
     setLoading(true)
     try {
-      const entries = await getFiles(owner, name, currentBranch)
-      setFiles(entries)
+      const [entries, branchList, commitsList] = await Promise.all([
+        getFiles(owner, name, currentBranch, targetPath),
+        getBranches(owner, name).catch(() => [] as BranchItem[]),
+        getCommits(owner, name, currentBranch).catch(() => [] as CommitItem[]),
+      ])
+      const sortedEntries = [...entries].sort((a, b) => {
+        if (a.type !== b.type) return a.type === 'tree' ? -1 : 1
+        return a.name.localeCompare(b.name)
+      })
+      setFiles(sortedEntries)
+      setBranches(branchList || [])
+      setLatestCommit(commitsList && commitsList.length > 0 ? commitsList[0] : null)
 
-      // Look for README
-      const readmeEntry = entries.find((f) => f.name.toLowerCase() === 'readme.md')
+      // Look for README in the active directory
+      const readmeEntry = sortedEntries.find((f) => f.name.toLowerCase() === 'readme.md')
       if (readmeEntry) {
         setLoadingReadme(true)
         try {
@@ -108,7 +126,7 @@ export const RepoOverview: React.FC<RepoOverviewProps> = ({
           setLoadingReadme(false)
         }
       } else {
-        setReadmeContent(isDemoModeActive() ? sampleReadme : '')
+        setReadmeContent(targetPath === '' && isDemoModeActive() ? sampleReadme : '')
       }
     } catch {
       if (isDemoModeActive()) {
@@ -124,11 +142,16 @@ export const RepoOverview: React.FC<RepoOverviewProps> = ({
   }
 
   useEffect(() => {
-    loadTree()
-    const onModeChange = () => loadTree()
+    setCurrentPath('')
+    setSelectedFile(null)
+  }, [owner, name, currentBranch])
+
+  useEffect(() => {
+    loadTree(currentPath)
+    const onModeChange = () => loadTree(currentPath)
     window.addEventListener('refweir_mode_changed', onModeChange)
     return () => window.removeEventListener('refweir_mode_changed', onModeChange)
-  }, [owner, name, currentBranch])
+  }, [owner, name, currentBranch, currentPath])
 
   const { data: releasesData } = useReleasesQuery(owner, name)
 
@@ -143,7 +166,11 @@ export const RepoOverview: React.FC<RepoOverviewProps> = ({
   }, [releasesData])
 
   const handleSelectFile = async (file: FileItem) => {
-    if (file.type !== 'blob') return
+    if (file.type === 'tree') {
+      setSelectedFile(null)
+      setCurrentPath(file.path)
+      return
+    }
     setSelectedFile(file)
     setLoadingContent(true)
     try {
@@ -239,6 +266,12 @@ export const RepoOverview: React.FC<RepoOverviewProps> = ({
     }))
   }, [files])
   const hasReadmeFile = files.some((f) => f.name.toLowerCase() === 'readme.md')
+  const branchOptions = useMemo(() => {
+    if (branches.length > 0) return branches.map((b) => b.name)
+    if (isDemoModeActive()) return [repo.defaultBranch || 'main', 'master', 'feature/autonomous-agent']
+    return [repo.defaultBranch || 'main']
+  }, [branches, repo.defaultBranch])
+  const pathSegments = currentPath ? currentPath.split('/').filter(Boolean) : []
 
   return (
     <div className="space-y-4">
@@ -253,13 +286,11 @@ export const RepoOverview: React.FC<RepoOverviewProps> = ({
               aria-label="Switch Git branch"
               className="h-8 pl-8 pr-7 bg-secondary text-foreground text-xs font-semibold rounded-md border border-border appearance-none cursor-pointer hover:bg-secondary/80 focus:border-primary outline-none shadow-2xs"
             >
-              <option value="main">main</option>
-              {isDemoModeActive() && (
-                <>
-                  <option value="master">master</option>
-                  <option value="feature/autonomous-agent">feature/autonomous-agent</option>
-                </>
-              )}
+              {branchOptions.map((bName) => (
+                <option key={bName} value={bName}>
+                  {bName}
+                </option>
+              ))}
             </select>
             <GitBranch className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 pointer-events-none" />
             <ChevronDown className="w-3 h-3 text-muted-foreground absolute right-2.5 pointer-events-none" />
@@ -269,7 +300,8 @@ export const RepoOverview: React.FC<RepoOverviewProps> = ({
           <div className="flex items-center gap-3 text-xs text-muted-foreground font-medium">
             <span className="flex items-center gap-1 hover:text-foreground cursor-pointer">
               <GitBranch className="w-3.5 h-3.5" />
-              <strong>{files.length > 0 ? 1 : 0}</strong> branch
+              <strong>{files.length > 0 || branches.length > 0 ? branchOptions.length : 0}</strong>{' '}
+              {branchOptions.length === 1 ? 'branch' : 'branches'}
             </span>
             <span>•</span>
             <span className="flex items-center gap-1 hover:text-foreground cursor-pointer">
@@ -677,17 +709,55 @@ git push -u origin main`}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column (9 cols / 75%): File Tree + Readme */}
           <div className="lg:col-span-8 xl:col-span-9 space-y-5">
+            {/* Directory Breadcrumb when nested inside a folder */}
+            {currentPath && (
+              <nav aria-label="Directory breadcrumb" className="flex items-center gap-1.5 text-xs font-mono text-text-2">
+                <button
+                  type="button"
+                  onClick={() => setCurrentPath('')}
+                  className="text-signal hover:underline font-semibold cursor-pointer"
+                >
+                  {name}
+                </button>
+                {pathSegments.map((seg, idx) => {
+                  const prefix = pathSegments.slice(0, idx + 1).join('/')
+                  const isLast = idx === pathSegments.length - 1
+                  return (
+                    <React.Fragment key={prefix}>
+                      <span className="text-text-3">/</span>
+                      {isLast ? (
+                        <span className="text-text-1 font-semibold">{seg}</span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setCurrentPath(prefix)}
+                          className="text-signal hover:underline cursor-pointer"
+                        >
+                          {seg}
+                        </button>
+                      )}
+                    </React.Fragment>
+                  )
+                })}
+              </nav>
+            )}
+
             {/* File Tree Box (Primer Table) */}
             <Box>
               {/* Latest Commit Table Header */}
               <BoxHeader className="py-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <div className="w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center shrink-0">
-                    {owner.slice(0, 1).toLowerCase()}
+                    {(latestCommit?.author?.name || owner).slice(0, 1).toLowerCase()}
                   </div>
                   <span className="font-semibold text-foreground truncate">
-                    {files[0]?.lastCommitMessage || 'Initial commit'}
+                    {latestCommit?.message || files[0]?.lastCommitMessage || 'Initial commit'}
                   </span>
+                  {latestCommit?.shortSha && (
+                    <span className="px-1.5 py-0.5 rounded bg-raised border border-hairline font-mono text-[11px] text-text-2 shrink-0">
+                      {latestCommit.shortSha}
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-3 text-xs text-muted-foreground shrink-0 font-mono">
@@ -700,7 +770,7 @@ git push -u origin main`}
                     <span className="hover:underline">History</span>
                   </button>
                   <span>•</span>
-                  <Button variant="ghost" size="xs" onClick={loadTree} className="p-1 h-6 w-6">
+                  <Button variant="ghost" size="xs" onClick={() => loadTree(currentPath)} className="p-1 h-6 w-6">
                     <RefreshCw className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`} />
                   </Button>
                 </div>
@@ -708,6 +778,20 @@ git push -u origin main`}
 
               {/* File Rows */}
               <div>
+                {currentPath && (
+                  <BoxRow
+                    onClick={() => {
+                      const parent = pathSegments.slice(0, -1).join('/')
+                      setCurrentPath(parent)
+                    }}
+                    className="cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-2.5 text-xs font-mono text-signal font-semibold">
+                      <Folder className="w-4 h-4 shrink-0" />
+                      <span>..</span>
+                    </div>
+                  </BoxRow>
+                )}
                 {files.map((file) => (
                   <BoxRow
                     key={file.path}
@@ -761,9 +845,7 @@ git push -u origin main`}
                       <span>Loading README...</span>
                     </div>
                   ) : readmeContent ? (
-                    <div className="prose prose-invert max-w-none text-xs sm:text-sm text-foreground/90 font-sans leading-relaxed whitespace-pre-wrap">
-                      {readmeContent}
-                    </div>
+                    <Markdown content={readmeContent} />
                   ) : (
                     <div className="space-y-3">
                       <h2 className="text-xl font-bold text-foreground tracking-tight flex items-center gap-2 border-b border-border pb-2">
@@ -806,17 +888,19 @@ git push -u origin main`}
                 {repo.description || 'Enterprise self-hosted Git forge built in pure Go for humans and autonomous coding agents.'}
               </p>
 
-              {/* Topic Tags */}
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {['git-forge', 'pure-go', 'mcp-server', 'autonomous-agents'].map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-2 py-0.5 rounded-full bg-secondary text-foreground text-[11px] font-mono border border-border hover:border-primary cursor-pointer transition-colors"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
+              {/* Topic Tags (Demo fixtures only) */}
+              {isDemoModeActive() && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {['git-forge', 'pure-go', 'mcp-server', 'autonomous-agents'].map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-2 py-0.5 rounded-full bg-secondary text-foreground text-[11px] font-mono border border-border hover:border-primary cursor-pointer transition-colors"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Releases Section */}

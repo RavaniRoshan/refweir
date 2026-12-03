@@ -1,168 +1,134 @@
-@import url("https://fonts.googleapis.com/css2?family=Michroma&display=swap");
 @import 'tailwindcss';
 @import "./originkit-section-theme.css";
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
 
-/* ─── Refweir design system (see DESIGN.md) ─────────────────────────────
-   One palette for the landing, the docs, and the product. The five brand
-   values are the owner's design system verbatim, in OKLab:
-
-     text        oklab(19.05% -0.013 -0.030)
-     background  oklab(96.89% -0.006 -0.010)
-     primary     oklab(39.51% -0.028 -0.100)
-     secondary   oklab(73.69%  0.080  0.070)
-     accent      oklab(78.14% -0.087  0.150)
-
-   The site is dark-first. `:root` holds the dark translation of those values
-   and `@media (prefers-color-scheme: light)` restores the literal palette, so
-   a device that asks for light gets it and everything else gets the dark
-   surface. Nothing below reads the media query: components only ever read the
-   semantic tokens, which is what keeps both modes one system instead of two
-   themes. The forge in web/ keeps its own System/Light/Dark control. */
+/* ─── Refweir Signal Scanner Design System (see DESIGN.md) ───────────────────
+   One palette for the landing, the docs, and the embedded forge (`web/src/styles/tokens.css`).
+   Studio crisp white ground (#FFFFFF) + warm architectural borders (#D2C7BB) +
+   deep indigo-slate Signal Scanner panels (#2D2F46) + primary Signal Indigo (#4F5FD5)
+   & Electric Violet (#8B6EF7), paired with Refweir semantic status tokens. */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Neutrals — the brand text value used as the dark field, with its hue
-     carried rather than flattened to grey. */
-  --canvas: oklab(19.05% -0.013 -0.03);
-  --slab: oklab(22.4% -0.013 -0.028);
-  --raised: oklab(25.2% -0.012 -0.026);
-  --hairline: oklab(100% 0 0 / 0.13);
-  --text-1: oklab(96.89% -0.006 -0.01);
-  --text-2: oklab(75.5% -0.008 -0.016);
-  --text-3: oklab(70.5% -0.008 -0.016);
+  /* Neutrals — crisp studio white with warm structural rules */
+  --canvas: #ffffff;
+  --slab: #ffffff;
+  --raised: #f4f5fa;
+  --hairline: #d2c7bb;
+  --hairline-soft: rgba(210, 199, 187, 0.56);
+  --text-1: #111827;
+  --text-2: #4b5563;
+  --text-3: #64748b;
 
-  /* Primary — the brand indigo. On a dark field it has to lift to stay ink,
-     and it stays a fill colour for the saturated bands. */
-  --patina: oklab(48% -0.055 -0.12);
-  --patina-hover: oklab(42% -0.055 -0.12);
-  --patina-ink: oklab(98% -0.004 -0.008);
-  --patina-soft: oklab(28% -0.035 -0.06);
-  --patina-bright: oklab(70% -0.08 -0.15);
+  /* Primary & Accent — Signal Indigo + Electric Violet */
+  --patina: #4f5fd5;
+  --patina-hover: #3f4ec4;
+  --patina-ink: #ffffff;
+  --patina-soft: #eef0fd;
+  --patina-bright: #8b6ef7;
 
-  /* Accent — the brand lime. This is the one loud colour in the system and it
-     is reserved for the thing the reader should do or notice. */
-  --lime: oklab(78.14% -0.087 0.15);
-  --lime-hover: oklab(84% -0.09 0.16);
-  --lime-ink: oklab(18% -0.02 -0.03);
-  --lime-soft: oklab(29% -0.05 0.06);
+  /* Refweir high-contrast beacon & terminal accent */
+  --lime: #c8ff3c;
+  --lime-hover: #b8ee2c;
+  --lime-ink: #111827;
+  --lime-soft: #f2fde0;
 
-  /* Secondary — the brand peach, warm against the cool neutrals. */
-  --brass: oklab(73.69% 0.08 0.07);
-  --brass-hover: oklab(66% 0.09 0.07);
-  --brass-soft: oklab(28% 0.045 0.045);
+  /* Warm Amber & Status Tokens */
+  --brass: #d97706;
+  --brass-hover: #b45309;
+  --brass-soft: #fef3c7;
   --warn: var(--brass);
-  /* The peach is a surface colour; as ink it needs help on paper. */
-  --warn-ink: var(--brass);
+  --warn-ink: #92400e;
 
-  --danger: oklch(70% 0.155 25);
-  --danger-soft: oklch(28% 0.07 25);
-  --success: oklch(72% 0.14 150);
-  --success-soft: oklch(27% 0.06 150);
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --success: #16a34a;
+  --success-soft: #f0fdf4;
 
+  /* Physics & Motion Curves */
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--patina);
+  --shadow-panel: 0 24px 60px -24px rgba(17, 24, 39, 0.22);
+  --shadow-scanner: 0 28px 64px -20px rgba(45, 47, 70, 0.34);
 
-  /* One scale, five steps. Anything that needs a corner picks from it, so two
-     surfaces that meet always meet on the same radius. */
+  /* Radii & Measure (8px base · 16px grid · 24px card pad · 80px section) */
   --radius-2xs: 0.25rem;
-  --radius-xs: 0.375rem;
-  --radius-sm: 0.625rem;
-  --radius-md: 0.875rem;
-  --radius-lg: 1.125rem;
-  --radius-xl: 1.5rem;
+  --radius-xs: 0.5rem;
+  --radius-sm: 0.75rem;
+  --radius-md: 1.125rem;
+  --radius-lg: 1.5625rem;   /* 25px controls / interactive steps */
+  --radius-xl: 1.625rem;    /* 26px cards / scanner stage */
   --radius: var(--radius-xs);
-
-  /* One radius per surface, so corners line up wherever two of them meet. */
+  --card-radius: var(--radius-xl);
+  --control-radius: var(--radius-lg);
   --tile-radius: var(--radius-lg);
   --mock-radius: var(--radius-md);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--patina-bright);
-  /* Hover panels and sheets lift off the plate with shade, not with a glow:
-     in dark mode a light halo reads as fog, so the shadow stays black in both
-     themes and only its weight changes. */
-  --shadow-panel: 0 24px 56px -24px oklch(0 0 0 / 0.55);
+  --pill: 9999px;
 
-  /* ── Rhythm ─────────────────────────────────────────────────────────
-     One vertical measure for the whole page. Every band opens and closes on
-     it, so eleven sections read as one document instead of eleven blocks
-     spaced by eye. */
-  --section-y: clamp(4.5rem, 7vw, 7rem);
-  --section-y-tight: clamp(3rem, 4.5vw, 4rem);
-  --head-gap: 1.25rem;
+  --section-y: clamp(3.75rem, 6vw, 5rem);      /* 80px desktop cadence */
+  --section-y-tight: clamp(2.75rem, 4.2vw, 3.75rem);
+  --card-pad: 1.5rem;                           /* 24px card padding */
+  --grid-gap: 1rem;                             /* 16px grid gap */
+  --head-gap: 1rem;
+  --shell: 80rem;
+  --gutter: 1.25rem;
+  --bar-h: 4.25rem;
 
-  /* ── Marketing layer ────────────────────────────────────────────────
-     Washes and type are used by the public pages only; the forge never
-     paints a wash. In dark mode every wash is the same hue at a low
-     lightness, so a pastel panel reads as a lit surface on a dark page
-     rather than a hole punched in it. */
-  --wash-band: oklab(21.5% -0.01 -0.022);
-  --wash-sky: oklch(0.315 0.045 250);
-  --wash-lilac: oklch(0.335 0.05 300);
-  --wash-cream: oklch(0.325 0.048 60);
-  /* The stepped accordion reads as four steps of the brand indigo. It used to
-     be four steps of lime, which on a dark field loses its chroma and turns
-     olive — the one green on a page whose accents are cobalt and lime. */
-  --wash-butter-1: oklch(0.325 0.055 258);
-  --wash-butter-2: oklch(0.3 0.052 258);
-  --wash-butter-3: oklch(0.278 0.049 258);
-  --wash-butter-4: oklch(0.256 0.046 258);
-  --ink-blue: oklab(34% -0.05 -0.1);
-  /* Ink for the closing CTA. The band paints a sky wash, so on the dark
-     half of the skin the headline has to be page ink, not band blue. */
-  --cta-ink: var(--text-1);
+  /* Studio Washes (Site only) */
+  --wash-band: #f7f7fb;
+  --wash-sky: #f3f5fd;
+  --wash-lilac: #f4f1fe;
+  --wash-cream: #faf7f3;
+  --wash-butter-1: #eef0fd;
+  --wash-butter-2: #e4e7fb;
+  --wash-butter-3: #d9def9;
+  --wash-butter-4: #cdd4f7;
+  --ink-blue: #2d2f46;
+  --cta-ink: #111827;
 
-  /* Objects that invert against the page: the open question row and the
-     release card. On a dark page they lift one step; on a light page they
-     go fully dark. `--inverse-accent` is the ink for an accent *inside*
-     one of them, which is a different job from ink on the page. */
-  --inverse-bg: var(--raised);
-  --inverse-ink: var(--text-1);
-  --inverse-accent: var(--patina-bright);
+  /* Inverted surfaces & Deep Indigo-Slate Focal Scanner (--plate = #2D2F46) */
+  --inverse-bg: #2d2f46;
+  --inverse-ink: #f8fafc;
+  --inverse-accent: #8b6ef7;
 
-  /* ── Plate ──────────────────────────────────────────────────────────
-     Four bands paint their own dark field whatever the device prefers: the
-     fold, the demo loop, the bento and the footer. They all read this one
-     ramp, which is why the page has one dark instead of four near-blacks,
-     and why the raised and sunken steps stay the same distance apart. */
-  --plate: oklch(0.148 0.012 265);
-  --plate-raised: oklch(0.196 0.013 265);
-  --plate-sunken: oklch(0.142 0.012 265);
-  --plate-ink-1: oklch(0.97 0.004 265);
-  --plate-ink-2: oklch(0.75 0.01 265);
-  --plate-ink-3: oklch(0.64 0.01 265);
-  --plate-hairline-soft: oklch(1 0 0 / 0.05);
-  --plate-hairline: oklch(1 0 0 / 0.08);
-  --plate-hairline-strong: oklch(1 0 0 / 0.14);
-  /* The accent has to survive charcoal: the brand indigo turns to mud at this
-     lightness, so a plate carries its lighter step instead. */
-  --plate-cobalt: oklch(0.78 0.135 258);
-  --plate-pass: oklch(0.8 0.15 150);
-  --plate-fail: oklch(0.76 0.16 27);
-  --plate-pass-soft: oklch(0.28 0.06 152);
-  --plate-fail-soft: oklch(0.3 0.08 27);
-  --plate-lime-soft: oklch(0.3 0.07 120);
+  --plate: #2d2f46;
+  --plate-raised: #353754;
+  --plate-sunken: #222437;
+  --plate-ink-1: #f8fafc;
+  --plate-ink-2: #cbd5e1;
+  --plate-ink-3: #94a3b8;
+  --plate-hairline-soft: rgba(255, 255, 255, 0.08);
+  --plate-hairline: rgba(255, 255, 255, 0.13);
+  --plate-hairline-strong: rgba(139, 110, 247, 0.34);
+  --plate-cobalt: #8b6ef7;
+  --plate-indigo: #4f5fd5;
+  --plate-pass: #34d399;
+  --plate-fail: #fb7185;
+  --plate-stale: #fbbf24;
+  --plate-pass-soft: rgba(52, 211, 153, 0.14);
+  --plate-fail-soft: rgba(251, 113, 133, 0.16);
+  --plate-stale-soft: rgba(251, 191, 36, 0.15);
+  --plate-lime-soft: rgba(200, 255, 60, 0.15);
 
-  --pill: 999px;
-  --card-radius: var(--radius-xl);
-  --shell: 82rem;
-  --gutter: 1.5rem;
-  /* The navigation bar's height. Shared with the mobile sheet, which is
-     portalled to the body and so cannot inherit it from the bar itself. */
-  --bar-h: 3.75rem;
-
-  --t-display: clamp(2.75rem, 6.4vw, 4.5rem);
-  --t-statement: clamp(2.25rem, 3.4vw, 3.25rem);
-  --t-h2: clamp(2rem, 3.9vw, 2.75rem);
-  --t-h3: 1.9375rem;
-  --t-h4: 1.4375rem;
-  --t-lead: clamp(1.0625rem, 1.35vw, 1.3125rem);
+  /* Type Ramp */
+  --t-display: clamp(2.25rem, 4.9vw, 3.85rem);
+  --t-statement: clamp(2rem, 3.2vw, 3rem);
+  --t-h2: clamp(1.85rem, 3.4vw, 2.5rem);
+  --t-h3: 1.5rem;
+  --t-h4: 1.25rem;
+  --t-lead: clamp(1rem, 1.25vw, 1.1875rem);
   --t-body: 1rem;
   --t-ui: 0.875rem;
   --t-label: 0.75rem;
 
-  /* Legacy semantic aliases used by the marketing components. */
+  /* Self-hosted Font Stacks */
+  --font-sans: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Legacy aliases & Forge compatibility */
   --paper: var(--canvas);
   --paper-2: var(--raised);
   --paper-3: var(--slab);
@@ -177,9 +143,9 @@
   --signal-soft: var(--patina-soft);
   --ember: var(--brass);
   --ember-2: var(--brass-hover);
-  --pass: var(--patina);
+  --pass: var(--success);
 
-  /* Fumadocs (docs theme) derived from the same palette */
+  /* Fumadocs theme tokens */
   --color-fd-background: var(--canvas);
   --color-fd-foreground: var(--text-1);
   --color-fd-muted: var(--raised);
@@ -195,65 +161,11 @@
   --color-fd-secondary-foreground: var(--text-1);
   --color-fd-accent: var(--patina-soft);
   --color-fd-accent-foreground: var(--text-1);
-  --color-fd-ring: var(--patina-bright);
+  --color-fd-ring: var(--patina);
   --color-fd-warning: var(--brass);
   --color-fd-success: var(--pass);
-}
 
-/* Light — the literal palette, unchanged, for a device that asks for it. */
-@media (prefers-color-scheme: light) {
-  :root {
-    color-scheme: light;
-
-    --canvas: oklab(96.89% -0.006 -0.01);
-    --slab: oklab(99.4% -0.003 -0.005);
-    --raised: oklab(93.6% -0.008 -0.012);
-    --hairline: oklab(88.5% -0.006 -0.01);
-    --text-1: oklab(19.05% -0.013 -0.03);
-    --text-2: oklab(43% -0.012 -0.024);
-    --text-3: oklab(50% -0.012 -0.024);
-
-    --patina: oklab(39.51% -0.028 -0.1);
-    --patina-hover: oklab(33% -0.03 -0.1);
-    --patina-ink: oklab(98.5% -0.003 -0.006);
-    --patina-soft: oklab(93.5% -0.02 -0.04);
-    --patina-bright: oklab(50% -0.1 -0.19);
-
-    --lime: oklab(78.14% -0.087 0.15);
-    --lime-hover: oklab(72% -0.085 0.145);
-    --lime-ink: oklab(20% -0.02 -0.03);
-    --lime-soft: oklab(95% -0.06 0.11);
-
-    --brass: oklab(73.69% 0.08 0.07);
-    --brass-hover: oklab(64% 0.09 0.07);
-    --brass-soft: oklab(94% 0.04 0.05);
-    --warn-ink: color-mix(in oklab, var(--brass) 52%, var(--text-1));
-
-    --danger: oklch(55% 0.21 27);
-    --danger-soft: oklch(95% 0.035 27);
-    --success: oklch(50% 0.13 152);
-    --success-soft: oklch(95% 0.03 152);
-
-    --wash-band: oklab(98% -0.002 -0.004);
-    --wash-sky: oklch(0.93 0.038 245);
-    --wash-lilac: oklch(0.94 0.042 300);
-    --wash-cream: oklch(0.955 0.022 75);
-    --wash-butter-1: oklch(0.94 0.045 258);
-    --wash-butter-2: oklch(0.915 0.048 258);
-    --wash-butter-3: oklch(0.89 0.05 258);
-    --wash-butter-4: oklch(0.865 0.052 258);
-    --ink-blue: oklab(30% -0.05 -0.11);
-    --cta-ink: var(--ink-blue);
-    --inverse-bg: var(--text-1);
-    --inverse-ink: var(--slab);
-    --inverse-accent: var(--patina-bright);
-    --shadow-panel: 0 24px 56px -24px oklch(0 0 0 / 0.18);
-  }
-}
-
-/* shadcn semantic variables — aliases onto the unified tokens so registry
-   components inherit the identity instead of replacing it. */
-:root {
+  /* shadcn semantic aliases */
   --background: var(--canvas);
   --foreground: var(--text-1);
   --card: var(--slab);
@@ -332,8 +244,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --font-sans: 'Mona Sans Variable', 'Mona Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-sans: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 }
 
 /* ─── Base ─────────────────────────────────────────────────────────── */
@@ -341,6 +253,7 @@
 html {
   scrollbar-gutter: stable;
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--bar-h) + 1.5rem);
 }
 
 html > body[data-scroll-locked] {
@@ -348,7 +261,7 @@ html > body[data-scroll-locked] {
 }
 
 body {
-  font-family: 'Mona Sans Variable', 'Mona Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
   background: var(--canvas);
   color: var(--text-1);
   -webkit-font-smoothing: antialiased;

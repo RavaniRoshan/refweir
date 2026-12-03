@@ -17,6 +17,7 @@ import (
 
 	"github.com/go-git/go-git/v6/plumbing/object"
 	"refweir.dev/internal/audit"
+	"refweir.dev/internal/gitstore"
 	"refweir.dev/internal/store"
 	"refweir.dev/pkg/agentlease"
 	"refweir.dev/pkg/idgen"
@@ -70,6 +71,9 @@ func (l *demoRateLimiter) allow(key string, now time.Time) (bool, time.Duration)
 func (a *App) registerDemoRoutes(mux *http.ServeMux) {
 	if !a.Config.DemoMode {
 		return
+	}
+	if a.Store != nil && a.Git != nil && a.Config.DemoRepo != "" {
+		_ = a.ensureDemoRepoSeeded(context.Background())
 	}
 	if a.demoLimiter == nil {
 		a.demoLimiter = newDemoRateLimiter()
@@ -258,6 +262,84 @@ func (a *App) runDemoMerge(ctx context.Context, prNumber int) (*demoMergeResult,
 }
 
 var errDemoRepoUnavailable = errors.New("demo repository is not seeded yet; run deploy/demo/seed.sh")
+
+func (a *App) ensureDemoRepoSeeded(ctx context.Context) error {
+	owner, name, ok := strings.Cut(a.Config.DemoRepo, "/")
+	if !ok || owner == "" || name == "" {
+		return nil
+	}
+	if _, err := a.Store.GetRepo(ctx, owner, name); err == nil {
+		return nil
+	}
+	ns, err := a.Store.GetNamespaceBySlug(ctx, owner)
+	var nsID string
+	if err != nil {
+		nsID = idgen.NewNS()
+		if cerr := a.Store.CreateNamespace(ctx, store.Namespace{
+			ID:   nsID,
+			Slug: owner,
+			Type: "team",
+			Name: owner,
+		}); cerr != nil {
+			if existing, gerr := a.Store.GetNamespaceBySlug(ctx, owner); gerr == nil {
+				nsID = existing.ID
+			} else {
+				return cerr
+			}
+		}
+	} else {
+		nsID = ns.ID
+	}
+
+	cloneBase := strings.TrimSpace(a.Config.GitURL)
+	if cloneBase == "" {
+		cloneBase = strings.TrimSpace(a.Config.PublicURL)
+	}
+	if cloneBase != "" && !strings.Contains(cloneBase, "://") {
+		cloneBase = "http://" + cloneBase
+	}
+	cloneBase = strings.TrimRight(cloneBase, "/")
+	webBase := strings.TrimRight(strings.TrimSpace(a.Config.PublicURL), "/")
+
+	repo := store.Repo{
+		ID:               idgen.NewRepo(),
+		NamespaceID:      nsID,
+		Name:             name,
+		FullName:         owner + "/" + name,
+		Description:      "Interactive sandbox repository for capability leases and agent pull requests.",
+		DefaultBranch:    "main",
+		Visibility:       "public",
+		CloneURL:         fmt.Sprintf("%s/%s/%s.git", cloneBase, owner, name),
+		WebURL:           fmt.Sprintf("%s/%s/%s", webBase, owner, name),
+		AllowMergeCommit: true,
+		AllowSquashMerge: true,
+	}
+	if err := a.Store.CreateRepo(ctx, repo); err != nil {
+		if _, gerr := a.Store.GetRepo(ctx, owner, name); gerr != nil {
+			return err
+		}
+	}
+	if !a.Git.Exists(owner, name) {
+		if _, err := a.Git.Init(owner, name, "main"); err != nil {
+			return err
+		}
+		sig := object.Signature{Name: "Refweir Demo", Email: "demo@refweir.dev", When: time.Now().UTC()}
+		_, err := a.Git.WriteFiles(owner, name, "main", []gitstore.FileChange{
+			{
+				Path:    "README.md",
+				Content: "# " + owner + "/" + name + "\n\nSandbox repository for Refweir capability leases (`refs/heads/agent/*`) and review gates.\n",
+			},
+			{
+				Path:    "pkg/refund/refund.go",
+				Content: "package refund\n\nimport \"errors\"\n\nfunc CanRefund(captured bool) error {\n\tif !captured {\n\t\treturn errors.New(\"order must be captured before refund\")\n\t}\n\treturn nil\n}\n",
+			},
+		}, sig, "Initial sandbox commit")
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
 
 type demoAgentRunResult struct {
 	OK        bool     `json:"ok"`

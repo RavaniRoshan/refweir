@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/go-git/go-git/v6/plumbing/object"
@@ -53,11 +54,15 @@ func Bootstrap(ctx context.Context, cfg config.Config, email, namespaceSlug stri
 
 	// 1. Create User
 	userID := idgen.NewUser()
-	if _, err := application.Store.UpsertUserByEmail(ctx, email, func() string { return userID }); err != nil {
+	if err := application.Store.CreateUserWithPassword(ctx, store.User{
+		ID:     userID,
+		Email:  email,
+		Login:  namespaceSlug,
+		Name:   namespaceSlug,
+		Role:   "admin",
+		Status: "active",
+	}); err != nil {
 		return nil, fmt.Errorf("bootstrap: create user: %w", err)
-	}
-	if err := application.Store.UpdateUserRole(ctx, userID, "admin"); err != nil {
-		return nil, fmt.Errorf("bootstrap: set admin role: %w", err)
 	}
 	user, err := application.Store.GetUser(ctx, userID)
 	if err != nil {
@@ -119,6 +124,14 @@ func Bootstrap(ctx context.Context, cfg config.Config, email, namespaceSlug stri
 	repoName := "demo"
 	fullName := namespaceSlug + "/" + repoName
 	repoID := idgen.NewRepo()
+	cloneBase := strings.TrimSpace(cfg.GitURL)
+	if cloneBase == "" {
+		cloneBase = strings.TrimSpace(cfg.PublicURL)
+	}
+	if cloneBase != "" && !strings.Contains(cloneBase, "://") {
+		cloneBase = "http://" + cloneBase
+	}
+	cloneBase = strings.TrimRight(cloneBase, "/")
 	repoRecord := store.Repo{
 		ID:                  repoID,
 		NamespaceID:         nsID,
@@ -127,7 +140,7 @@ func Bootstrap(ctx context.Context, cfg config.Config, email, namespaceSlug stri
 		Description:         "Initial repository created during bootstrap",
 		DefaultBranch:       "main",
 		Visibility:          "public",
-		CloneURL:            fmt.Sprintf("%s/%s.git", cfg.GitURL, fullName),
+		CloneURL:            fmt.Sprintf("%s/%s.git", cloneBase, fullName),
 		WebURL:              fmt.Sprintf("%s/%s", cfg.PublicURL, fullName),
 		AllowMergeCommit:    true,
 		AllowSquashMerge:    true,

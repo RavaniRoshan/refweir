@@ -36,39 +36,39 @@ const menus: Record<MenuKey, { label: string; items: MenuItem[] }> = {
     items: [
       {
         href: '/#walkthrough',
-        title: 'Lease scope',
-        note: 'What an agent may change',
+        title: 'Guided review',
+        note: 'Lease to merge gate on PR #41',
         icon: IconBranch,
       },
       {
-        href: '/#evidence-panels',
-        title: 'Proposed change',
-        note: 'The diff, with its provenance',
-        icon: IconCopy,
-      },
-      {
-        href: '/#evidence',
-        title: 'Checks on the head',
-        note: 'Results bound to a commit',
+        href: '/#blocked-merge',
+        title: 'Blocked merge',
+        note: 'Why PR #41 waits for approval',
         icon: IconCheck,
       },
       {
         href: '/#install',
-        title: 'Install',
-        note: 'Three steps to a first pull request',
+        title: 'Local install',
+        note: 'Install, bootstrap, and run',
         icon: IconTerminal,
       },
       {
-        href: '/#one-binary',
-        title: 'One binary',
-        note: 'Your Git server, not ours',
-        icon: IconServer,
+        href: '/#clients',
+        title: 'Agent clients',
+        note: 'Claude Code, Cursor, Cline, Codex',
+        icon: IconPlug,
       },
       {
-        href: '/#clients',
-        title: 'Clients',
-        note: 'Any MCP client, or plain Git',
-        icon: IconPlug,
+        href: '/#enforcement',
+        title: 'Pre-receive enforcement',
+        note: 'What the server refuses',
+        icon: IconCopy,
+      },
+      {
+        href: '/#evidence',
+        title: 'Trust & limits',
+        note: 'Threat model, status, changelog',
+        icon: IconServer,
       },
     ],
   },
@@ -202,7 +202,8 @@ export function SiteHeader({ current }: { current?: Current }) {
         </Link>
 
         <nav className="rw-nav" aria-label="Primary">
-          <ul className="rw-nav__list">
+          <div className="rw-nav__capsule">
+            <ul className="rw-nav__list">
             {menuKeys.map((key) => (
               <li
                 key={key}
@@ -269,6 +270,7 @@ export function SiteHeader({ current }: { current?: Current }) {
               </Link>
             </li>
           </ul>
+          </div>
         </nav>
 
         <div className="rw-bar__actions">
@@ -281,7 +283,7 @@ export function SiteHeader({ current }: { current?: Current }) {
           >
             <IconGitHub className="rw-bar__github" />
           </a>
-          <Link href="/docs/getting-started/" className="rw-pill rw-pill--sm">
+          <Link href="/docs/getting-started/" className="rw-pill rw-pill--primary rw-pill--sm">
             Install
           </Link>
         </div>
@@ -346,7 +348,7 @@ export function SiteHeader({ current }: { current?: Current }) {
 
                 <Link
                   href="/docs/getting-started/"
-                  className="rw-pill rw-sheet__cta"
+                  className="rw-pill rw-pill--primary rw-sheet__cta"
                   onClick={() => setSheet(false)}
                 >
                   Install

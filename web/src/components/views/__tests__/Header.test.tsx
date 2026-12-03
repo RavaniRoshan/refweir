@@ -145,4 +145,72 @@ describe('Header Component', () => {
     expect(screen.getByTestId('environment-indicator-badge')).toBeInTheDocument()
     expect(screen.getByTestId('environment-indicator-badge')).toHaveTextContent(/SANDBOX|DEV|DEMO/i)
   })
+
+  it('shows Sign In button and does not impersonate mock user when unauthenticated', async () => {
+    vi.mocked(api.isDemoModeActive).mockReturnValue(false)
+    vi.mocked(api.checkActiveSession).mockResolvedValueOnce({
+      authenticated: false,
+      user: null,
+    })
+
+    render(
+      <Header
+        repo={mockRepo}
+        activeTab="code"
+        onTabChange={vi.fn()}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /sign in/i })).toBeInTheDocument()
+    })
+    expect(screen.queryByTitle('Signed in as @shiva')).not.toBeInTheDocument()
+  })
+
+  it('renders accessible theme toggle button and updates document dark class', () => {
+    render(
+      <Header
+        repo={mockRepo}
+        activeTab="code"
+        onTabChange={vi.fn()}
+      />
+    )
+
+    const themeBtn = screen.getByRole('button', { name: /switch to (dark|light) mode/i })
+    expect(themeBtn).toBeInTheDocument()
+    fireEvent.click(themeBtn)
+    expect(screen.getByRole('button', { name: /switch to (dark|light) mode/i })).toBeInTheDocument()
+  })
+
+  it('navigates notification PR links to prs tab and uses dynamic MCP tools tooltip', async () => {
+    vi.spyOn(api, 'getNotifications').mockResolvedValueOnce([
+      {
+        id: 'notif-1',
+        eventType: 'pr.opened',
+        title: 'PR #12 ready for review',
+        body: 'Checks passed',
+        url: '/repos/acme/demo/pull/12',
+        read: false,
+        createdAt: 'Just now',
+      },
+    ])
+    const onTabChange = vi.fn()
+    render(
+      <Header
+        repo={mockRepo}
+        activeTab="code"
+        onTabChange={onTabChange}
+        mcpToolsCount={58}
+      />
+    )
+
+    expect(screen.getByTitle('58 Model Context Protocol tools active')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /open notifications/i }))
+    const notif = await screen.findByText('PR #12 ready for review')
+    fireEvent.click(notif)
+    await waitFor(() => {
+      expect(onTabChange).toHaveBeenCalledWith('prs')
+    })
+  })
 })

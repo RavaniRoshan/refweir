@@ -72,7 +72,16 @@ type Config struct {
 // falling back to safe self-hosted defaults.
 // The lease signing key is resolved from REFWEIR_JWT_SECRET or generated once under the data directory.
 func Load() (Config, error) {
+	return LoadWithDataDir("")
+}
+
+// LoadWithDataDir loads configuration using overrideDataDir when non-empty
+// (for example, `refweird bootstrap --data-dir <path>` before starting the server).
+func LoadWithDataDir(overrideDataDir string) (Config, error) {
 	dataDir := getEnv("REFWEIR_DATA_DIR", defaultDataDir)
+	if strings.TrimSpace(overrideDataDir) != "" {
+		dataDir = strings.TrimSpace(overrideDataDir)
+	}
 
 	var tomlMap map[string]map[string]string
 	cfgPath := getEnv("REFWEIR_CONFIG", "refweir.toml")

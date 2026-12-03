@@ -179,7 +179,7 @@ func redactMatch(s string) string {
 // Error formats secret violations into a Git pre-receive rejection message.
 func FormatPushRejection(violations []SecretViolation) string {
 	var sb strings.Builder
-	sb.WriteString("\n[EXIST.IO ENTERPRISE SECURITY: PUSH REJECTED]\n")
+	sb.WriteString("\n[REFWEIR SECURITY: PUSH REJECTED]\n")
 	sb.WriteString("----------------------------------------------------------------\n")
 	sb.WriteString("Push protection detected sensitive credentials in your commits.\n")
 	sb.WriteString("Please remove the secrets, amend your commits, and push again.\n\n")

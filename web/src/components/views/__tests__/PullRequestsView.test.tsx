@@ -10,6 +10,7 @@ vi.mock('@/lib/api', async () => {
     getPullRequests: vi.fn(),
     mergePullRequest: vi.fn(),
     triggerAgentReview: vi.fn(),
+    fetchRulesets: vi.fn().mockResolvedValue([]),
   }
 })
 
@@ -18,6 +19,7 @@ describe('PullRequestsView Component', () => {
     {
       number: 104,
       title: 'feat: add capability lease protocol',
+      body: 'Implements scoped HMAC branch capability leases.',
       state: 'open' as const,
       author: 'roshan',
       headRef: 'feature/agent-leases',
@@ -110,5 +112,53 @@ describe('PullRequestsView Component', () => {
     fireEvent.click(clearBtn)
 
     expect(await screen.findByText('feat: add capability lease protocol')).toBeInTheDocument()
+  })
+
+  it('renders actual PR body markdown, closed unmerged PRs, functional Author/Sort controls, and live rulesets', async () => {
+    vi.mocked(api.fetchRulesets).mockResolvedValueOnce([
+      {
+        id: 'rs-1',
+        name: 'Mainline Policy',
+        enforcement: 'active',
+        kind: 'branch',
+        includedRefNames: ['refs/heads/main'],
+        rules: [
+          { type: 'pull_request', parameters: { required_approving_review_count: 2 } },
+          { type: 'required_signatures', parameters: {} },
+          { type: 'non_fast_forward', parameters: {} },
+        ],
+      },
+    ])
+    vi.mocked(api.getPullRequests).mockResolvedValueOnce([
+      ...mockPRs,
+      {
+        number: 102,
+        title: 'chore: closed draft experiment',
+        state: 'closed',
+        author: 'bob',
+        headRef: 'exp/test',
+        baseRef: 'main',
+        createdAt: '2 days ago',
+        comments: [],
+        checks: [],
+        labels: [],
+        diffHunks: [],
+      },
+    ])
+
+    render(<PullRequestsView />)
+
+    expect(await screen.findByText('feat: add capability lease protocol')).toBeInTheDocument()
+    expect(screen.getByText(/2 Closed/i)).toBeInTheDocument()
+
+    // Author filter control filters rows cleanly
+    const authorSelect = screen.getByLabelText(/filter by author/i)
+    fireEvent.change(authorSelect, { target: { value: 'roshan' } })
+    expect(screen.getByText('feat: add capability lease protocol')).toBeInTheDocument()
+
+    // Open PR detail & verify body + live ruleset rendered instead of boilerplate
+    fireEvent.click(screen.getByText('feat: add capability lease protocol'))
+    expect(await screen.findByText('Implements scoped HMAC branch capability leases.')).toBeInTheDocument()
+    expect(await screen.findByText(/2 approving review/i)).toBeInTheDocument()
   })
 })

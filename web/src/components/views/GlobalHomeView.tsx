@@ -178,7 +178,7 @@ export const GlobalHomeView: React.FC<GlobalHomeViewProps> = ({
 
   // Real or sandbox repositories
   const queryClient = useSafeQueryClient()
-  const { data: queryRepos } = useRepositoriesQuery()
+  const { data: queryRepos, isLoading: loadingRepos } = useRepositoriesQuery()
   const { data: clusterInfo } = useClusterInfoQuery()
   const { data: rawActivities } = useAgentActivitiesQuery()
   const [repos, setRepos] = useState<RepositoryRecord[]>(() => (isDemoModeActive() ? defaultDemoRepos : []))
@@ -347,11 +347,35 @@ export const GlobalHomeView: React.FC<GlobalHomeViewProps> = ({
     return true
   })
 
-  const primaryRepo = repos[0] || {
-    full_name: 'shiva/refweir.dev',
-    clone_url: 'http://localhost:8080/shiva/refweir.dev.git',
-  }
-  const quickCloneUrl = primaryRepo.clone_url || `http://localhost:8080/${primaryRepo.full_name}.git`
+  const primaryRepo = repos[0] || (isDemoModeActive()
+    ? {
+        full_name: 'shiva/refweir.dev',
+        clone_url: 'http://localhost:8080/shiva/refweir.dev.git',
+      }
+    : null)
+  const resolvedOrigin =
+    typeof window !== 'undefined' &&
+    window.location?.origin &&
+    window.location.origin !== 'null'
+      ? window.location.origin
+      : 'http://localhost:8080'
+  const rawQuickClone = primaryRepo
+    ? primaryRepo.clone_url || `${resolvedOrigin}/${primaryRepo.full_name}.git`
+    : ''
+  const quickCloneUrl = rawQuickClone
+    ? /^https?:\/\//.test(rawQuickClone)
+      ? rawQuickClone
+      : `http://${rawQuickClone}`
+    : ''
+
+  const liveNamespaces = useMemo(() => {
+    const set = new Set<string>()
+    for (const r of repos) {
+      const owner = r.full_name?.split('/')[0]
+      if (owner) set.add(owner)
+    }
+    return Array.from(set)
+  }, [repos])
 
   const handleRepoCreated = (newRepo: RepositoryRecord) => {
     setRepos((prev) => [newRepo, ...prev])
@@ -431,11 +455,17 @@ export const GlobalHomeView: React.FC<GlobalHomeViewProps> = ({
 
           {/* Repos list */}
           <div className="space-y-1">
-            {filteredRepos.length > 0 ? (
+            {!isDemoModeActive() && loadingRepos && repos.length === 0 ? (
+              <div className="space-y-2 py-2" aria-label="Loading repositories">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="h-9 rounded-md bg-raised animate-pulse" />
+                ))}
+              </div>
+            ) : filteredRepos.length > 0 ? (
               filteredRepos.map((repo) => (
                 <div
                   key={repo.id || repo.full_name || repo.name}
-                  onClick={() => onSelectRepo(repo.name)}
+                  onClick={() => onSelectRepo(isDemoModeActive() ? repo.name : (repo.full_name || repo.name))}
                   className="p-2 rounded-md hover:bg-secondary/60 transition-colors cursor-pointer group flex items-start gap-2.5"
                 >
                   <div className="w-5 h-5 rounded-full bg-secondary border border-border flex items-center justify-center shrink-0 text-muted-foreground mt-0.5 group-hover:text-primary">
@@ -481,34 +511,51 @@ export const GlobalHomeView: React.FC<GlobalHomeViewProps> = ({
             )}
           </div>
 
-          {/* Enterprise Organization Shortcut */}
-          <div className="pt-4 border-t border-border space-y-2">
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Your Organizations
-            </div>
-            <div
-              onClick={() => onSelectTab('profile')}
-              className="flex items-center gap-2 p-1.5 rounded-md hover:bg-secondary/60 cursor-pointer"
-            >
-              <div className="w-6 h-6 rounded bg-primary text-primary-foreground font-bold text-xs flex items-center justify-center">
-                E
+          {/* Organization / Namespace Shortcuts */}
+          {(isDemoModeActive() || liveNamespaces.length > 0) && (
+            <div className="pt-4 border-t border-border space-y-2">
+              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {isDemoModeActive() ? 'Your Organizations' : 'Namespaces'}
               </div>
-              <div className="text-xs font-medium text-foreground">refweir-enterprise</div>
+              {isDemoModeActive() ? (
+                <div
+                  onClick={() => onSelectTab('profile')}
+                  className="flex items-center gap-2 p-1.5 rounded-md hover:bg-secondary/60 cursor-pointer"
+                >
+                  <div className="w-6 h-6 rounded bg-primary text-primary-foreground font-bold text-xs flex items-center justify-center">
+                    E
+                  </div>
+                  <div className="text-xs font-medium text-foreground">refweir-enterprise</div>
+                </div>
+              ) : (
+                liveNamespaces.map((ns) => (
+                  <div
+                    key={ns}
+                    onClick={() => onSelectTab('profile')}
+                    className="flex items-center gap-2 p-1.5 rounded-md hover:bg-secondary/60 cursor-pointer"
+                  >
+                    <div className="w-6 h-6 rounded bg-primary text-primary-foreground font-bold text-xs flex items-center justify-center">
+                      {ns.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="text-xs font-medium text-foreground truncate">{ns}</div>
+                  </div>
+                ))
+              )}
             </div>
-          </div>
+          )}
         </aside>
 
         {/* Center Feed: Activity Timeline / Onboarding Hero (6 Cols) */}
         <main className="lg:col-span-6 space-y-5">
           {/* Welcome / Onboarding Hero if in production with empty state */}
-          {!isDemoModeActive() && repos.length === 0 && (
+          {!isDemoModeActive() && !loadingRepos && repos.length === 0 && (
             <div className="p-5 rounded-lg border border-border bg-card space-y-4 shadow-sm">
               <div className="flex items-start gap-3">
                 <div className="w-9 h-9 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 mt-0.5">
                   <Compass className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-semibold text-foreground">Welcome to your sovereign refweir.dev cluster</h2>
+                  <h2 className="text-sm font-semibold text-foreground">Welcome to your self-hosted refweir.dev cluster</h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     Your single-binary Git forge is running with SQLite WAL storage and MCP autonomous agent capabilities.
                   </p>
@@ -748,29 +795,33 @@ export const GlobalHomeView: React.FC<GlobalHomeViewProps> = ({
           </Box>
 
           {/* Quick Clone Helper */}
-          <div className="rounded-md border border-border bg-card p-4 space-y-2.5 shadow-2xs">
-            <div className="text-xs font-semibold text-foreground">Quick Clone</div>
-            <div className="flex items-center gap-1.5">
-              <input
-                type="text"
-                readOnly
-                value={`git clone ${quickCloneUrl}`}
-                className="flex-1 font-mono text-[11px] bg-secondary/50 border border-border rounded px-2.5 py-1 text-foreground"
-              />
-              <Button
-                variant="secondary"
-                size="xs"
-                onClick={() => {
-                  navigator.clipboard.writeText(`git clone ${quickCloneUrl}`)
-                  setCopiedClone(true)
-                  setTimeout(() => setCopiedClone(false), 2000)
-                }}
-                className="shrink-0"
-              >
-                {copiedClone ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
-              </Button>
+          {quickCloneUrl ? (
+            <div className="rounded-md border border-border bg-card p-4 space-y-2.5 shadow-2xs">
+              <div className="text-xs font-semibold text-foreground">Quick Clone</div>
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  readOnly
+                  aria-label="Quick clone command"
+                  value={`git clone ${quickCloneUrl}`}
+                  className="flex-1 min-w-0 font-mono text-[11px] bg-secondary/50 border border-border rounded px-2.5 py-1 text-foreground overflow-x-auto"
+                />
+                <Button
+                  variant="secondary"
+                  size="xs"
+                  aria-label="Copy clone command"
+                  onClick={() => {
+                    navigator.clipboard.writeText(`git clone ${quickCloneUrl}`)
+                    setCopiedClone(true)
+                    setTimeout(() => setCopiedClone(false), 2000)
+                  }}
+                  className="shrink-0"
+                >
+                  {copiedClone ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
+                </Button>
+              </div>
             </div>
-          </div>
+          ) : null}
 
           {/* User Guide & Tour Shortcuts */}
           {(onOpenTour || onOpenManual) && (

@@ -71,6 +71,7 @@ vi.mock('@/lib/api', async () => {
 describe('App End-to-End Navigation', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    window.history.replaceState({}, '', '/')
   })
 
   it('renders repository overview with Code tab active by default', async () => {
@@ -249,5 +250,15 @@ describe('App End-to-End Navigation', () => {
     const loader = fallback?.querySelector('svg')
     expect(loader).toHaveAttribute('aria-hidden', 'true')
     expect(screen.getByText('Loading view...')).toBeInTheDocument()
+  })
+
+  it('synchronizes active tab changes to URL query parameter', async () => {
+    window.history.replaceState({}, '', '/?notour=1')
+    render(<App />)
+
+    fireEvent.click(screen.getByRole('tab', { name: /issues/i }))
+    await waitFor(() => {
+      expect(new URLSearchParams(window.location.search).get('tab')).toBe('issues')
+    })
   })
 })

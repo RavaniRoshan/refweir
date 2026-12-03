@@ -270,3 +270,30 @@ node_id = "node-alpha"
 		t.Errorf("nodeID = %s", cfg.NodeID)
 	}
 }
+
+func TestLoadWithDataDir_IsolatesArtifacts(t *testing.T) {
+	cwd := t.TempDir()
+	t.Chdir(cwd)
+	t.Setenv("REFWEIR_DATA_DIR", "")
+	if err := os.Unsetenv("REFWEIR_JWT_SECRET"); err != nil {
+		t.Fatal(err)
+	}
+
+	custom := filepath.Join(t.TempDir(), "custom-data")
+	cfg, err := LoadWithDataDir(custom)
+	if err != nil {
+		t.Fatalf("LoadWithDataDir: %v", err)
+	}
+	if cfg.DataDir != custom {
+		t.Errorf("DataDir = %q, want %q", cfg.DataDir, custom)
+	}
+	if cfg.SSHHostKeyPath != filepath.Join(custom, "ssh_host_key") {
+		t.Errorf("SSHHostKeyPath = %q, want %q", cfg.SSHHostKeyPath, filepath.Join(custom, "ssh_host_key"))
+	}
+	if _, err := os.Stat(filepath.Join(custom, "jwt_secret")); err != nil {
+		t.Errorf("expected jwt_secret in custom dir: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(cwd, "data", "jwt_secret")); err == nil {
+		t.Errorf("unexpected stray data/jwt_secret created in cwd %s", cwd)
+	}
+}

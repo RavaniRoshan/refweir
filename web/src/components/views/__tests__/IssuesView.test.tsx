@@ -240,4 +240,16 @@ describe('IssuesView', () => {
       expect(screen.getByText('Network timeout creating issue')).toBeInTheDocument()
     })
   })
+
+  it('displays inline error alert when delegateIssueToAgent rejects in live mode', async () => {
+    vi.mocked(api.delegateIssueToAgent).mockRejectedValueOnce(new Error('Agent triage endpoint returned HTTP 404'))
+    render(<IssuesView />)
+
+    fireEvent.click(await screen.findByText('Support WebAuthn credentials'))
+    fireEvent.click(screen.getByRole('button', { name: /delegate to agent/i }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('Agent triage endpoint returned HTTP 404')
+    })
+  })
 })
