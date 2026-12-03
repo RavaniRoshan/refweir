@@ -57,14 +57,14 @@ These modules are implemented and tested, but frozen for launch and not part of 
 curl -fsSL https://raw.githubusercontent.com/RavaniRoshan/refweir/main/scripts/install.sh | bash
 ```
 
-The installer resolves the newest release and verifies its SHA-256 manifest before installing. Then bootstrap your forge and start the daemon:
+The installer resolves the newest release and verifies its SHA-256 manifest before installing. Then bootstrap your forge (creating `./data/meta.db`, `acme/demo`, and your `key_` API key) and start `refweird` against the same directory:
 
 ```bash
 refweird bootstrap --email admin@corp.refweir.dev --namespace acme --data-dir ./data
-refweird
+REFWEIR_DATA_DIR="$PWD/data" refweird
 ```
 
-Open `http://localhost:8080`. The bootstrap output prints the MCP snippet for your agent, including the admin API key.
+Passing an absolute path via `REFWEIR_DATA_DIR="$PWD/data"` ensures Git Smart-HTTP (`git-http-backend`) resolves bare repositories cleanly. Once Terminal 1 prints `refweird listening on 127.0.0.1:8080`, open `http://localhost:8080` in your browser and use a second terminal for `refweir` CLI commands. The bootstrap output also prints MCP snippets for your agent alongside your `key_` API token.
 
 ## Documentation topics
 

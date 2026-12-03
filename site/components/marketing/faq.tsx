@@ -93,8 +93,8 @@ export function Faq() {
           <p className="rw-faq__card-note">
             One binary. Apache-2.0. Self-hosted on your own infrastructure.
           </p>
-          <Link href="/docs/getting-started/" className="rw-pill rw-faq__card-pill">
-            Start the quickstart
+          <Link href="/docs/getting-started/" className="rw-pill rw-pill--lime rw-faq__card-pill">
+            Try Refweir locally
             <IconArrowRight className="rw-pill__arrow" />
           </Link>
           <a

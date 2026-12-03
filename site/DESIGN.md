@@ -26,9 +26,9 @@ Three surfaces:
 | Product semantics | `web/src/styles/theme.css` | shadcn-style aliases over the tokens |
 | Site tokens | `site/app/global.css` | the same values plus washes, type ramp, `--color-fd-*` |
 | Public styles | `site/app/landing.css` | the marketing grammar only (`.rw-*`) |
-| Marketing components | `site/components/marketing/` | header, footer, rail, reveal, review records |
+| Marketing components | `site/components/marketing/` | header, hero, guided review, bento, team, faq, footer, reveal |
 | Client marks | `site/components/marketing/brand-marks.tsx` | vendor glyphs for the integration tiles |
-| Demo records | `site/components/marketing/review-mocks.tsx` | the four interactive review records |
+| PR #41 fixture | `site/components/marketing/pr41-fixture.ts` | shared demo fixture for the hero verdict card and guided review |
 | Fonts | `site/app/layout.tsx` | Mona Sans Variable, `standard.css` (weight + width axes) |
 | Claims gate | `site/scripts/audit-claims.mjs`, `internal/claims/coherence_test.go` | verifiable claims |
 
@@ -228,91 +228,35 @@ to close and focus returned to the toggle.
 
 Order is fixed unless a reader would notice the change:
 
-1. **Hero** — Originkit's `hero-62` composition, kept intact: an animated
-   grid-chrome canvas behind a display headline that breaks over three lines,
-   and one lime pill under it. The CLI ships a centred frame with its own nav
-   bar and Michroma display type; the site keeps the composition and drops the
-   rest — the site bar already owns navigation, the display type is the
-   site's own sans at 760 weight, and the drifting grid is filtered to
-   monochrome so the lime CTA is the only colour on the fold. The plate stays
-   dark in both modes — its frame is a vendored black, so its ink is literal
-   too, never a token that flips. Copy is the page's own: give agents a branch,
-   keep the merge, set in caps the way the composition sets it.
-2. **Capture stage** — full-bleed sky wash holding a browser-chrome frame with
-   the Forge drawn in markup (`forge-mock.tsx`), not a screenshot; dots and
-   arrows below; captions state that the data is seeded.
-3. **Statement band** — off-white, statement / copy / outline pill, with a
-   terminal receipt as the art. The receipt repeats the install output so the
-   sentence stays checkable.
-4. **Editorial pair + accordion** — H2 left, standfirst right, then four
-   colour-stepped `<details>` rows (Lease → Change → Checks → Merge). Native
-   `name` makes them exclusive without JavaScript. Each row opens on a
-   **hanging ordinal**: a two-digit mono index holds its own column outside the
-   text measure and every other line in the row — title, explanation, record —
-   starts on one shared edge, so the stack reads as a numbered list rather than
-   as four indents. The index column narrows below 46rem instead of eating a
-   third of the line.
-5. **Three-step numerals** — oversized figures joined by an accent hairline,
-   the Promise statement under each, then the two real commands as full-width
-   rows: command left, copy button inside the same pill on the right. The
-   button never floats over its neighbour, and the row's `min-width: 0` keeps
-   an unbroken command from pushing the pill past its column.
-6. **Client band** — one full-bleed cobalt field (`--patina`): a centred
-   statement in four lines, then the clients as monochrome marks on a
-   2 / 3 / 6-column grid, vendor mark above an uppercase mono name, each
-   linking to the tutorial that exists. It names only clients with a doc, and a
-   mono line beneath says there is no customer relationship and no vendor
-   endorsement. It is never arranged or worded as a partnership wall.
-7. **Evidence rail** — horizontal scroll-snap; one pastel panel per step, each
-   linking to the doc that specifies it.
-8. **Bento** — the page's one near-black mid-page field, a hard-edged band
-   between the pastel rail and the light evidence grid. Four cards of unequal
-   size: a tall positioning card with the accent phrase and one CTA; a wide
-   enforcement card listing refused refs with the reason each was refused; and
-   two stacked cards for checks and for the audit trail. The reference fills the
-   wide card with a testimonial; Refweir has no customer, so it carries what the
-   server refuses instead. No carousel and no clock — the rail and the footer
-   already own those. Unlike the footer this field is a surface, not a mode:
-   the tokens stay literal rather than becoming a second theme.
-9. **The loop** — right after the capture stage: the same forge at scale,
-   playing one agent session on its own instead of waiting to be scrolled. A
-   near-black field a step cooler than the bento's neutral charcoal, one
-   headline whose last line is the only lime on the band, then a five-beat rail
-   on the left and one product window on the right. The beats are the loop the
-   product enforces: lease → push → checks bound to the head → a push refused
-   by the pre-receive hook → merge. The window keeps its chrome still while the
-   screen inside it crossfades, so it reads as one product advancing rather
-   than five screenshots; all five screens stay mounted and grid-stacked, so
-   the window never resizes mid-loop and no transcript clips at 360px. The
-   reader can stop it, step through it by hand, or leave it to loop. Under
-   `prefers-reduced-motion` it becomes a still walkthrough — every screen
-   stacked and labelled, nothing on a timer — and the `<noscript>` block does
-   the same without JavaScript. It is a surface, not a second theme: literals,
-   like the bento and the footer, because it paints its own dark field in both
-   modes.
-10. **Evidence grid** — five artefacts in the repository, not testimonials.
-11. **Team** — a deep-blue band (`--ink-blue`), the darker sibling of the
-   cobalt client band, holding a
-   statement top-left and a single portrait card on the right. The portrait is
-   the owner's own avatar duotoned with `mix-blend-mode: luminosity`, so it
-   takes the band's hue and keeps its own luminance. Name, role and bio sit
-   below the frame, with links to the profile the facts came from. No invented
-   illustration of a person, no "trusted by" wall.
-12. **Questions** — six numbered rows as an exclusive `<details>` accordion: the
-   open row inverts to ink with a cobalt index chip, and a sticky ink card
-   carries the release number in large mono with one filled and one outline
-   pill. Numbering is the point: a reader can see how much is being asked. The
-   card is the only price-panel-shaped object on the page, and it carries a
-   version rather than a price.
-13. **Closing CTA** — sky wash, right-aligned, headline in `--ink-blue`.
-14. **Footer** — near-black. A dominant left block (oversized `refweir` mark,
-    one-line positioning, the ask-an-AI tiles) beside a site map of mono-labelled
-    groups — three narrow columns on a desktop, two below it, one on a phone. A
-    bottom bar carries the visitor's live local clock, `Back to top`, the
-    version, and the copyright. The mark is set in solid `--plate-ink-1`, never
-    gradient text — a clipped gradient on the largest type on the page is
-    decoration standing in for emphasis, and it flattens to a single muddy tone
-    in the print stylesheet. It is a real link to
+1. **Hero & verdict** — dark plate (`--plate`) composing the stepped uppercase
+   headline (*Give agents a branch. Keep the merge.*), concise explanation, two
+   differentiated actions (lime *Try Refweir locally* and plate-outline *See a
+   blocked merge*), and a compact `PR41_FIXTURE` verdict preview card on the right
+   with a reduced-height geometric grid/drift pattern along the lower edge.
+2. **Primary guided review** — full-bleed pale blue band (`--wash-sky`)
+   consolidating the lease-to-merge story into one 5-step interactive review
+   (`Lease → Branch push → Checks → Refused push → Blocked merge`) around the
+   same PR #41 fixture. Active tabs highlight in lime (`--lime`), product windows
+   stay near-black (`--plate`) with steady height across steps on desktop,
+   verdict and blocking reason precede the file list and optional *Inspect diff*
+   disclosure on mobile, and playback only runs when requested.
+3. **Local install & client setup** — executable, shell-labeled terminal sequence
+   (`install.sh`, `refweird bootstrap`, `REFWEIR_DATA_DIR="$PWD/data" refweird`)
+   paired with the startup listening signal, native Windows ZIP link, and six
+   compatible MCP / Git integration tiles.
+4. **Architecture & enforcement (`Bento` + `#evidence`)** — near-black `--plate`
+   bento grid linking via Next `<Link>` (`basePath`-aware) to capability leases,
+   Git transport, merge engine, and architecture, followed by grounded v0.6.0-beta
+   limitations and repository artifacts (`THREAT_MODEL.md`, `LAUNCH_READINESS.md`,
+   `CHANGELOG.md`, `LOOP_GOALS.md`, GitHub Releases).
+5. **Compact maintainer block (`#team`)** — deep-blue band (`--patina`) with the
+   duotone `luminosity` portrait beside a compact editorial statement and repo links.
+6. **Questions & sticky release card (`#questions`)** — six numbered `<details>` rows
+   paired with the sticky `v0.6.0-beta · Apache-2.0` card and lime primary CTA.
+7. **Closing CTA** — pale blue wash (`--wash-sky`) repeating *Try Refweir locally*
+   and *See a blocked merge*.
+8. **Footer** — near-black (`--plate`) bar with the `refweir` wordmark, site map,
+   ask-an-AI tiles, live local clock, `Back to top`, and version metadata.
     `/` whose glyphs are `aria-hidden` so a screen reader hears the label once;
     it is hidden in print.
 
@@ -362,29 +306,16 @@ which is coordination no CSS transition can express. Everything else stays CSS.
 
 ---
 
-## Product captures
+## Product & demo markup (`PR41_FIXTURE` + `GuidedReview`)
 
-The homepage does not ship screenshots. `site/components/marketing/forge-mock.tsx`
-renders three views as ordinary HTML — tables, headings, diff rows — so they
-reflow at 360px, keep their text selectable and stay readable by a screen reader.
-Each caption says `Demo data, seeded locally`; every value is invented; nothing
-calls the network. The diff tints are `color-mix` of `--success`/`--danger` and
-the status tokens come from `web/src/styles/tokens.css`.
+`site/components/marketing/pr41-fixture.ts` is the shared source of truth for the
+hero verdict card (`hero.tsx`) and the 5-step guided review (`guided-review.tsx`)
+plus the Bento card examples (`bento.tsx`). Every panel renders ordinary semantic
+HTML (never screenshots or canvases for prose/diffs), shows a `Demo data` label,
+uses consistent pass/blocked/stale badges with paired text and icons, and keeps the
+layout steady across steps on desktop.
 
-To change a view, edit the component and the `.rw-forge*` block in
-`landing.css`. Do not replace it with an image: an image cannot reflow, cannot be
-read aloud, and silently drifts from the product.
-
-The window is metered against itself, not against the page. Its body is 12px and
-its chrome 10px, which is the relationship a real application has between a
-table cell and the label beside it; the page's 11px floor for functional text
-does not apply inside it, and the exception is declared in the file. The mock is
-drawn at life size — no transform scale — so those values are the ones a reader
-sees. Both mocks and the demo loop carry an `impeccable-disable` comment naming
-the rules they suppress and why, so a future scan reports the reason instead of
-the finding.
-
-The PNGs below predate this and are now used only by the docs and the Open Graph
+The PNGs under `site/public/product/` are used only by the docs and the Open Graph
 image (`site/app/layout.tsx`). They were captured with:
 
 ```bash
@@ -407,21 +338,15 @@ screens, and do not caption a screenshot as live data.
 
 ---
 
-## Demo records
+## Interactive steps inside the guided review (`guided-review.tsx`)
 
-`site/components/marketing/review-mocks.tsx` holds four client components. Each
-answers one of the review questions by interaction rather than by illustration:
+- **Step 1 (`Lease`):** interactive ref probe toggling allowed (`refs/heads/agent/refund-guard`) and refused (`refs/heads/main`, `refs/tags/v2.0.0`) examples.
+- **Step 2 (`Branch push`):** accepted Smart-HTTP push transcript recording lease ID `AG_7F3C_A91`.
+- **Step 3 (`Checks`):** radio group binding passing checks to `9f2c1ab` vs marking `3f8a1c0` stale.
+- **Step 4 (`Refused push`):** pre-receive refusal on `refs/heads/main` with expandable secondary refusals and explicit contrast against review policy.
+- **Step 5 (`Blocked merge`):** verdict and blocking reason shown before the file list, with `"Inspect diff"` disclosure and `"Ignore whitespace"` switch.
 
-| Record | Question | Interaction |
-|---|---|---|
-| `LeaseMock` | what was this agent allowed to change? | select a ref → the record says whether the lease covers it; the TTL counts down |
-| `DiffMock` | what actually changed? | an "Ignore whitespace" switch collapses the indentation-only lines and recomputes `+n −n` |
-| `ChecksMock` | what passed on this commit? | arrow-key radio group; the stale row explains which commit it ran on |
-| `MergeMock` | why is the merge allowed or blocked? | resolve each gate; the button enables only when all three pass |
-
-Every value is invented and the surrounding copy says so. No record may carry a
-real token, a real clone URL or a live host name, and none of them calls the
-network. The marks in `brand-marks.tsx` come from the vendors' published glyphs
+The marks in `brand-marks.tsx` come from the vendors' published glyphs
 (simple-icons CC0, LobeHub for Cline) and are filled with `currentColor` so they
 inherit the tile. Attribution of compatibility only — never a claim of
 partnership.
