@@ -15,7 +15,7 @@ go build -o bin/refweir ./cmd/refweir
 
 | Variable | Fallback | Description |
 | :--- | :--- | :--- |
-| `REFWEIR_ENDPOINT` | `http://localhost:8080/api/v1` | Target REST API endpoint URL |
+| `REFWEIR_ENDPOINT` | `http://localhost:8080` | Target Refweir daemon base URL (trailing `/api/v1` is handled automatically) |
 | `REFWEIR_TOKEN` | None | Bearer authentication token |
 | `REFWEIR_REPO` | None | Default `owner/repo` used when `-R` flag is omitted |
 
@@ -36,10 +36,10 @@ Manage repositories within namespaces.
 
 ```bash
 # Create a new repository
-refweir repo create <namespace>/<repo-name> [--description <text>] [--private]
+refweir repo create <namespace>/<repo-name> [--default-branch <branch>] [--description <text>] [--private]
 
-# List repositories in a namespace
-refweir repo list [namespace]
+# List repositories (optionally filtered by namespace)
+refweir repo list [--namespace <namespace>]
 
 # View repository details
 refweir repo get <namespace>/<repo-name>
@@ -156,10 +156,10 @@ Execute authenticated HTTP requests against any endpoint of the refweir.dev REST
 
 ```bash
 # GET request
-refweir api repos/acme/my-service/pulls
+refweir api /api/v1/repos/acme/my-service/pulls
 
 # POST request with JSON payload
-refweir api repos/acme/my-service/labels --method POST --body '{"name": "bug", "color": "d73a4a"}'
+refweir api /api/v1/repos/acme/my-service/issues -X POST -d '{"title": "Verify lease enforcement"}'
 ```
 
 ### 8. `refweir lease`

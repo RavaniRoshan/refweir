@@ -102,15 +102,17 @@ refweird bootstrap --email admin@corp.refweir.dev --namespace acme --data-dir ./
 
 ### 3. Start the Server
 
+Start `refweird` pointing to the same data directory (`--data-dir ./data` defaults to `REFWEIR_DATA_DIR=./data`):
+
 ```bash
 # If installed via 1-line script:
-refweird
+REFWEIR_DATA_DIR=./data refweird
 
 # Or if built from source:
-# ./bin/refweird
+# REFWEIR_DATA_DIR=./data ./bin/refweird
 ```
 
-Open **`http://localhost:8080`** in your browser to view the living forge dashboard.
+Open **`http://127.0.0.1:8080`** in your browser and sign in with the `key_...` API key printed by `bootstrap` (or set `export REFWEIR_TOKEN="key_..."` for the `refweir` CLI).
 
 ---
 
