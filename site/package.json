@@ -8,9 +8,10 @@
     "postbuild": "node scripts/redirect-stubs.mjs",
     "start": "serve out",
     "typecheck": "tsc --noEmit",
+    "test": "node --test scripts/*.test.mjs",
     "check-links": "node scripts/check-links.mjs",
     "claims-audit": "node scripts/audit-claims.mjs",
-    "verify": "npm run typecheck && npm run build && npm run check-links && npm run claims-audit"
+    "verify": "npm run typecheck && npm run build && npm run check-links && npm test && npm run claims-audit"
   },
   "dependencies": {
     "@fontsource-variable/mona-sans": "^5.3.0",
