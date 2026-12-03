@@ -15,9 +15,10 @@ const columns = [
   {
     title: 'Product',
     links: [
-      { label: 'Review workflow', href: '/#walkthrough' },
-      { label: 'How it works', href: '/#features' },
-      { label: 'Install', href: '/#install' },
+      { label: 'Guided review', href: '/#walkthrough' },
+      { label: 'Blocked merge', href: '/#blocked-merge' },
+      { label: 'Local install', href: '/#install' },
+      { label: 'Enforcement', href: '/#enforcement' },
       { label: 'Questions', href: '/#questions' },
       { label: 'Changelog', href: '/changelog/' },
     ],
