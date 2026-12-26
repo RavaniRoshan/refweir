@@ -3,6 +3,9 @@ package app_test
 import (
 	"bytes"
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -22,6 +25,25 @@ import (
 	"refweir.dev/pkg/agentlease"
 	"refweir.dev/pkg/idgen"
 )
+
+func expiredLeaseTokenForTest(secret []byte, agentID, repoID string) string {
+	lease := &agentlease.Lease{
+		ID:                 "lease_expired_test",
+		AgentID:            agentID,
+		RepoID:             repoID,
+		AllowedRefPrefixes: []string{"refs/heads/agent/"},
+		IssuedAt:           time.Now().UTC().Add(-2 * time.Hour),
+		ExpiresAt:          time.Now().UTC().Add(-1 * time.Hour),
+	}
+	payload, err := json.Marshal(lease)
+	if err != nil {
+		panic(err)
+	}
+	encoded := base64.RawURLEncoding.EncodeToString(payload)
+	mac := hmac.New(sha256.New, secret)
+	mac.Write([]byte(encoded))
+	return encoded + "." + base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
+}
 
 type mcpReq struct {
 	JSONRPC string          `json:"jsonrpc"`
@@ -372,7 +394,7 @@ func TestAgentLoop_EndToEnd_RealServer(t *testing.T) {
 	}
 
 	// 18. NEGATIVE TEST: Push with expired lease token -> MUST FAIL with 401
-	expiredTok, _, _ := agentlease.Issue([]byte(jwtSecret), "agent-claude", repoID, []string{"refs/heads/agent/"}, nil, -1*time.Minute)
+	expiredTok := expiredLeaseTokenForTest([]byte(jwtSecret), "agent-claude", repoID)
 	expiredURL := strings.Replace(srv.URL, "http://", fmt.Sprintf("http://agent:%s@", expiredTok), 1) + "/acme/core.git"
 	expiredPushOut, err := gitExec("push", expiredURL, "agent/patch-v1:refs/heads/agent/patch-v3")
 	if err == nil {

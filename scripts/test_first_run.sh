@@ -106,7 +106,7 @@ LEASE_REQ=$(curl -s -f -X POST "http://127.0.0.1:$PORT/mcp" \
             "arguments": {
                 "agentId": "claude-code-firstrun",
                 "repoId": "*",
-                "allowedRefPrefixes": ["refs/heads/agent/"],
+                "allowedRefs": ["refs/heads/agent/"],
                 "ttlSeconds": 3600
             }
         }

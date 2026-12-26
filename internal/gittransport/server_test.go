@@ -3,6 +3,11 @@ package gittransport
 import (
 	"context"
 	"crypto/ed25519"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -356,7 +361,7 @@ func TestGitSmartHTTP_AgentLeaseEnforcement(t *testing.T) {
 	}
 
 	// 7. Expired lease -> MUST FAIL with 401
-	expiredTok, _, _ := agentlease.Issue(leaseSecret, "agent-007", repoID, []string{"refs/heads/agent/"}, nil, -1*time.Minute)
+	expiredTok := expiredLeaseTokenForTest(leaseSecret, "agent-007", repoID)
 	expiredURL := strings.Replace(srv.URL, "http://", "http://agent:"+expiredTok+"@", 1) + "/agentteam/agent-repo.git"
 	out, err = gitExec(cloneDir, "push", expiredURL, "agent/patch-1:refs/heads/agent/patch-2")
 	if err == nil {
@@ -387,6 +392,100 @@ func TestGitSmartHTTP_AgentLeaseEnforcement(t *testing.T) {
 	out, err = gitExec(cloneDir, "push", edCloneURL, "agent/patch-1:refs/heads/agent/patch-ed")
 	if err != nil {
 		t.Fatalf("push under ed25519 lease failed: %v\nOutput: %s", err, out)
+	}
+}
+
+func expiredLeaseTokenForTest(secret []byte, agentID, repoID string) string {
+	lease := &agentlease.Lease{
+		ID:                 "lease_expired_test",
+		AgentID:            agentID,
+		RepoID:             repoID,
+		AllowedRefPrefixes: []string{"refs/heads/agent/"},
+		IssuedAt:           time.Now().UTC().Add(-2 * time.Hour),
+		ExpiresAt:          time.Now().UTC().Add(-1 * time.Hour),
+	}
+	payload, err := json.Marshal(lease)
+	if err != nil {
+		panic(err)
+	}
+	encoded := base64.RawURLEncoding.EncodeToString(payload)
+	mac := hmac.New(sha256.New, secret)
+	mac.Write([]byte(encoded))
+	return encoded + "." + base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
+}
+
+func TestGetEnforcerChecksRevocationWithCorrectArgOrder(t *testing.T) {
+	ctx := context.Background()
+	db, err := store.Open(":memory:")
+	if err != nil {
+		t.Fatalf("store.Open: %v", err)
+	}
+	defer db.Close()
+
+	nsID := idgen.NewNS()
+	if err := db.CreateNamespace(ctx, store.Namespace{
+		ID: nsID, Slug: "qa", Type: "team", Name: "QA",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	repoID := idgen.NewRepo()
+	if err := db.CreateRepo(ctx, store.Repo{
+		ID: repoID, NamespaceID: nsID, Name: "demo", FullName: "qa/demo", DefaultBranch: "main",
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	secret := []byte("qa-lease-signing-secret-32-bytes!!")
+	git, err := gitstore.New(filepath.Join(t.TempDir(), "git"))
+	if err != nil {
+		t.Fatalf("gitstore.New: %v", err)
+	}
+	srv := NewServer(db, git)
+	srv.SetLeaseSecret(secret)
+
+	token, lease, err := agentlease.Issue(secret, "qa-agent", repoID, []string{"refs/heads/agent/"}, nil, 15*time.Minute)
+	if err != nil {
+		t.Fatalf("issue lease: %v", err)
+	}
+	if err := db.RevokeAgentLease(ctx, lease.ID, "qa-agent", repoID, "test"); err != nil {
+		t.Fatalf("revoke lease: %v", err)
+	}
+
+	if _, err := srv.getEnforcer().AuthorizePush(token, repoID, "refs/heads/agent/qa-1"); !errors.Is(err, agentlease.ErrRevokedLease) {
+		t.Fatalf("expected ErrRevokedLease from getEnforcer().AuthorizePush, got %v", err)
+	}
+	if err := srv.validateLease(ctx, &store.Repo{ID: repoID}, lease); !errors.Is(err, agentlease.ErrRevokedLease) {
+		t.Fatalf("expected ErrRevokedLease from validateLease, got %v", err)
+	}
+}
+
+func TestValidateLeaseAndEnforcerFailClosedOnStoreError(t *testing.T) {
+	ctx := context.Background()
+	db, err := store.Open(":memory:")
+	if err != nil {
+		t.Fatalf("store.Open: %v", err)
+	}
+	secret := []byte("qa-lease-signing-secret-32-bytes!!")
+	git, err := gitstore.New(filepath.Join(t.TempDir(), "git"))
+	if err != nil {
+		t.Fatalf("gitstore.New: %v", err)
+	}
+	srv := NewServer(db, git)
+	srv.SetLeaseSecret(secret)
+
+	token, lease, err := agentlease.Issue(secret, "qa-agent", "repo_1", []string{"refs/heads/agent/"}, nil, 15*time.Minute)
+	if err != nil {
+		t.Fatalf("issue lease: %v", err)
+	}
+	if err := db.Close(); err != nil {
+		t.Fatalf("close store: %v", err)
+	}
+
+	if err := srv.validateLease(ctx, &store.Repo{ID: "repo_1"}, lease); err == nil {
+		t.Fatalf("expected validateLease to fail closed on store error")
+	}
+	if _, err := srv.getEnforcer().AuthorizePush(token, "repo_1", "refs/heads/agent/qa-1"); err == nil {
+		t.Fatalf("expected AuthorizePush to fail closed on store error")
 	}
 }
 

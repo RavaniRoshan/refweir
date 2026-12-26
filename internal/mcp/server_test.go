@@ -1266,3 +1266,109 @@ func TestMCP_ForkTools(t *testing.T) {
 		t.Fatalf("expected merge_type in sync_fork result, got: %s", syncContent)
 	}
 }
+
+func TestMCPLeaseRequestBlocksEscalationAndUnknownRepo(t *testing.T) {
+	srv, db, _ := setupTestMCP(t)
+	srv.SetLeaseSecret([]byte("test-super-secret-hmac-key-12345678"))
+	ctx := context.Background()
+	nsID := idgen.New("ns")
+	if err := db.CreateNamespace(ctx, store.Namespace{
+		ID:   nsID,
+		Slug: "acme",
+		Type: "team",
+		Name: "Acme",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.CreateRepo(ctx, store.Repo{
+		ID:            idgen.NewRepo(),
+		NamespaceID:   nsID,
+		Name:          "demo",
+		FullName:      "acme/demo",
+		DefaultBranch: "main",
+		Visibility:    "public",
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	h := srv.Handler(false)
+	cases := []struct {
+		name string
+		args map[string]any
+	}{
+		{
+			name: "protected main allowedRefs",
+			args: map[string]any{
+				"agentId":        "qa-agent",
+				"repoId":         "*",
+				"allowedRefs":    []string{"refs/heads/main"},
+				"disallowedRefs": []string{"refs/heads/dummy"},
+			},
+		},
+		{
+			name: "excessive ttl",
+			args: map[string]any{
+				"agentId":    "qa-agent",
+				"repoId":     "*",
+				"ttlSeconds": 999999,
+			},
+		},
+		{
+			name: "negative ttl",
+			args: map[string]any{
+				"agentId":    "qa-agent",
+				"repoId":     "*",
+				"ttlSeconds": -10,
+			},
+		},
+		{
+			name: "unknown owner/name repo",
+			args: map[string]any{
+				"agentId": "qa-agent",
+				"repoId":  "acme/does-not-exist",
+			},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rec := callRPC(h, map[string]any{
+				"jsonrpc": "2.0",
+				"id":      100,
+				"method":  "tools/call",
+				"params": map[string]any{
+					"name":      "lease_request",
+					"arguments": tc.args,
+				},
+			})
+			var resp rpcResponse
+			if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
+				t.Fatalf("unmarshal: %v", err)
+			}
+			res, ok := resp.Result.(map[string]any)
+			if !ok {
+				t.Fatalf("expected result map, got: %+v", resp)
+			}
+			if res["isError"] != true {
+				t.Fatalf("expected isError=true for %s, got: %+v", tc.name, res)
+			}
+		})
+	}
+}
+
+func TestMCPOversizedBodyRejected(t *testing.T) {
+	srv, _, _ := setupTestMCP(t)
+	srv.SetLeaseSecret([]byte("test-super-secret-hmac-key-12345678"))
+	h := srv.Handler(false)
+
+	oversized := `{"jsonrpc":"2.0","id":1,"method":"ping","params":{"pad":"` + strings.Repeat("A", 5<<20) + `"}}`
+	req := httptest.NewRequest(http.MethodPost, "/mcp", strings.NewReader(oversized))
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusRequestEntityTooLarge {
+		var resp rpcResponse
+		if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil || resp.Error == nil {
+			t.Fatalf("expected 413 or JSON-RPC error for oversized body, got status %d body %q", rec.Code, rec.Body.String()[:min(200, rec.Body.Len())])
+		}
+	}
+}

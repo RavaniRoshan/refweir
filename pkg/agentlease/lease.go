@@ -15,12 +15,17 @@ import (
 	"refweir.dev/pkg/idgen"
 )
 
+// MaxLeaseTTL is the maximum lifetime an ephemeral capability lease may have.
+const MaxLeaseTTL = 60 * time.Minute
+
 var (
-	ErrExpiredLease     = errors.New("agent capability lease has expired")
-	ErrRevokedLease     = errors.New("agent capability lease has been revoked")
-	ErrInvalidSignature = errors.New("invalid lease signature")
-	ErrRefNotAllowed    = errors.New("agent is not permitted to mutate this ref under active lease")
-	ErrMalformedToken   = errors.New("malformed lease token")
+	ErrExpiredLease       = errors.New("agent capability lease has expired")
+	ErrRevokedLease       = errors.New("agent capability lease has been revoked")
+	ErrInvalidSignature   = errors.New("invalid lease signature")
+	ErrRefNotAllowed      = errors.New("agent is not permitted to mutate this ref under active lease")
+	ErrMalformedToken     = errors.New("malformed lease token")
+	ErrTTLOutOfBounds     = errors.New("lease TTL must be between 1 second and 1 hour")
+	ErrProtectedRefAllowed = errors.New("lease allowedRefs may not include protected or broad ref prefixes")
 )
 
 // Lease represents a short-lived, cryptographically scoped capability granted to an AI coding agent.
@@ -42,8 +47,9 @@ func Issue(secret []byte, agentID, repoID string, allowedRefs, disallowedRefs []
 	if agentID == "" || repoID == "" {
 		return "", nil, errors.New("agentId and repoId are required")
 	}
-	if ttl == 0 {
-		ttl = 60 * time.Minute
+	ttl, err := validateLeaseScope(allowedRefs, ttl)
+	if err != nil {
+		return "", nil, err
 	}
 
 	now := time.Now().UTC()
@@ -77,8 +83,9 @@ func IssueEd25519(priv ed25519.PrivateKey, agentID, repoID string, allowedRefs, 
 	if agentID == "" || repoID == "" {
 		return "", nil, errors.New("agentId and repoId are required")
 	}
-	if ttl == 0 {
-		ttl = 60 * time.Minute
+	ttl, err := validateLeaseScope(allowedRefs, ttl)
+	if err != nil {
+		return "", nil, err
 	}
 
 	now := time.Now().UTC()
@@ -221,6 +228,28 @@ func matchRefPrefix(refName, prefix string) bool {
 		prefix = prefix + "/"
 	}
 	return strings.HasPrefix(refName, prefix)
+}
+
+// validateLeaseScope enforces server-side ceilings on lease TTL and allowed ref
+// prefixes so callers cannot mint long-lived or privilege-escalating capabilities.
+func validateLeaseScope(allowedRefs []string, ttl time.Duration) (time.Duration, error) {
+	if ttl < 0 || ttl > MaxLeaseTTL {
+		return 0, ErrTTLOutOfBounds
+	}
+	if ttl == 0 {
+		ttl = MaxLeaseTTL
+	}
+	for _, p := range allowedRefs {
+		if p == "" || strings.Contains(p, "..") || strings.Contains(p, `\`) || strings.Contains(p, "//") {
+			return 0, ErrProtectedRefAllowed
+		}
+		if p == "refs/" || p == "refs/heads/" || strings.HasPrefix(p, "refs/tags/") ||
+			strings.HasPrefix("refs/heads/main", p) || strings.HasPrefix(p, "refs/heads/main") ||
+			strings.HasPrefix("refs/heads/master", p) || strings.HasPrefix(p, "refs/heads/master") {
+			return 0, ErrProtectedRefAllowed
+		}
+	}
+	return ttl, nil
 }
 
 func sign(secret []byte, data string) string {

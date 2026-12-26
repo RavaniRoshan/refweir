@@ -9,6 +9,7 @@ import (
 	"crypto/ed25519"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -90,9 +91,12 @@ func (s *Server) SetLFS(lfs *gitlfs.Server) {
 func findGitBackend() string {
 	out, err := exec.Command("git", "--exec-path").Output()
 	if err == nil {
-		p := filepath.Join(strings.TrimSpace(string(out)), "git-http-backend")
-		if _, err := os.Stat(p); err == nil {
-			return p
+		execPath := strings.TrimSpace(string(out))
+		for _, name := range []string{"git-http-backend", "git-http-backend.exe"} {
+			p := filepath.Join(execPath, name)
+			if _, err := os.Stat(p); err == nil {
+				return p
+			}
 		}
 	}
 	for _, candidate := range []string{
@@ -255,8 +259,11 @@ func (s *Server) getEnforcer() *agentlease.Enforcer {
 	pub := s.leasePubKey
 	s.cfgMu.RUnlock()
 	return agentlease.NewEnforcer(s.leaseSecret, pub, func(repoID, leaseID string) bool {
-		revoked, _ := s.store.IsLeaseRevoked(context.Background(), repoID, leaseID)
-		return revoked
+		if s.store == nil {
+			return true
+		}
+		revoked, err := s.store.IsLeaseRevoked(context.Background(), leaseID, repoID)
+		return err != nil || revoked
 	})
 }
 
@@ -365,7 +372,10 @@ func (s *Server) validateLease(ctx context.Context, repo *store.Repo, lease *age
 	}
 	if s.store != nil {
 		revoked, err := s.store.IsLeaseRevoked(ctx, lease.ID, lease.RepoID)
-		if err == nil && revoked {
+		if err != nil {
+			return fmt.Errorf("verify lease revocation: %w", err)
+		}
+		if revoked {
 			return agentlease.ErrRevokedLease
 		}
 	}

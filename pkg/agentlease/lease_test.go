@@ -2,6 +2,9 @@ package agentlease
 
 import (
 	"crypto/ed25519"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
 	"testing"
 	"time"
 )
@@ -64,12 +67,46 @@ func TestAgentLease_Lifecycle(t *testing.T) {
 	}
 
 	// 6. Test Expired Lease
-	expiredToken, _, err := Issue(secret, agentID, repoID, allowedRefs, disallowedRefs, -1*time.Minute)
-	if err != nil {
-		t.Fatalf("issue expired lease failed: %v", err)
-	}
+	expiredToken := expiredTokenForTest(secret, agentID, repoID, allowedRefs, disallowedRefs)
 	if _, err := Verify(secret, expiredToken); err != ErrExpiredLease {
 		t.Fatalf("expected ErrExpiredLease, got %v", err)
+	}
+}
+
+func expiredTokenForTest(secret []byte, agentID, repoID string, allowedRefs, disallowedRefs []string) string {
+	lease := &Lease{
+		ID:                    "lease_expired_test",
+		AgentID:               agentID,
+		RepoID:                repoID,
+		AllowedRefPrefixes:    allowedRefs,
+		DisallowedRefPrefixes: disallowedRefs,
+		IssuedAt:              time.Now().UTC().Add(-2 * time.Hour),
+		ExpiresAt:             time.Now().UTC().Add(-1 * time.Hour),
+	}
+	payloadBytes, err := json.Marshal(lease)
+	if err != nil {
+		panic(err)
+	}
+	payloadB64 := base64.RawURLEncoding.EncodeToString(payloadBytes)
+	return payloadB64 + "." + sign(secret, payloadB64)
+}
+
+func TestIssueRejectsExcessiveAndNegativeTTL(t *testing.T) {
+	secret := []byte("01234567890123456789012345678901")
+	if _, _, err := Issue(secret, "agent-1", "repo-1", []string{"refs/heads/agent/"}, nil, 24*time.Hour); !errors.Is(err, ErrTTLOutOfBounds) {
+		t.Fatalf("expected ErrTTLOutOfBounds for 24h TTL, got %v", err)
+	}
+	if _, _, err := Issue(secret, "agent-1", "repo-1", []string{"refs/heads/agent/"}, nil, -5*time.Second); !errors.Is(err, ErrTTLOutOfBounds) {
+		t.Fatalf("expected ErrTTLOutOfBounds for negative TTL, got %v", err)
+	}
+}
+
+func TestIssueRejectsProtectedAllowedRef(t *testing.T) {
+	secret := []byte("01234567890123456789012345678901")
+	for _, bad := range []string{"refs/heads/main", "refs/heads/master", "refs/heads/", "refs/", "refs/tags/v1"} {
+		if _, _, err := Issue(secret, "agent-1", "repo-1", []string{bad}, []string{"refs/heads/dummy"}, 15*time.Minute); !errors.Is(err, ErrProtectedRefAllowed) {
+			t.Fatalf("expected ErrProtectedRefAllowed for allowedRef %q, got %v", bad, err)
+		}
 	}
 }
 

@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/ed25519"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -49,8 +50,11 @@ func (s *Server) Forge() *forge.Engine {
 // Enforcer returns a capability lease enforcer.
 func (s *Server) Enforcer() *agentlease.Enforcer {
 	return agentlease.NewEnforcer(s.leaseSecret, s.leasePubKey, func(repoID, leaseID string) bool {
-		revoked, _ := s.store.IsLeaseRevoked(context.Background(), repoID, leaseID)
-		return revoked
+		if s.store == nil {
+			return true
+		}
+		revoked, err := s.store.IsLeaseRevoked(context.Background(), leaseID, repoID)
+		return err != nil || revoked
 	})
 }
 
@@ -137,9 +141,15 @@ func (s *Server) Handler(readonly bool) http.Handler {
 			http.Error(w, "Method Not Allowed: MCP expects POST", http.StatusMethodNotAllowed)
 			return
 		}
+		r.Body = http.MaxBytesReader(w, r.Body, 4<<20)
 
 		var req rpcRequest
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			var maxErr *http.MaxBytesError
+			if errors.As(err, &maxErr) {
+				writeRPCError(w, nil, -32600, "Invalid Request: body exceeds 4 MiB limit")
+				return
+			}
 			writeRPCError(w, nil, -32700, "Parse error: "+err.Error())
 			return
 		}

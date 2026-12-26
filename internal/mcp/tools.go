@@ -1572,7 +1572,7 @@ func BuiltinTools() []ToolDef {
 				"repoId":         map[string]any{"type": "string", "description": "Repository ID or owner/name"},
 				"allowedRefs":    map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Allowed ref prefixes (defaults to ['refs/heads/agent/'])"},
 				"disallowedRefs": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Disallowed ref prefixes (defaults to ['refs/heads/main', 'refs/heads/master'])"},
-				"ttlSeconds":     map[string]any{"type": "integer", "description": "Time to live in seconds (default 900)"},
+				"ttlSeconds":     map[string]any{"type": "integer", "description": "Time to live in seconds (default 3600, max 3600)"},
 			}, []string{"agentId", "repoId"}),
 			Handler: func(ctx context.Context, s *Server, args map[string]any) (any, error) {
 				secret := s.LeaseSecret()
@@ -1586,21 +1586,38 @@ func BuiltinTools() []ToolDef {
 				}
 				if strings.Contains(repoID, "/") {
 					parts := strings.Split(repoID, "/")
-					if repo, err := s.store.GetRepo(ctx, parts[0], parts[1]); err == nil {
-						repoID = repo.ID
+					if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
+						return nil, fmt.Errorf("issue lease: invalid repository %q", repoID)
 					}
+					repo, err := s.store.GetRepo(ctx, parts[0], parts[1])
+					if err != nil {
+						return nil, fmt.Errorf("issue lease: repository %q not found", repoID)
+					}
+					repoID = repo.ID
 				}
 				allowed := getStringSlice(args, "allowedRefs")
 				if len(allowed) == 0 {
 					allowed = []string{"refs/heads/agent/"}
 				}
 				disallowed := getStringSlice(args, "disallowedRefs")
-				if len(disallowed) == 0 {
-					disallowed = []string{"refs/heads/main", "refs/heads/master"}
+				for _, protected := range []string{"refs/heads/main", "refs/heads/master"} {
+					found := false
+					for _, d := range disallowed {
+						if d == protected {
+							found = true
+							break
+						}
+					}
+					if !found {
+						disallowed = append(disallowed, protected)
+					}
 				}
 				ttlSec := getInt(args, "ttlSeconds")
-				if ttlSec <= 0 {
+				if ttlSec == 0 {
 					ttlSec = 3600
+				}
+				if ttlSec < 1 || ttlSec > 3600 {
+					return nil, fmt.Errorf("issue lease: ttlSeconds must be between 1 and 3600")
 				}
 				token, lease, err := agentlease.Issue(secret, agentID, repoID, allowed, disallowed, time.Duration(ttlSec)*time.Second)
 				if err != nil {
