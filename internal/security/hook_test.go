@@ -36,6 +36,22 @@ func TestPreReceiveHookRejection(t *testing.T) {
 	}
 }
 
+func TestPreReceiveHookContainsNoLegacyBrand(t *testing.T) {
+	dummyKey := "AKIA" + "1234567890ABCDEF"
+	sampleCodeWithSecret := []byte("package main\n\nconst AWS_KEY = \"" + dummyKey + "\"\n")
+	violations := DefaultScanner.ScanFile("main.go", sampleCodeWithSecret)
+	if len(violations) == 0 {
+		t.Fatal("expected secret scanner to detect sample AWS key")
+	}
+	stderr := FormatPushRejection(violations)
+	if !strings.Contains(stderr, "[REFWEIR SECURITY: PUSH REJECTED]") {
+		t.Errorf("expected REFWEIR rejection banner, got: %s", stderr)
+	}
+	if strings.Contains(strings.ToUpper(stderr), "EXIST.IO") {
+		t.Errorf("legacy EXIST.IO banner leaked into rejection output: %s", stderr)
+	}
+}
+
 func TestPreReceiveHook_ProtectedBranchProtection(t *testing.T) {
 	// Attempting to delete protected default branch refs/heads/main
 	input := bytes.NewBufferString("1111111111111111111111111111111111111111 0000000000000000000000000000000000000000 refs/heads/main\n")

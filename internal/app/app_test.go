@@ -18,6 +18,37 @@ import (
 	"refweir.dev/pkg/idgen"
 )
 
+func TestMetricsRejectsUnauthenticatedRemoteIP(t *testing.T) {
+	t.Setenv("REFWEIR_METRICS_PUBLIC", "0")
+	application, err := Open(config.Config{
+		ListenAddr: "127.0.0.1:8080",
+		DataDir:    t.TempDir(),
+		PublicURL:  "http://127.0.0.1:8080",
+		GitURL:     "127.0.0.1:8080",
+	})
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	defer func() { _ = application.Close() }()
+	h := application.Handler()
+
+	remote := httptest.NewRequest(http.MethodGet, "/metrics", nil)
+	remote.RemoteAddr = "203.0.113.10:54321"
+	recRemote := httptest.NewRecorder()
+	h.ServeHTTP(recRemote, remote)
+	if recRemote.Code != http.StatusUnauthorized && recRemote.Code != http.StatusForbidden {
+		t.Fatalf("remote /metrics without auth = %d, want 401 or 403", recRemote.Code)
+	}
+
+	local := httptest.NewRequest(http.MethodGet, "/metrics", nil)
+	local.RemoteAddr = "127.0.0.1:54321"
+	recLocal := httptest.NewRecorder()
+	h.ServeHTTP(recLocal, local)
+	if recLocal.Code != http.StatusOK {
+		t.Fatalf("loopback /metrics = %d, want 200", recLocal.Code)
+	}
+}
+
 func TestAppLifecycle(t *testing.T) {
 	dataDir := t.TempDir()
 	cfg := config.Config{
@@ -67,6 +98,7 @@ func TestAppLifecycle(t *testing.T) {
 
 	// 3. Prometheus metrics endpoint is mounted
 	reqMetrics := httptest.NewRequest(http.MethodGet, "/metrics", nil)
+	reqMetrics.RemoteAddr = "127.0.0.1:54321"
 	recMetrics := httptest.NewRecorder()
 	application.Handler().ServeHTTP(recMetrics, reqMetrics)
 	if recMetrics.Code != http.StatusOK {

@@ -9,7 +9,9 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -26,10 +28,40 @@ import (
 
 var version = "dev"
 
+const usageText = `refweird <command>
+
+Subcommands:
+  bootstrap               Initialize the data directory, admin user, and demo repository
+  hook pre-receive        Run the Git pre-receive security hook from stdin
+  version                 Print the daemon version (also --version)
+  --help, -h, help        Print this usage and exit without starting the server
+
+Environment variables:
+  REFWEIR_LISTEN_ADDR     HTTP Smart-HTTP / API bind address (default 127.0.0.1:8080)
+  REFWEIR_SSH_ADDR        Pure-Go SSH bind address (default 127.0.0.1:2222)
+  REFWEIR_DATA_DIR        Data directory for SQLite, keys, and audit log (default data)
+  REFWEIR_PUBLIC_URL      Public base URL (default derived from REFWEIR_LISTEN_ADDR)
+  REFWEIR_GIT_URL         Git host:port (default derived from REFWEIR_LISTEN_ADDR)
+  REFWEIR_JWT_SECRET      Lease signing key, at least 32 bytes (otherwise generated in data dir)
+  REFWEIR_AUDIT_LOG       Durable JSON-lines audit log path (or "off")
+  REFWEIR_METRICS_PUBLIC  Set to 1 to allow /metrics from non-loopback addresses
+`
+
 func main() {
-	if len(os.Args) > 1 && (os.Args[1] == "--version" || os.Args[1] == "version") {
-		fmt.Printf("refweird %s\n", version)
-		return
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+}
+
+func run(args []string, stdout, stderr io.Writer) int {
+	log.SetOutput(stderr)
+	if len(args) > 0 {
+		switch args[0] {
+		case "--version", "version":
+			fmt.Fprintf(stdout, "refweird %s\n", version)
+			return 0
+		case "--help", "-h", "help":
+			fmt.Fprint(stdout, usageText)
+			return 0
+		}
 	}
 
 	cfg, err := config.Load()
@@ -39,33 +71,40 @@ func main() {
 	cfg.Version = version
 
 	// Check for CLI subcommands
-	if len(os.Args) > 1 && os.Args[1] == "hook" {
-		if len(os.Args) > 2 && os.Args[2] == "pre-receive" {
+	if len(args) > 0 && args[0] == "hook" {
+		if len(args) > 1 && args[1] == "pre-receive" {
 			closeAudit := openHookAudit()
-			hookErr := security.PreReceiveHook(os.Stdin, os.Stderr)
+			hookErr := security.PreReceiveHook(os.Stdin, stderr)
 			closeAudit()
 			if hookErr != nil {
-				os.Exit(1)
+				return 1
 			}
-			return
+			return 0
 		}
-		fmt.Fprintln(os.Stderr, "Usage: refweird hook pre-receive")
-		os.Exit(1)
+		fmt.Fprintln(stderr, "Usage: refweird hook pre-receive")
+		return 1
 	}
 
-	if len(os.Args) > 1 && os.Args[1] == "bootstrap" {
+	if len(args) > 0 && args[0] == "bootstrap" {
 		fs := flag.NewFlagSet("bootstrap", flag.ExitOnError)
+		fs.SetOutput(stderr)
 		email := fs.String("email", "", "Admin user email address (required)")
 		namespace := fs.String("namespace", "", "Initial admin namespace slug (required)")
 		dataDir := fs.String("data-dir", cfg.DataDir, "Path to refweir.dev data directory")
-		if err := fs.Parse(os.Args[2:]); err != nil {
+		if err := fs.Parse(args[1:]); err != nil {
 			log.Fatalf("bootstrap: %v", err)
 		}
 
 		if *email == "" || *namespace == "" {
-			fmt.Fprintln(os.Stderr, "Usage: refweird bootstrap --email <email> --namespace <slug> [--data-dir <path>]")
-			os.Exit(1)
+			fmt.Fprintln(stderr, "Usage: refweird bootstrap --email <email> --namespace <slug> [--data-dir <path>]")
+			return 1
 		}
+
+		absDataDir, err := filepath.Abs(*dataDir)
+		if err != nil {
+			log.Fatalf("bootstrap: resolve data dir: %v", err)
+		}
+		*dataDir = absDataDir
 
 		if os.Getenv("REFWEIR_TELEMETRY_OPT_IN") == "" {
 			if info, err := os.Stdin.Stat(); err == nil && info.Mode()&os.ModeCharDevice != 0 {
@@ -139,10 +178,10 @@ func main() {
   }`+"\n", cfg.PublicURL, res.RawKey)
 		fmt.Println()
 		fmt.Println("Codex (TOML):")
-		fmt.Printf(`  [mcp.servers.refweir]
+		fmt.Fprintf(stdout, `  [mcp.servers.refweir]
   url = "%s/mcp"
   headers = { Authorization = "Bearer %s" }`+"\n", cfg.PublicURL, res.RawKey)
-		return
+		return 0
 	}
 
 	// Durable audit trail: append every event to a JSON-lines file alongside the
@@ -206,9 +245,13 @@ func main() {
 	shutdown := make(chan os.Signal, 1)
 	signal.Notify(shutdown, os.Interrupt, syscall.SIGTERM)
 
+	if !isLoopbackAddr(cfg.ListenAddr) || (cfg.SSHAddr != "" && cfg.SSHAddr != "none" && !isLoopbackAddr(cfg.SSHAddr)) {
+		fmt.Fprintln(stderr, "WARNING: refweird is binding to a non-loopback address without built-in TLS. Terminate TLS behind a reverse proxy and restrict network access before exposing this server.")
+	}
+
 	serverErr := make(chan error, 1)
 	go func() {
-		fmt.Printf("refweird listening on %s (publicURL=%s gitURL=%s dataDir=%s sshAddr=%s)\n",
+		fmt.Fprintf(stdout, "refweird listening on %s (publicURL=%s gitURL=%s dataDir=%s sshAddr=%s)\n",
 			cfg.ListenAddr, cfg.PublicURL, cfg.GitURL, cfg.DataDir, cfg.SSHAddr)
 		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			serverErr <- err
@@ -219,13 +262,28 @@ func main() {
 	case err := <-serverErr:
 		log.Fatalf("refweird: server error: %v", err)
 	case sig := <-shutdown:
-		fmt.Printf("\nrefweird: received signal %v, shutting down gracefully...\n", sig)
+		fmt.Fprintf(stdout, "\nrefweird: received signal %v, shutting down gracefully...\n", sig)
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		if err := server.Shutdown(ctx); err != nil {
 			log.Printf("refweird: shutdown error: %v", err)
 		}
 	}
+	return 0
+}
+
+// isLoopbackAddr reports whether a host:port bind address is restricted to loopback.
+func isLoopbackAddr(addr string) bool {
+	host, _, err := net.SplitHostPort(addr)
+	if err != nil {
+		return false
+	}
+	host = strings.Trim(host, "[]")
+	if host == "localhost" {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }
 
 // openHookAudit opens the shared audit log for the pre-receive subprocess. The

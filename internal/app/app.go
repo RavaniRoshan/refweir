@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -86,6 +87,20 @@ func (a *App) Handler() http.Handler {
 
 // Open initializes all subsystems according to cfg and returns the ready-to-serve App.
 // If initialization fails at any stage, any resources already opened are closed cleanly.
+// isLoopbackRemoteAddr reports whether an HTTP RemoteAddr host is a loopback IP.
+func isLoopbackRemoteAddr(remoteAddr string) bool {
+	host, _, err := net.SplitHostPort(remoteAddr)
+	if err != nil {
+		host = remoteAddr
+	}
+	host = strings.Trim(host, "[]")
+	if host == "localhost" {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
 func Open(cfg config.Config) (*App, error) {
 	auth.SetSessionCookieSecure(strings.HasPrefix(cfg.PublicURL, "https://"))
 	if cfg.Version == "" {
@@ -362,8 +377,17 @@ func Open(cfg config.Config) (*App, error) {
 		_ = json.NewEncoder(w).Encode(shardMgr.Stats())
 	})
 
-	// Prometheus Metrics exposition
-	mux.Handle("GET /metrics", metrics.DefaultRegistry.Handler())
+	// Prometheus Metrics exposition: loopback-only or authenticated unless
+	// REFWEIR_METRICS_PUBLIC=1 is explicitly set by the operator.
+	mux.HandleFunc("GET /metrics", func(w http.ResponseWriter, r *http.Request) {
+		if os.Getenv("REFWEIR_METRICS_PUBLIC") != "1" && !isLoopbackRemoteAddr(r.RemoteAddr) {
+			if _, err := auth.ResolveUser(r.Context(), db, r); err != nil {
+				http.Error(w, "Unauthorized", http.StatusUnauthorized)
+				return
+			}
+		}
+		metrics.DefaultRegistry.Handler().ServeHTTP(w, r)
+	})
 
 	mux.HandleFunc("GET /api/v1/admin/activation", func(w http.ResponseWriter, r *http.Request) {
 		record, activated := readActivation(cfg.DataDir)

@@ -69,7 +69,7 @@ func (c *CLI) Run(args []string) error {
 	if args[0] == "--help" || args[0] == "-h" {
 		return c.printHelp()
 	}
-	if args[0] == "--version" || args[0] == "-v" {
+	if args[0] == "--version" || args[0] == "-v" || args[0] == "version" {
 		fmt.Fprintf(c.Stdout, "refweir version %s\n", Version)
 		return nil
 	}
@@ -128,7 +128,7 @@ Commands:
   refweir conformance        Run API conformance test suite against refweird
 
 Options:
-  --version                 Show version number
+  version, --version        Show version number
   --help                    Show help
 `
 	fmt.Fprint(c.Stdout, help)

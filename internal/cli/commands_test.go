@@ -27,6 +27,14 @@ func TestCLI_VersionAndHelp(t *testing.T) {
 	}
 
 	stdout.Reset()
+	if err := c.Run([]string{"version"}); err != nil {
+		t.Fatalf("version subcommand: %v", err)
+	}
+	if !strings.Contains(stdout.String(), "refweir version") {
+		t.Errorf("expected version string from version subcommand, got: %s", stdout.String())
+	}
+
+	stdout.Reset()
 	if err := c.Run([]string{"--help"}); err != nil {
 		t.Fatalf("help: %v", err)
 	}
