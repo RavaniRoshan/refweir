@@ -31,14 +31,44 @@ func TestConfigDefaults(t *testing.T) {
 	if cfg.ListenAddr != "127.0.0.1:8080" {
 		t.Errorf("listenAddr = %s, want 127.0.0.1:8080", cfg.ListenAddr)
 	}
-	if cfg.DataDir != "data" {
-		t.Errorf("dataDir = %s, want data", cfg.DataDir)
+	if !filepath.IsAbs(cfg.DataDir) || !strings.HasSuffix(cfg.DataDir, string(filepath.Separator)+"data") {
+		t.Errorf("dataDir = %s, want absolute path ending in data", cfg.DataDir)
 	}
 	if cfg.Endpoint != cfg.PublicURL {
 		t.Errorf("endpoint alias mismatch: got %s, want %s", cfg.Endpoint, cfg.PublicURL)
 	}
 	if cfg.GitHost != cfg.GitURL {
 		t.Errorf("gitHost alias mismatch: got %s, want %s", cfg.GitHost, cfg.GitURL)
+	}
+}
+
+func TestLoadNormalizesRelativeDataDirToAbsolute(t *testing.T) {
+	t.Setenv("REFWEIR_DATA_DIR", "./relative-data")
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("Load() unexpected error: %v", err)
+	}
+	if !filepath.IsAbs(cfg.DataDir) {
+		t.Fatalf("expected absolute DataDir, got %q", cfg.DataDir)
+	}
+	if !strings.HasSuffix(cfg.DataDir, string(filepath.Separator)+"relative-data") {
+		t.Fatalf("expected DataDir suffix relative-data, got %q", cfg.DataDir)
+	}
+}
+
+func TestLoadDerivesPublicAndGitURLFromListenAddr(t *testing.T) {
+	t.Setenv("REFWEIR_LISTEN_ADDR", "127.0.0.1:19090")
+	t.Setenv("REFWEIR_PUBLIC_URL", "")
+	t.Setenv("REFWEIR_GIT_URL", "")
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("Load() unexpected error: %v", err)
+	}
+	if cfg.PublicURL != "http://127.0.0.1:19090" {
+		t.Fatalf("expected PublicURL http://127.0.0.1:19090, got %q", cfg.PublicURL)
+	}
+	if cfg.GitURL != "127.0.0.1:19090" {
+		t.Fatalf("expected GitURL 127.0.0.1:19090, got %q", cfg.GitURL)
 	}
 }
 

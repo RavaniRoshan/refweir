@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"log"
+	"net"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -73,6 +74,11 @@ type Config struct {
 // The lease signing key is resolved from REFWEIR_JWT_SECRET or generated once under the data directory.
 func Load() (Config, error) {
 	dataDir := getEnv("REFWEIR_DATA_DIR", defaultDataDir)
+	absDataDir, err := filepath.Abs(dataDir)
+	if err != nil {
+		return Config{}, fmt.Errorf("resolve REFWEIR_DATA_DIR: %w", err)
+	}
+	dataDir = absDataDir
 
 	var tomlMap map[string]map[string]string
 	cfgPath := getEnv("REFWEIR_CONFIG", "refweir.toml")
@@ -109,8 +115,10 @@ func Load() (Config, error) {
 	}
 
 	listenAddr := normalizeAddr(getVal("REFWEIR_LISTEN_ADDR", "transport", "http", defaultListen), defaultListen)
-	publicURL := getVal("REFWEIR_PUBLIC_URL", "transport", "public_url", getEnvFirst([]string{"REFWEIR_ENDPOINT"}, defaultPublicURL))
-	gitURL := getVal("REFWEIR_GIT_URL", "transport", "git_url", getEnvFirst([]string{"REFWEIR_GIT_HOST"}, defaultGitURL))
+	derivedGitURL := deriveLocalGitURL(listenAddr)
+	derivedPublicURL := "http://" + derivedGitURL
+	publicURL := getVal("REFWEIR_PUBLIC_URL", "transport", "public_url", getEnvFirst([]string{"REFWEIR_ENDPOINT"}, derivedPublicURL))
+	gitURL := getVal("REFWEIR_GIT_URL", "transport", "git_url", getEnvFirst([]string{"REFWEIR_GIT_HOST"}, derivedGitURL))
 	sshAddr := normalizeAddr(getVal("REFWEIR_SSH_ADDR", "transport", "ssh", "127.0.0.1:2222"), "127.0.0.1:2222")
 	sshHostKeyPath := getVal("REFWEIR_SSH_HOST_KEY", "transport", "ssh_host_key", filepath.Join(dataDir, "ssh_host_key"))
 
@@ -195,6 +203,22 @@ func Load() (Config, error) {
 		DemoRepo:          demoRepo,
 		DemoSelfURL:       demoSelfURL,
 	}, nil
+}
+
+// deriveLocalGitURL maps a listen address to a usable local git host:port default,
+// replacing wildcard bind hosts with loopback so generated URLs work on the host.
+func deriveLocalGitURL(listenAddr string) string {
+	if listenAddr == "" || listenAddr == "none" {
+		return defaultGitURL
+	}
+	host, port, err := net.SplitHostPort(listenAddr)
+	if err != nil || port == "" {
+		return defaultGitURL
+	}
+	if host == "" || host == "0.0.0.0" || host == "::" || host == "[::]" {
+		host = "127.0.0.1"
+	}
+	return net.JoinHostPort(host, port)
 }
 
 // resolveJWTSecret returns the lease signing key, generating and persisting one
