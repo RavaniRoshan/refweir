@@ -1,7 +1,7 @@
 # Launch Readiness Scorecard (`LAUNCH_READINESS.md`)
 
 **Gates passed: 5 · Blocked: 1 · Not verified: 1**
-**Evaluated: 2026-12-27 · Commit: `24bccfa` · Release candidate: `v0.6.0`**
+**Evaluated: 2026-12-27 · Commit: `0aa9af1` · Release: `v0.6.0`**
 
 A gate is **PASS** only when the cited command exits zero and its output supports the claim. A gate is **BLOCKED** when it depends on an action the executing agent cannot perform. **NOT VERIFIED** means evidence could not be produced in this environment.
 
@@ -35,7 +35,7 @@ This revision supersedes the `9baeec3` / `v0.6.0-beta` scorecard, which recorded
 | Unauthenticated `/metrics`, unbounded MCP body, public bind without warning | loopback/auth guard in `internal/app/app.go`, 4 MiB `http.MaxBytesReader` in `internal/mcp/server.go`, non-loopback warning in `cmd/refweird/main.go` | `TestMetricsRejectsUnauthenticatedRemoteIP`, `TestMCPOversizedBodyRejected`, live QA-22/23 PASS |
 | `refweir.dev` NXDOMAIN, conflicting site URLs | canonical `https://ravaniroshan.github.io/refweir/`, GitHub Private Vulnerability Reporting, Go module `github.com/RavaniRoshan/refweir` | `SECURITY.md`, `README.md`, `site/lib/shared.ts`, `site/scripts/check-links.mjs`, `go.mod` |
 | README / `docs/benchmarks.md` contradiction and unsourced throughput | single December 27, 2026 run on AMD Ryzen 7 4800H (16 cores, 7.5 GiB RAM, WSL2 6.18.58.1, Go 1.27.5, git 2.43.0), `go run ./bench/main.go` | 1-agent loop **501 ms / 510 ms**, 50-agent loop **2.067 s / 2.135 s** in both docs |
-| Stale `exist_*` release assets and prerelease tag | `scripts/build-release.sh` emits only `refweir_v0.6.0_*` + `SHA256SUMS`; `VERSION=v0.6.0`; workflow default `v0.6.0` | clean `v0.6.0` GitHub Release |
+| Stale legacy release assets and prerelease tag | `scripts/build-release.sh` emits only `refweir_v0.6.0_*` + `SHA256SUMS`; `VERSION=v0.6.0`; workflow default `v0.6.0`; Windows ZIP installer extraction fixed | clean non-prerelease `v0.6.0` GitHub Release; install matrix (linux-amd64, linux-arm64, windows-amd64) green |
 
 ---
 
