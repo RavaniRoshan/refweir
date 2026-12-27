@@ -1,7 +1,7 @@
 # Launch Readiness Scorecard (`LAUNCH_READINESS.md`)
 
 **Gates passed: 5 · Blocked: 1 · Not verified: 1**
-**Evaluated: 2026-12-27 · Commit: `a2c83eb` · Release candidate: `v0.6.0`**
+**Evaluated: 2026-12-27 · Commit: `24bccfa` · Release candidate: `v0.6.0`**
 
 A gate is **PASS** only when the cited command exits zero and its output supports the claim. A gate is **BLOCKED** when it depends on an action the executing agent cannot perform. **NOT VERIFIED** means evidence could not be produced in this environment.
 
