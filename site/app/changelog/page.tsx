@@ -40,8 +40,8 @@ const ENTRIES: Entry[] = [
         title: 'Changed',
         items: [
           <>
-            Product name <b>exist.io</b> → <b>Refweir</b>, with the Go module moving to{' '}
-            <b>refweir.dev</b>.
+            Product name <b>Refweir</b>, with the Go module at{' '}
+            <b>github.com/RavaniRoshan/refweir</b>.
           </>,
           <>
             Binaries <b>exist</b> → <b>refweir</b> and <b>existd</b> → <b>refweird</b>.

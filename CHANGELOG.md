@@ -8,13 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased] — Renamed to Refweir
 
 ### Changed
-- **Product name:** `exist.io` → **Refweir**; canonical site `https://refweir.dev` and repository `https://github.com/RavaniRoshan/refweir`.
-- **Go module:** `exist.io` → `refweir.dev`; all imports updated.
+- **Product name:** legacy brand → **Refweir**; canonical site `https://ravaniroshan.github.io/refweir/` and repository `https://github.com/RavaniRoshan/refweir`.
+- **Go module:** legacy module → `github.com/RavaniRoshan/refweir`; all imports updated.
 - **Binaries:** `cmd/exist` → `cmd/refweir` (CLI) and `cmd/existd` → `cmd/refweird` (daemon).
 - **Environment variables:** `EXIST_*` → `REFWEIR_*`; `EXISTD_PATH` → `REFWEIRD_PATH`.
 - **Session cookie:** `exist_session` → `refweir_session`; browser storage keys `exist_*` → `refweir_*`.
 - **Deploy surfaces:** Docker image/user and data path, Compose service, Helm chart (`deploy/helm/refweir-enterprise`), Terraform provider (`deploy/terraform-provider-refweir`), goreleaser archives, install scripts, and CI.
-- **Site:** GitHub Pages base path `/exist.io` → `/refweir`; docs and OG image renamed.
+- **Site:** GitHub Pages base path `/refweir`; docs and OG image renamed.
 
 ### Migration
 See [`MIGRATION.md`](MIGRATION.md) for the old → new URL, module, binary, and environment-variable map. Historical entries below keep their original wording.
