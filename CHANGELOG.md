@@ -19,6 +19,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Migration
 See [`MIGRATION.md`](MIGRATION.md) for the old → new URL, module, binary, and environment-variable map. Historical entries below keep their original wording.
 
+## [0.6.0] - 2026-12-27
+
+### Fixed
+- **P0:** Normalize relative `REFWEIR_DATA_DIR` / bootstrap `--data-dir` to absolute paths and derive default `PublicURL`/`GitURL` from `REFWEIR_LISTEN_ADDR`, fixing Smart-HTTP clone 404s.
+- **P0:** Enforce 1-hour max capability lease TTL, reject protected/broad `allowedRefs`, require valid `owner/name` repository lookup, and fail closed on REST lease policy errors.
+- **P0:** Correct `IsLeaseRevoked(ctx, leaseID, repoID)` argument order across Smart-HTTP and MCP and fail closed on storage errors.
+- **P1:** Replace legacy enterprise secret-scan rejection banner with `[REFWEIR SECURITY: PUSH REJECTED]`.
+- **P1:** Handle `refweird --help/-h/help` before daemon startup, add `refweir version` alias, and emit a non-loopback TLS/reverse-proxy startup warning.
+- **P1:** Cap MCP request bodies at 4 MiB and restrict `/metrics` to loopback or authenticated callers unless `REFWEIR_METRICS_PUBLIC=1`.
+- **P1:** Unify canonical site on `https://ravaniroshan.github.io/refweir/`, move Go module to `github.com/RavaniRoshan/refweir`, publish GitHub Private Vulnerability Reporting in `SECURITY.md`, reconcile README and `docs/benchmarks.md`, and bump toolchain to Go 1.27.5 (`golang.org/x/net v0.64.0`).
+
 ## [0.6.0-beta] - 2026-10-17
 
 ### Added
