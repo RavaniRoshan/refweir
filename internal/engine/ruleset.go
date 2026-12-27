@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 // MergeBlocker describes a condition preventing a pull request from being merged.

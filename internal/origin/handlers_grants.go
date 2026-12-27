@@ -3,9 +3,9 @@ package origin
 import (
 	"net/http"
 
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
-	"refweir.dev/pkg/scopes"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/pkg/scopes"
 )
 
 // registerGrants wires the grant routes (Task 7). Grants use POST/DELETE on the

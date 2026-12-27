@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"refweir.dev/internal/config"
+	"github.com/RavaniRoshan/refweir/internal/config"
 )
 
 func TestOpenAPIForgeSpecEndpoints(t *testing.T) {

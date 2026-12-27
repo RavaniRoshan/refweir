@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"refweir.dev/internal/app"
-	"refweir.dev/internal/config"
+	"github.com/RavaniRoshan/refweir/internal/app"
+	"github.com/RavaniRoshan/refweir/internal/config"
 )
 
 type StepTimings struct {
@@ -83,8 +83,19 @@ func main() {
 	srv := httptest.NewServer(application.Handler())
 	defer srv.Close()
 
-	// Update git backend hooks
-	refweirdPath, _ := os.Executable()
+	// Point pre-receive hooks at the real daemon binary so benchmark pushes run
+	// the same secret-scanning and policy checks as production.
+	refweirdPath := os.Getenv("REFWEIRD_PATH")
+	if refweirdPath == "" {
+		if abs, err := filepath.Abs("bin/refweird"); err == nil {
+			if _, statErr := os.Stat(abs); statErr == nil {
+				refweirdPath = abs
+			}
+		}
+	}
+	if refweirdPath == "" {
+		refweirdPath, _ = os.Executable()
+	}
 	_ = os.Setenv("REFWEIRD_PATH", refweirdPath)
 
 	tiers := []int{1, 5, 20, 50}

@@ -11,11 +11,11 @@ import (
 	"time"
 
 	"github.com/go-git/go-git/v6/plumbing/object"
-	"refweir.dev/internal/auth"
-	"refweir.dev/internal/config"
-	"refweir.dev/internal/gitstore"
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/internal/auth"
+	"github.com/RavaniRoshan/refweir/internal/config"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 func TestMetricsRejectsUnauthenticatedRemoteIP(t *testing.T) {
@@ -508,13 +508,13 @@ func TestCapabilityLease_AuthorizationGating(t *testing.T) {
 		t.Fatalf("expected 200 for member scoped lease, got %d: %s", recMemberOk.Code, recMemberOk.Body.String())
 	}
 
-	// E. Admin issues lease granting refs/heads/main -> 200 OK
+	// E. Even an admin cannot issue a lease granting direct refs/heads/main -> 403 Forbidden
 	reqAdminMain := httptest.NewRequest(http.MethodPost, "/api/v1/agent/leases", strings.NewReader(`{"agentId":"admin-bot","repoId":"privcorp/vault","allowedRefPrefixes":["refs/heads/main"]}`))
 	reqAdminMain.Header.Set("Authorization", "Bearer "+rawAdminKey)
 	recAdminMain := httptest.NewRecorder()
 	app.Handler().ServeHTTP(recAdminMain, reqAdminMain)
-	if recAdminMain.Code != http.StatusOK {
-		t.Fatalf("expected 200 for admin lease to main, got %d: %s", recAdminMain.Code, recAdminMain.Body.String())
+	if recAdminMain.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for admin lease to main, got %d: %s", recAdminMain.Code, recAdminMain.Body.String())
 	}
 }
 

@@ -20,13 +20,13 @@ import (
 	"sync"
 	"time"
 
-	"refweir.dev/internal/audit"
-	"refweir.dev/internal/auth"
-	"refweir.dev/internal/gitlfs"
-	"refweir.dev/internal/gitstore"
-	"refweir.dev/internal/metrics"
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/agentlease"
+	"github.com/RavaniRoshan/refweir/internal/audit"
+	"github.com/RavaniRoshan/refweir/internal/auth"
+	"github.com/RavaniRoshan/refweir/internal/gitlfs"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/metrics"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/agentlease"
 )
 
 // Server implements authenticated Git Smart HTTP transport for refweir.dev repositories.

@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"testing"
 
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 func TestWebhooks_Handlers(t *testing.T) {

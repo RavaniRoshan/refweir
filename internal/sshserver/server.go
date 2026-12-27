@@ -22,10 +22,10 @@ import (
 	"time"
 
 	"golang.org/x/crypto/ssh"
-	"refweir.dev/internal/audit"
-	"refweir.dev/internal/gitstore"
-	"refweir.dev/internal/metrics"
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/audit"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/metrics"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 // Server is an embedded Git SSH server.

@@ -9,13 +9,13 @@ import (
 	"time"
 
 	"github.com/go-git/go-git/v6/plumbing/object"
-	"refweir.dev/internal/agentreviewer"
-	"refweir.dev/internal/auth"
-	"refweir.dev/internal/engine"
-	"refweir.dev/internal/gitstore"
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
-	"refweir.dev/pkg/scopes"
+	"github.com/RavaniRoshan/refweir/internal/agentreviewer"
+	"github.com/RavaniRoshan/refweir/internal/auth"
+	"github.com/RavaniRoshan/refweir/internal/engine"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/pkg/scopes"
 )
 
 // Scope requirements for pull requests.

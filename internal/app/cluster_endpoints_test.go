@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"refweir.dev/internal/auth"
-	"refweir.dev/internal/config"
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/internal/auth"
+	"github.com/RavaniRoshan/refweir/internal/config"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 func TestCluster_Endpoints_AuthorizationAndExecution(t *testing.T) {

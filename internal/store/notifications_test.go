@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 func TestInAppNotifications(t *testing.T) {

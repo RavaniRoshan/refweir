@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 // ErrUnauthenticated is returned when a request carries no valid session or token.

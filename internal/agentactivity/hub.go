@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 // Activity represents an event executed by an autonomous AI coding agent.

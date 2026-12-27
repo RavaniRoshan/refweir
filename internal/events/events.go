@@ -16,10 +16,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"refweir.dev/internal/audit"
-	"refweir.dev/internal/security"
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/internal/audit"
+	"github.com/RavaniRoshan/refweir/internal/security"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 // DomainEvent represents a high-level lifecycle event in Refweir.

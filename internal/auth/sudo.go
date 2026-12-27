@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 // VerifySudoChallenge verifies whether a security secret provided by a user

@@ -19,7 +19,7 @@ builds:
       - goos: windows
         goarch: arm64
     ldflags:
-      - -s -w -X 'main.version={{ .Version }}' -X 'refweir.dev/internal/cli.Version={{ .Version }}'
+      - -s -w -X 'main.version={{ .Version }}' -X 'github.com/RavaniRoshan/refweir/internal/cli.Version={{ .Version }}'
 
   - id: refweir
     dir: .
@@ -38,7 +38,7 @@ builds:
       - goos: windows
         goarch: arm64
     ldflags:
-      - -s -w -X 'main.version={{ .Version }}' -X 'refweir.dev/internal/cli.Version={{ .Version }}'
+      - -s -w -X 'main.version={{ .Version }}' -X 'github.com/RavaniRoshan/refweir/internal/cli.Version={{ .Version }}'
 
 archives:
   - id: default

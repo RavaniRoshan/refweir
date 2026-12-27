@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 func seedTestUser(t *testing.T, db *DB, id, email string) {

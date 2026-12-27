@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"refweir.dev/pkg/scopes"
+	"github.com/RavaniRoshan/refweir/pkg/scopes"
 )
 
 // okHandler is a terminal handler that records that it was reached.

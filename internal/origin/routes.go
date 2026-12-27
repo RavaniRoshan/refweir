@@ -3,7 +3,7 @@ package origin
 import (
 	"net/http"
 
-	"refweir.dev/pkg/scopes"
+	"github.com/RavaniRoshan/refweir/pkg/scopes"
 )
 
 // Handler returns the fully wired Origin HTTP handler, mounting every resource

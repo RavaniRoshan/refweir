@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"refweir.dev/internal/audit"
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/internal/audit"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 const (

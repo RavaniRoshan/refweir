@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 func TestChecks_SuitesAndRuns(t *testing.T) {

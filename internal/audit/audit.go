@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 // Severity represents the enterprise compliance level of an audit event.

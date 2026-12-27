@@ -12,10 +12,10 @@ import (
 	"strings"
 	"time"
 
-	"refweir.dev/internal/audit"
-	"refweir.dev/internal/engine"
-	"refweir.dev/internal/metrics"
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/audit"
+	"github.com/RavaniRoshan/refweir/internal/engine"
+	"github.com/RavaniRoshan/refweir/internal/metrics"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 var revRegex = regexp.MustCompile(`^[0-9a-fA-F]{40,64}$`)

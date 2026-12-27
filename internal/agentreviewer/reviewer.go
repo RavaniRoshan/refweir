@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"refweir.dev/internal/agentactivity"
-	"refweir.dev/internal/gitstore"
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/internal/agentactivity"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 // Violation represents a specific security or quality finding within a pull request.

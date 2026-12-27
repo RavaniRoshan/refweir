@@ -7,8 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 func TestLabels_Handlers(t *testing.T) {

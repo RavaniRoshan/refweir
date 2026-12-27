@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"refweir.dev/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
 
 	"github.com/go-git/go-git/v6/plumbing/object"
 )

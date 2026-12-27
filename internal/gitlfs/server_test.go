@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 func TestGitLFSFullLifecycle(t *testing.T) {

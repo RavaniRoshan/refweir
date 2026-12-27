@@ -6,7 +6,7 @@ Security updates and patches are actively applied to the current release:
 
 | Version | Supported |
 | :--- | :--- |
-| `0.6.x-beta` | Yes |
+| `0.6.x` | Yes |
 | `< 0.6.0` | No |
 
 ## Lease Signing Key
@@ -23,9 +23,11 @@ Capability leases are signed with HMAC-SHA256 using a 32-byte key resolved at st
 
 The Refweir maintainers take security seriously. If you discover a security vulnerability or potential exploit, please do **NOT** open a public issue.
 
-Please report all vulnerabilities privately via email to:
+Please report all vulnerabilities privately through **GitHub Private Vulnerability Reporting**:
 
-📧 **`security@refweir.dev`**
+🔒 **[Report a vulnerability](https://github.com/RavaniRoshan/refweir/security/advisories/new)**
+
+Do not email a report to an address that is not published here; the advisory form is the single supported channel.
 
 ### What to Include
 - Detailed description of the vulnerability and attack vector

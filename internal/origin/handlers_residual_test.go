@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/go-git/go-git/v6/plumbing/object"
-	"refweir.dev/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
 )
 
 func TestResidual_Handlers(t *testing.T) {

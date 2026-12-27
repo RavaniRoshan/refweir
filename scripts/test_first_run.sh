@@ -30,9 +30,10 @@ fi
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK_DIR=$(mktemp -d -t refweir_firstrun_XXXXXX)
-DATA_DIR="$WORK_DIR/data"
+RUN_DIR="$WORK_DIR/run"
+DATA_DIR="./data"
 BIN_DIR="$WORK_DIR/bin"
-mkdir -p "$BIN_DIR" "$DATA_DIR"
+mkdir -p "$BIN_DIR" "$RUN_DIR"
 
 DAEMON_PID=""
 cleanup() {
@@ -53,7 +54,7 @@ CGO_ENABLED=0 go build -o "$BIN_DIR/refweir" "$ROOT_DIR/cmd/refweir"
 # 2. Run bootstrap
 echo "[2/6] Running single-command bootstrap..."
 BOOTSTRAP_OUT="$WORK_DIR/bootstrap.out"
-"$BIN_DIR/refweird" bootstrap --email admin@refweir.dev --namespace acme --data-dir "$DATA_DIR" > "$BOOTSTRAP_OUT" 2>&1
+(cd "$RUN_DIR" && "$BIN_DIR/refweird" bootstrap --email admin@refweir.dev --namespace acme --data-dir "$DATA_DIR") > "$BOOTSTRAP_OUT" 2>&1
 
 API_KEY=$(grep "API Key:" "$BOOTSTRAP_OUT" | awk '{print $3}')
 if [ -z "$API_KEY" ]; then
@@ -66,13 +67,12 @@ echo "Bootstrap successful. Generated API Key prefix: ${API_KEY:0:12}..."
 # 3. Pick random free port & start daemon
 PORT=$(( (RANDOM % 1000) + 18000 ))
 echo "[3/6] Starting refweird daemon on 127.0.0.1:$PORT..."
+(cd "$RUN_DIR" && \
 REFWEIR_DATA_DIR="$DATA_DIR" \
 REFWEIR_LISTEN_ADDR="127.0.0.1:$PORT" \
-REFWEIR_PUBLIC_URL="http://127.0.0.1:$PORT" \
-REFWEIR_GIT_URL="http://127.0.0.1:$PORT" \
 REFWEIR_SSH_ADDR="none" \
 REFWEIRD_PATH="$BIN_DIR/refweird" \
-"$BIN_DIR/refweird" > "$WORK_DIR/daemon.log" 2>&1 &
+"$BIN_DIR/refweird") > "$WORK_DIR/daemon.log" 2>&1 &
 DAEMON_PID=$!
 
 # Wait for server to become ready
@@ -91,6 +91,11 @@ if [ "$READY" = false ]; then
     exit 1
 fi
 echo "Daemon is healthy and responding on :$PORT"
+if ! grep -q "publicURL=http://127.0.0.1:$PORT gitURL=127.0.0.1:$PORT" "$WORK_DIR/daemon.log"; then
+    echo "ERROR: Derived publicURL/gitURL did not match REFWEIR_LISTEN_ADDR:"
+    grep "refweird listening on" "$WORK_DIR/daemon.log" || true
+    exit 1
+fi
 
 # 4. Agent loop: Request Capability Lease
 echo "[4/6] Requesting agent capability lease via MCP..."

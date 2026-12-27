@@ -9,10 +9,10 @@ import (
 	"time"
 
 	"golang.org/x/crypto/ssh"
-	"refweir.dev/internal/audit"
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
-	"refweir.dev/pkg/slug"
+	"github.com/RavaniRoshan/refweir/internal/audit"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/pkg/slug"
 )
 
 // LoginRequest defines credentials for web login.

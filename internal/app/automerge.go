@@ -11,9 +11,9 @@ import (
 
 	"github.com/go-git/go-git/v6/plumbing/object"
 
-	"refweir.dev/internal/engine"
-	"refweir.dev/internal/gitstore"
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/engine"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 // AutoMergeEvent represents a trigger for auto-merge evaluation.

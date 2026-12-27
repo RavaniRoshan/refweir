@@ -20,10 +20,10 @@ import (
 	"syscall"
 	"time"
 
-	"refweir.dev/internal/app"
-	"refweir.dev/internal/audit"
-	"refweir.dev/internal/config"
-	"refweir.dev/internal/security"
+	"github.com/RavaniRoshan/refweir/internal/app"
+	"github.com/RavaniRoshan/refweir/internal/audit"
+	"github.com/RavaniRoshan/refweir/internal/config"
+	"github.com/RavaniRoshan/refweir/internal/security"
 )
 
 var version = "dev"

@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 // MaxLeaseTTL is the maximum lifetime an ephemeral capability lease may have.

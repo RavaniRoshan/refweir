@@ -20,8 +20,8 @@ import (
 	"strings"
 	"time"
 
-	"refweir.dev/internal/security"
-	"refweir.dev/pkg/agentlease"
+	"github.com/RavaniRoshan/refweir/internal/security"
+	"github.com/RavaniRoshan/refweir/pkg/agentlease"
 )
 
 // CLI is the runner for the refweir CLI client.

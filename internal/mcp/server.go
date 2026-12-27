@@ -12,14 +12,14 @@ import (
 	"strings"
 	"time"
 
-	"refweir.dev/internal/agentactivity"
-	"refweir.dev/internal/audit"
-	"refweir.dev/internal/auth"
-	"refweir.dev/internal/forge"
-	"refweir.dev/internal/gitstore"
-	"refweir.dev/internal/metrics"
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/agentlease"
+	"github.com/RavaniRoshan/refweir/internal/agentactivity"
+	"github.com/RavaniRoshan/refweir/internal/audit"
+	"github.com/RavaniRoshan/refweir/internal/auth"
+	"github.com/RavaniRoshan/refweir/internal/forge"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/metrics"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/agentlease"
 )
 
 // Server implements the Model Context Protocol (MCP) HTTP JSON-RPC 2.0 server.

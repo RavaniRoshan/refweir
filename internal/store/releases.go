@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 // Release represents a Git release/tag with notes, assets, and publish metadata.

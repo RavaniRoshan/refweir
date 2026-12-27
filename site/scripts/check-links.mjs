@@ -46,8 +46,8 @@ let canonicals = 0;
 
 // Canonical URLs must be absolute production URLs that match the page being
 // rendered. Building them from a path-bearing base silently produced
-// https://refweir.dev/docs/ for the homepage and /docs/docs/ for docs pages.
-const siteOrigin = 'https://refweir.dev';
+// https://ravaniroshan.github.io/refweir/docs/ for the homepage and /refweir/docs/docs/ for docs pages.
+const siteOrigin = 'https://ravaniroshan.github.io';
 
 function publicPath(file) {
   const rel = relative(outDir, file).split(/[\\/]/).join('/');

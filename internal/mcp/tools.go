@@ -10,14 +10,14 @@ import (
 	"time"
 
 	"github.com/go-git/go-git/v6/plumbing/object"
-	"refweir.dev/internal/audit"
-	"refweir.dev/internal/engine"
-	"refweir.dev/internal/forge"
-	"refweir.dev/internal/security"
-	"refweir.dev/internal/store"
-	"refweir.dev/internal/symbolsearch"
-	"refweir.dev/pkg/agentlease"
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/internal/audit"
+	"github.com/RavaniRoshan/refweir/internal/engine"
+	"github.com/RavaniRoshan/refweir/internal/forge"
+	"github.com/RavaniRoshan/refweir/internal/security"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/symbolsearch"
+	"github.com/RavaniRoshan/refweir/pkg/agentlease"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 // ToolDef defines an MCP tool and its execution handler.

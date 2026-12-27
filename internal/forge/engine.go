@@ -10,12 +10,12 @@ import (
 	"time"
 
 	"github.com/go-git/go-git/v6/plumbing/object"
-	"refweir.dev/internal/audit"
-	"refweir.dev/internal/events"
-	"refweir.dev/internal/gitstore"
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
-	"refweir.dev/pkg/slug"
+	"github.com/RavaniRoshan/refweir/internal/audit"
+	"github.com/RavaniRoshan/refweir/internal/events"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/pkg/slug"
 )
 
 var (

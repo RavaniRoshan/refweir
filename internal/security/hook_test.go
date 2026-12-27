@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"refweir.dev/internal/audit"
+	"github.com/RavaniRoshan/refweir/internal/audit"
 )
 
 func TestPreReceiveHookRejection(t *testing.T) {

@@ -3,8 +3,8 @@ package store_test
 import (
 	"testing"
 
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 func TestRepoWebhookLifecycle(t *testing.T) {

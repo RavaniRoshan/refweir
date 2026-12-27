@@ -19,7 +19,7 @@ import (
 	"github.com/go-git/go-git/v6/config"
 	"github.com/go-git/go-git/v6/plumbing"
 	"github.com/go-git/go-git/v6/plumbing/object"
-	"refweir.dev/pkg/slug"
+	"github.com/RavaniRoshan/refweir/pkg/slug"
 )
 
 // Store manages git repositories rooted at a base directory.

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 func TestAgentLeases_Revocation(t *testing.T) {

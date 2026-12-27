@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 func TestUpsertRepoGrantByEmail(t *testing.T) {

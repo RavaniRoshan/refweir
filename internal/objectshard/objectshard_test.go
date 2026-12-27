@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"refweir.dev/internal/objectshard"
+	"github.com/RavaniRoshan/refweir/internal/objectshard"
 )
 
 func TestHashRing_DeterminismAndLocate(t *testing.T) {

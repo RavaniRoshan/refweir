@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 func TestWebAuthLifecycle(t *testing.T) {

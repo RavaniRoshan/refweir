@@ -7,8 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"refweir.dev/internal/config"
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/config"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 func TestRepoLifecycle_DangerZoneAndTemplates(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 // RepoWebhook represents a repository-specific webhook subscription.

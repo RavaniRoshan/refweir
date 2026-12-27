@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"refweir.dev/internal/auth"
-	"refweir.dev/internal/gitstore"
-	"refweir.dev/internal/origin"
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/auth"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/origin"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 func TestOpenAPI_Coverage(t *testing.T) {

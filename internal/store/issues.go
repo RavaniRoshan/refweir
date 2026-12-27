@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 // Issue is a stored repository issue.

@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 func seedNamespaceAndRepo(t *testing.T, db *DB) (Namespace, Repo) {

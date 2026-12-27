@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 func TestEventsBus_PublishAndDispatch(t *testing.T) {

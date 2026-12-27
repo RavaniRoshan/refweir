@@ -8,9 +8,9 @@ import (
 
 	"github.com/go-git/go-git/v6/plumbing"
 	"github.com/go-git/go-git/v6/plumbing/object"
-	"refweir.dev/internal/config"
-	"refweir.dev/internal/gitstore"
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/config"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 func TestIssuesAndBranchesExtendedEndpoints(t *testing.T) {

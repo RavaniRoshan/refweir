@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"refweir.dev/internal/engine"
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/engine"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 func TestEvaluateMerge_Ruleset(t *testing.T) {

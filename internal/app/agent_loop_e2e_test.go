@@ -18,12 +18,12 @@ import (
 	"time"
 
 	"github.com/go-git/go-git/v6/plumbing/object"
-	"refweir.dev/internal/app"
-	"refweir.dev/internal/config"
-	"refweir.dev/internal/gitstore"
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/agentlease"
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/internal/app"
+	"github.com/RavaniRoshan/refweir/internal/config"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/agentlease"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 func expiredLeaseTokenForTest(secret []byte, agentID, repoID string) string {
@@ -125,7 +125,7 @@ func TestAgentLoop_EndToEnd_RealServer(t *testing.T) {
 
 	// 1. Build real refweird binary for git pre-receive hook execution
 	refweirdBin := filepath.Join(t.TempDir(), "refweird")
-	buildCmd := exec.Command("go", "build", "-o", refweirdBin, "refweir.dev/cmd/refweird")
+	buildCmd := exec.Command("go", "build", "-o", refweirdBin, "github.com/RavaniRoshan/refweir/cmd/refweird")
 	if out, err := buildCmd.CombinedOutput(); err != nil {
 		t.Fatalf("build refweird: %v\nOutput: %s", err, string(out))
 	}

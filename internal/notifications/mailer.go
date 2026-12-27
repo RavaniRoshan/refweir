@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 // SMTPConfig holds SMTP server connection settings.

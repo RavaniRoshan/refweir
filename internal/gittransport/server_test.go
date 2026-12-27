@@ -17,11 +17,11 @@ import (
 	"testing"
 	"time"
 
-	"refweir.dev/internal/auth"
-	"refweir.dev/internal/gitstore"
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/agentlease"
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/internal/auth"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/agentlease"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 
 	"github.com/go-git/go-git/v6/plumbing/object"
 )
@@ -261,7 +261,7 @@ func TestGitSmartHTTP_AgentLeaseEnforcement(t *testing.T) {
 
 	// Build refweird for pre-receive hook execution
 	refweirdBin := filepath.Join(t.TempDir(), "refweird")
-	buildCmd := exec.Command("go", "build", "-o", refweirdBin, "refweir.dev/cmd/refweird")
+	buildCmd := exec.Command("go", "build", "-o", refweirdBin, "github.com/RavaniRoshan/refweir/cmd/refweird")
 	if out, err := buildCmd.CombinedOutput(); err != nil {
 		t.Fatalf("build refweird: %v\nOutput: %s", err, string(out))
 	}

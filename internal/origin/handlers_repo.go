@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strconv"
 
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 // registerRepos wires the repository and namespace routes (Task 6).

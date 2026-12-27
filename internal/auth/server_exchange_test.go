@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/scopes"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/scopes"
 )
 
 func setupTestStore(t *testing.T) (*store.DB, string) {

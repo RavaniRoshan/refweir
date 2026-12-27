@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 func TestRecordActivationWritesOnce(t *testing.T) {

@@ -12,10 +12,10 @@ import (
 
 	"github.com/go-git/go-git/v6/plumbing"
 	"github.com/go-git/go-git/v6/plumbing/object"
-	"refweir.dev/internal/gitstore"
-	"refweir.dev/internal/metrics"
-	"refweir.dev/internal/security"
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/metrics"
+	"github.com/RavaniRoshan/refweir/internal/security"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 var suggestionRegex = regexp.MustCompile("(?s)```suggestion[ \\t]*(?:\\r?\\n)?(.*?)(?:\\r?\\n)?```")

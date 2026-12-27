@@ -7,11 +7,11 @@ import (
 	"net/http"
 	"strings"
 
-	"refweir.dev/internal/audit"
-	"refweir.dev/internal/gitstore"
-	"refweir.dev/internal/metrics"
-	"refweir.dev/internal/security"
-	"refweir.dev/pkg/scopes"
+	"github.com/RavaniRoshan/refweir/internal/audit"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/metrics"
+	"github.com/RavaniRoshan/refweir/internal/security"
+	"github.com/RavaniRoshan/refweir/pkg/scopes"
 
 	"github.com/go-git/go-git/v6/plumbing/object"
 )

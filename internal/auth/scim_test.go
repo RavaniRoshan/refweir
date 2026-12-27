@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 func TestSCIM2FullLifecycle(t *testing.T) {

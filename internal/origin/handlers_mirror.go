@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strings"
 
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/scopes"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/scopes"
 )
 
 var (

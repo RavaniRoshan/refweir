@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"github.com/go-git/go-git/v6/plumbing/object"
-	"refweir.dev/internal/gitstore"
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 func author() object.Signature {

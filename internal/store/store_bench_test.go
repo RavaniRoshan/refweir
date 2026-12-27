@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 func BenchmarkStore_OpenDisk(b *testing.B) {

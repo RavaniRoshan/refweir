@@ -2,6 +2,7 @@ package agentlease
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"time"
 )
@@ -63,7 +64,11 @@ func HandlerWithObserver(signingSecret []byte, onIssued func(*http.Request, *Lea
 
 		token, lease, err := Issue(signingSecret, req.AgentID, req.RepoID, req.AllowedRefPrefixes, req.DisallowedRefPrefixes, ttl)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			status := http.StatusBadRequest
+			if errors.Is(err, ErrProtectedRefAllowed) {
+				status = http.StatusForbidden
+			}
+			http.Error(w, err.Error(), status)
 			return
 		}
 

@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"refweir.dev/internal/app"
-	"refweir.dev/internal/config"
-	"refweir.dev/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/app"
+	"github.com/RavaniRoshan/refweir/internal/config"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
 )
 
 func TestBootstrap(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"refweir.dev/internal/raftcluster"
+	"github.com/RavaniRoshan/refweir/internal/raftcluster"
 )
 
 type memoryTransport struct {

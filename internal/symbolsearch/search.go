@@ -13,7 +13,7 @@ import (
 	"sort"
 	"strings"
 
-	"refweir.dev/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
 )
 
 // Symbol represents an extracted code symbol (function, struct, class, interface, type).

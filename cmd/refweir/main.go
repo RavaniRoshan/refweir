@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"refweir.dev/internal/cli"
+	"github.com/RavaniRoshan/refweir/internal/cli"
 )
 
 var version = "dev"

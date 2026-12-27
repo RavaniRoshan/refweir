@@ -3,8 +3,8 @@ package app
 import (
 	"context"
 
-	"refweir.dev/internal/events"
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/events"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 // WebhookDispatcher aliases events.WebhookDispatcher for backwards compatibility within internal/app.

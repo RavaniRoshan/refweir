@@ -6,9 +6,9 @@ import (
 	"strconv"
 	"strings"
 
-	"refweir.dev/internal/gitstore"
-	"refweir.dev/internal/symbolsearch"
-	"refweir.dev/pkg/scopes"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/symbolsearch"
+	"github.com/RavaniRoshan/refweir/pkg/scopes"
 )
 
 // registerContents wires the git-contents read routes (Task 9) and the ref

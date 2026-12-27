@@ -7,10 +7,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"refweir.dev/internal/app"
-	"refweir.dev/internal/auth"
-	"refweir.dev/internal/config"
-	"refweir.dev/pkg/scopes"
+	"github.com/RavaniRoshan/refweir/internal/app"
+	"github.com/RavaniRoshan/refweir/internal/auth"
+	"github.com/RavaniRoshan/refweir/internal/config"
+	"github.com/RavaniRoshan/refweir/pkg/scopes"
 )
 
 type omnipotentToken struct{}

@@ -5,10 +5,10 @@ import (
 	"net/http"
 	"time"
 
-	"refweir.dev/internal/auth"
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
-	"refweir.dev/pkg/scopes"
+	"github.com/RavaniRoshan/refweir/internal/auth"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/pkg/scopes"
 )
 
 var (

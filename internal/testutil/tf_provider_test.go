@@ -8,12 +8,12 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"refweir.dev/internal/app"
-	"refweir.dev/internal/auth"
-	"refweir.dev/internal/config"
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
-	"refweir.dev/pkg/scopes"
+	"github.com/RavaniRoshan/refweir/internal/app"
+	"github.com/RavaniRoshan/refweir/internal/auth"
+	"github.com/RavaniRoshan/refweir/internal/config"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/pkg/scopes"
 )
 
 type testToken struct {

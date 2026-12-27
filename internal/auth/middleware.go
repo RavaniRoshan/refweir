@@ -10,7 +10,7 @@ import (
 	"net/http"
 	"strings"
 
-	"refweir.dev/pkg/scopes"
+	"github.com/RavaniRoshan/refweir/pkg/scopes"
 )
 
 // errMissingToken is returned by a Resolver when the request carries no usable

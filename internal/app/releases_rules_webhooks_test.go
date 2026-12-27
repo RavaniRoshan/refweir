@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"refweir.dev/internal/config"
+	"github.com/RavaniRoshan/refweir/internal/config"
 )
 
 func TestReleasesRulesetsAndWebhooksLifecycle(t *testing.T) {

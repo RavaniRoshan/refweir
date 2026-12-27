@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"refweir.dev/internal/audit"
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/audit"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 // RegisterSSORoutes mounts enterprise SSO (OIDC/SAML) endpoints onto the router.

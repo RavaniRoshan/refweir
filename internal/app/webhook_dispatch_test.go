@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 func newWebhookTestDB(t *testing.T) *store.DB {

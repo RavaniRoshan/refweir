@@ -22,34 +22,34 @@ import (
 	"strings"
 	"time"
 
-	"refweir.dev/internal/agentactivity"
-	"refweir.dev/internal/agentreviewer"
-	"refweir.dev/internal/audit"
-	"refweir.dev/internal/auth"
-	"refweir.dev/internal/config"
-	"refweir.dev/internal/engine"
-	"refweir.dev/internal/forge"
-	"refweir.dev/internal/gitlfs"
-	"refweir.dev/internal/gitstore"
-	"refweir.dev/internal/gittransport"
-	"refweir.dev/internal/mcp"
-	"refweir.dev/internal/metrics"
-	"refweir.dev/internal/notifications"
-	"refweir.dev/internal/objectshard"
-	"refweir.dev/internal/openapi"
-	"refweir.dev/internal/origin"
-	"refweir.dev/internal/raftcluster"
-	"refweir.dev/internal/replication"
-	"refweir.dev/internal/security"
-	"refweir.dev/internal/sshserver"
-	"refweir.dev/internal/store"
-	"refweir.dev/internal/symbolsearch"
-	"refweir.dev/internal/telemetry"
-	"refweir.dev/internal/webui"
-	"refweir.dev/pkg/agentlease"
-	"refweir.dev/pkg/idgen"
-	"refweir.dev/pkg/scopes"
-	"refweir.dev/pkg/slug"
+	"github.com/RavaniRoshan/refweir/internal/agentactivity"
+	"github.com/RavaniRoshan/refweir/internal/agentreviewer"
+	"github.com/RavaniRoshan/refweir/internal/audit"
+	"github.com/RavaniRoshan/refweir/internal/auth"
+	"github.com/RavaniRoshan/refweir/internal/config"
+	"github.com/RavaniRoshan/refweir/internal/engine"
+	"github.com/RavaniRoshan/refweir/internal/forge"
+	"github.com/RavaniRoshan/refweir/internal/gitlfs"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/gittransport"
+	"github.com/RavaniRoshan/refweir/internal/mcp"
+	"github.com/RavaniRoshan/refweir/internal/metrics"
+	"github.com/RavaniRoshan/refweir/internal/notifications"
+	"github.com/RavaniRoshan/refweir/internal/objectshard"
+	"github.com/RavaniRoshan/refweir/internal/openapi"
+	"github.com/RavaniRoshan/refweir/internal/origin"
+	"github.com/RavaniRoshan/refweir/internal/raftcluster"
+	"github.com/RavaniRoshan/refweir/internal/replication"
+	"github.com/RavaniRoshan/refweir/internal/security"
+	"github.com/RavaniRoshan/refweir/internal/sshserver"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/symbolsearch"
+	"github.com/RavaniRoshan/refweir/internal/telemetry"
+	"github.com/RavaniRoshan/refweir/internal/webui"
+	"github.com/RavaniRoshan/refweir/pkg/agentlease"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/pkg/scopes"
+	"github.com/RavaniRoshan/refweir/pkg/slug"
 
 	"github.com/go-git/go-git/v6/plumbing/object"
 )
@@ -802,15 +802,13 @@ func Open(cfg config.Config) (*App, error) {
 				}
 			}
 
-			if caller != nil && caller.Role != "admin" {
-				for _, prefix := range req.AllowedRefPrefixes {
-					clean := strings.TrimPrefix(prefix, "refs/heads/")
-					clean = strings.TrimSuffix(clean, "/*")
-					clean = strings.TrimSuffix(clean, "/")
-					if clean == "main" || clean == "master" || prefix == "refs/heads/main" || prefix == "refs/heads/master" {
-						http.Error(w, "Forbidden: Administrator privileges required to issue capability lease with direct main/master access", http.StatusForbidden)
-						return
-					}
+			for _, prefix := range req.AllowedRefPrefixes {
+				clean := strings.TrimPrefix(prefix, "refs/heads/")
+				clean = strings.TrimSuffix(clean, "/*")
+				clean = strings.TrimSuffix(clean, "/")
+				if clean == "main" || clean == "master" || prefix == "refs/heads/main" || prefix == "refs/heads/master" {
+					http.Error(w, "Forbidden: Capability leases may not grant direct main/master access", http.StatusForbidden)
+					return
 				}
 			}
 		}

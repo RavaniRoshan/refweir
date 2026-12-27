@@ -32,7 +32,7 @@ PLATFORMS=(
     "windows/amd64"
 )
 
-LDFLAGS="-s -w -X 'refweir.dev/internal/cli.Version=$VERSION'"
+LDFLAGS="-s -w -X 'github.com/RavaniRoshan/refweir/internal/cli.Version=$VERSION'"
 
 for PLATFORM in "${PLATFORMS[@]}"; do
     GOOS="${PLATFORM%/*}"

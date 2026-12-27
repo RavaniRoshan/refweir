@@ -44,13 +44,13 @@ for target in "${PLATFORMS[@]}"; do
   # Build binaries
   CGO_ENABLED=0 GOOS="${GOOS}" GOARCH="${GOARCH}" go build \
     -trimpath \
-    -ldflags="-s -w -X main.version=${VERSION} -X refweir.dev/internal/cli.Version=${VERSION}" \
+    -ldflags="-s -w -X main.version=${VERSION} -X github.com/RavaniRoshan/refweir/internal/cli.Version=${VERSION}" \
     -o "${STAGE_DIR}/refweird${BIN_EXT}" \
     "${ROOT_DIR}/cmd/refweird"
 
   CGO_ENABLED=0 GOOS="${GOOS}" GOARCH="${GOARCH}" go build \
     -trimpath \
-    -ldflags="-s -w -X main.version=${VERSION} -X refweir.dev/internal/cli.Version=${VERSION}" \
+    -ldflags="-s -w -X main.version=${VERSION} -X github.com/RavaniRoshan/refweir/internal/cli.Version=${VERSION}" \
     -o "${STAGE_DIR}/refweir${BIN_EXT}" \
     "${ROOT_DIR}/cmd/refweir"
 

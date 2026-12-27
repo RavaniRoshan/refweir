@@ -10,12 +10,12 @@ import (
 	"sync"
 	"testing"
 
-	"refweir.dev/internal/app"
-	"refweir.dev/internal/audit"
-	"refweir.dev/internal/config"
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/agentlease"
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/internal/app"
+	"github.com/RavaniRoshan/refweir/internal/audit"
+	"github.com/RavaniRoshan/refweir/internal/config"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/agentlease"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 func TestConcurrentLeaseIssuanceAndStress(t *testing.T) {

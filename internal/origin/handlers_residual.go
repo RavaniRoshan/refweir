@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"refweir.dev/pkg/scopes"
+	"github.com/RavaniRoshan/refweir/pkg/scopes"
 )
 
 var (

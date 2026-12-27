@@ -14,7 +14,7 @@ import (
 	"strconv"
 	"strings"
 
-	"refweir.dev/internal/auth"
+	"github.com/RavaniRoshan/refweir/internal/auth"
 )
 
 const (

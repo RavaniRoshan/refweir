@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"refweir.dev/internal/replication"
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/replication"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 func TestReplicationController_Lifecycle(t *testing.T) {

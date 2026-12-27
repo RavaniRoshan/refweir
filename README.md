@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://refweir-site.vercel.app">
+  <a href="https://ravaniroshan.github.io/refweir/">
     <img src="assets/readme/hero.svg" alt="Refweir — The Self-Hosted Git Forge for Coding Agents" width="100%" />
   </a>
 </p>
@@ -112,6 +112,17 @@ refweird
 
 Open **`http://localhost:8080`** in your browser to view the living forge dashboard.
 
+### Port Overrides
+
+If port `8080` or `2222` is already occupied, set `REFWEIR_LISTEN_ADDR` and/or `REFWEIR_SSH_ADDR` before starting `refweird`. `PublicURL` and `GitURL` defaults are derived automatically from `REFWEIR_LISTEN_ADDR`:
+
+```bash
+REFWEIR_LISTEN_ADDR=127.0.0.1:18080 REFWEIR_SSH_ADDR=127.0.0.1:12222 refweird
+# publicURL=http://127.0.0.1:18080 gitURL=127.0.0.1:18080
+```
+
+Binding to a non-loopback address (for example `0.0.0.0:8080`) prints a warning to explicitly remind operators to terminate TLS behind a reverse proxy. `/metrics` is restricted to loopback or an authenticated request unless `REFWEIR_METRICS_PUBLIC=1`.
+
 ---
 
 ## 🤖 Connecting AI Coding Agents (MCP)
@@ -152,21 +163,33 @@ Refweir speaks the standard [Model Context Protocol (MCP)](https://modelcontextp
 
 ## 📊 Measured Concurrency Benchmarks
 
-Measured with the reproducible autonomous agent benchmark harness ([`bench/main.go`](bench/main.go)):
+Measured with the reproducible autonomous agent benchmark harness ([`bench/main.go`](bench/main.go)) on **December 27, 2026**: AMD Ryzen 7 4800H (16 CPU cores), 7.5 GiB RAM, Linux x86_64 (WSL2 kernel 6.18.58.1-microsoft-standard-WSL2), Go 1.27.4 (`CGO_ENABLED=0`), git 2.43.0, seeded single `benchteam/demo` repository with one small patch per agent. These numbers match [`docs/benchmarks.md`](docs/benchmarks.md) from the same run.
 
 | Concurrency Tier | Lease Issuance (p50 / p95) | Git Clone (p50 / p95) | Git Push (p50 / p95) | PR Open (p50 / p95) | Full Agent Loop (p50 / p95) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1 Agent (Baseline)** | 1 ms / 1 ms | 61 ms / 61 ms | 1.114 s / 1.125 s | 2 ms / 2 ms | **1.181 s / 1.191 s** |
-| **5 Concurrent Agents** | 3 ms / 6 ms | 75 ms / 127 ms | 2.728 s / 3.398 s | 2 ms / 5 ms | **2.878 s / 3.475 s** |
-| **20 Concurrent Agents** | 6 ms / 70 ms | 166 ms / 280 ms | 13.881 s / 13.993 s | 5 ms / 20 ms | **14.076 s / 14.195 s** |
-| **50 Concurrent Agents** | 39 ms / 166 ms | 327 ms / 423 ms | 25.738 s / 26.741 s | 10 ms / 88 ms | **26.102 s / 27.164 s** |
+| **1 Agent (Baseline)** | 2 ms / 2 ms | 93 ms / 103 ms | 400 ms / 400 ms | 2 ms / 3 ms | **501 ms / 510 ms** |
+| **5 Concurrent Agents** | 5 ms / 54 ms | 107 ms / 117 ms | 319 ms / 410 ms | 5 ms / 8 ms | **482 ms / 528 ms** |
+| **20 Concurrent Agents** | 20 ms / 255 ms | 304 ms / 371 ms | 577 ms / 886 ms | 14 ms / 77 ms | **1.000 s / 1.251 s** |
+| **50 Concurrent Agents** | 197 ms / 883 ms | 434 ms / 641 ms | 1.182 s / 1.720 s | 18 ms / 61 ms | **2.067 s / 2.135 s** |
 
-> **Understanding Push Latency & SQLite Concurrency:** Push latency in Refweir is dominated by Git transport unpack-limit overhead (sideband demuxing, packfile object delta resolution, and pre-receive hook isolation verification). Furthermore, while SQLite WAL mode allows concurrent reads across all goroutines, database write transactions (recording updated ref pointers and audit events) are serialized by SQLite's single-writer concurrency model. Under high agent concurrency (20–50 concurrent agents), write lock contention queues Git ref updates, accounting for the increase in push latency while read lookups (leases, diffs, PR state) remain sub-millisecond.
+> **Understanding Push Latency & SQLite Concurrency:** Push latency is dominated by Git transport unpack-limit overhead (sideband demuxing, packfile object delta resolution, and pre-receive hook isolation verification). SQLite WAL mode allows concurrent reads across goroutines, while database write transactions (recording updated ref pointers and audit events) are serialized by SQLite's single-writer model. Under high agent concurrency, write lock contention queues Git ref updates while read lookups (leases, diffs, PR state) remain sub-millisecond. No `SQLITE_BUSY` errors occurred in the 50-agent run.
 
 To reproduce the benchmark on your own hardware:
 ```bash
+go build -o bin/refweird ./cmd/refweird
 go run ./bench/main.go
 ```
+
+---
+
+## Why Not X
+
+| Alternative | What it optimizes for | Where Refweir differs |
+| :--- | :--- | :--- |
+| **Entire** | Hosted agent workspaces and dev environments | Refweir is a self-hosted Git forge with cryptographic capability leases; agents get scoped `refs/heads/agent/*` pushes and policy-gated merges, not workspace orchestration. |
+| **Cursor Origin** | Proprietary hosted agent workflows tied to Cursor accounts | No public specification or self-hosted distribution; Refweir is Apache-2.0, runs on your hardware, and interoperates through standard Git and MCP. |
+| **Forgejo / Gitea** | General-purpose self-hosted Git forges with human-centric permissions | Refweir embeds short-lived signed leases, a native MCP tool surface, and ref-prefix isolation designed for autonomous agents without sharing a long-lived user PAT. |
+| **GitHub / GitLab + Bot PATs** | Managed hosting with broad bot token scopes | A compromised bot PAT can usually touch any ref the bot can access; Refweir leases expire within 1 hour and cannot include protected refs (`main`, `master`, `refs/tags/`). |
 
 ---
 
@@ -192,7 +215,7 @@ go run ./bench/main.go
 Refweir documents its design trade-offs openly:
 
 1. **SQLite WAL Concurrency (Single-Writer)**:
-   Refweir uses pure-Go SQLite in Write-Ahead Logging (WAL) mode. Reads scale concurrently across goroutines, while disk write transactions (`git push`, PR creation, comments) are coordinated through SQLite WAL locking. Tuned pragmas deliver ~9,880 write transactions/sec and ~67,100 read lookups/sec, optimized for teams of 1–50 concurrent agents and engineers.
+   Refweir uses pure-Go SQLite in Write-Ahead Logging (WAL) mode. Reads scale concurrently across goroutines, while disk write transactions (`git push`, PR creation, comments) are coordinated through SQLite WAL locking. Reproducible end-to-end concurrency results for 1–50 agents are published in the [Benchmarks](#-measured-concurrency-benchmarks) section and [`docs/benchmarks.md`](docs/benchmarks.md).
 2. **go-git Performance Profile**:
    Bare repository operations use `go-git/v6` directly in Go memory. While hermetic and CGO-free, `go-git` exhibits higher memory consumption on massive repositories (> 2 GB) compared to native C git.
 3. **Event-Driven Auto-Merge**:

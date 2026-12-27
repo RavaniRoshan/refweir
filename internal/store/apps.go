@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 type App struct {

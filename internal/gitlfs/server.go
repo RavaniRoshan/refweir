@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 var hex64Regex = regexp.MustCompile(`^[0-9a-fA-F]{64}$`)

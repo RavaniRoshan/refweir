@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 func TestSSOEndpoints(t *testing.T) {

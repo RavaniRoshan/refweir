@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 // ActivationRecord is the once-only record of the first qualifying merge.

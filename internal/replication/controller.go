@@ -15,7 +15,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"refweir.dev/internal/store"
+	"github.com/RavaniRoshan/refweir/internal/store"
 )
 
 // Config configures the replication and disaster recovery failover controller.

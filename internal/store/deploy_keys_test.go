@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"golang.org/x/crypto/ssh"
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 func generateTestSSHKey(t *testing.T) string {

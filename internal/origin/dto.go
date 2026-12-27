@@ -1,6 +1,6 @@
 package origin
 
-import "refweir.dev/internal/store"
+import "github.com/RavaniRoshan/refweir/internal/store"
 
 // This file maps store entities to Origin wire DTOs. JSON field names are
 // camelCase, matching the Origin OpenAPI 3.1 spec exactly.

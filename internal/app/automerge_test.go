@@ -9,10 +9,10 @@ import (
 
 	"github.com/go-git/go-git/v6/plumbing/object"
 
-	"refweir.dev/internal/engine"
-	"refweir.dev/internal/gitstore"
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/internal/engine"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 func setupAutoMergeTestEnv(t *testing.T) (*store.DB, *gitstore.Store, store.Repo, *store.User) {

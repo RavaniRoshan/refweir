@@ -11,7 +11,7 @@ import (
 	"regexp"
 	"strings"
 
-	"refweir.dev/internal/mcp"
+	"github.com/RavaniRoshan/refweir/internal/mcp"
 )
 
 var routePattern = regexp.MustCompile(`mux\.Handle(?:Func)?\("(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) ([^"]+)"`)

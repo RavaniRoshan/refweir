@@ -7,10 +7,10 @@ import (
 	"net/http"
 	"strings"
 
-	"refweir.dev/internal/auth"
-	"refweir.dev/internal/gitstore"
-	"refweir.dev/internal/store"
-	"refweir.dev/pkg/scopes"
+	"github.com/RavaniRoshan/refweir/internal/auth"
+	"github.com/RavaniRoshan/refweir/internal/gitstore"
+	"github.com/RavaniRoshan/refweir/internal/store"
+	"github.com/RavaniRoshan/refweir/pkg/scopes"
 )
 
 // Server holds the shared dependencies every Origin handler needs: the

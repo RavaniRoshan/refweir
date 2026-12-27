@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"refweir.dev/pkg/idgen"
+	"github.com/RavaniRoshan/refweir/pkg/idgen"
 )
 
 // Grant is one access grant on a namespace or repository. Exactly one of
