@@ -172,6 +172,11 @@ if [ "$EXT" = "zip" ]; then
     mkdir -p "$TMP_DIR/extracted"
     if command -v unzip >/dev/null 2>&1; then
         unzip -q -o "$TMP_DIR/$ARCHIVE_NAME" -d "$TMP_DIR/extracted"
+    elif command -v powershell.exe >/dev/null 2>&1; then
+        # Git for Windows ships GNU tar, which cannot read ZIP archives.
+        (cd "$TMP_DIR" && powershell.exe -NoProfile -NonInteractive -Command "Expand-Archive -LiteralPath '$ARCHIVE_NAME' -DestinationPath 'extracted' -Force")
+    elif command -v python3 >/dev/null 2>&1; then
+        python3 -m zipfile -e "$TMP_DIR/$ARCHIVE_NAME" "$TMP_DIR/extracted"
     else
         tar -xf "$TMP_DIR/$ARCHIVE_NAME" -C "$TMP_DIR/extracted"
     fi
