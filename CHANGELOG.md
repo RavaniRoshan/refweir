@@ -19,6 +19,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Migration
 See [`MIGRATION.md`](MIGRATION.md) for the old → new URL, module, binary, and environment-variable map. Historical entries below keep their original wording.
 
+## [0.7.0] - 2026-12-30
+
+### Added
+- **Origin-inspired forge UI:** neutral hairline cards, filled navigation pills, dense codebase home with Recently Viewed cards and All Repos table (`Find repo...`, sort, pagination), `Code` dropdown with CLI/HTTPS/SSH clone tabs, `T` shortcut for code search, `Diff / Tour` review toggle with ordered sections, checkboxes synced to viewed files, dotted-underline glossary terms, and a contextual `Ask Refweir ⌘ I` chip. All visual tokens stay in Refweir's semantic palette (`web/src/styles/origin.css`); no third-party branding or assets.
+- **Data-driven 4-step onboarding (`docs/onboarding-design.md`):** install/bootstrap → real API token → MCP config with injected token → lease/clone/push/PR first loop. Live server signals drive progress; skipping preserves the active step and adds a `Finish setup (N of 4 complete)` resume chip.
+- **UI reference:** `docs/origin-ui-reference.md` compiles primary Origin docs, changelogs, screenshots, user reviews, micro-interaction notes, and a 5-user validation protocol.
+
+### Fixed
+- `createUserToken` now sends `scopes` as a string matching `UserCreateTokenHandler` and normalizes the one-time `raw_token`.
+- `fetchClusterInfo` offline fallback no longer reports a fake `publicUrl` that would auto-open onboarding against an unreachable server.
+
+### Verification
+- `web`: 56 test files / 254 tests pass, `npm run build` passes; `go test ./internal/claims -v`, `go test ./internal/webui`, and `cd site && npm run verify` pass.
+
 ## [0.6.0] - 2026-12-27
 
 ### Fixed
