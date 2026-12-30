@@ -6,6 +6,21 @@
 
 > **Legal & positioning boundary:** This is a third-party UI research reference. Screenshots and video frames are linked to their original hosts and are **not** bundled in this repository. Do not reuse Origin/Cursor logos, marketing copy, or proprietary assets as Refweir branding, and do not claim wire compatibility with Origin (see `CLAIMS.md` claim #1 and #23). Origin is a proprietary hosted service; Refweir is Apache-2.0 and self-hosted.
 
+## Implementation status in Refweir
+
+The reference is implemented in the forge UI, not left as documentation only:
+
+| Surface | Component | What shipped |
+| :--- | :--- | :--- |
+| Token grammar | `web/src/styles/origin.css` (imported in `src/index.css`) | Filled nav pills, hairline cards, dense table rows, status pills, callouts, glossary underline, sticky Ask chip, 120–180 ms transitions honoring `prefers-reduced-motion`; all colors use Refweir semantic tokens. |
+| Persistent rail | `web/src/app/AppShell.tsx` | Origin-inspired top `New Agent` action, `Automations` / `Codebase` / `Dashboard` / `Reviews` / `Policies` pills, search icon, collapsed rail, theme toggle. Existing accessible `role="tab"` semantics retained. |
+| Codebase home (shell mode) | `web/src/components/origin/CodebaseHome.tsx`, `SyncFromGitHubModal.tsx`, wired in `GlobalHomeView.tsx` | Codebase title + subtitle, Recently Viewed 3-column card grid, All Repos dense table with `Find repo...`, sort, pagination, `+ New`, `Sync from GitHub`, `Ask Refweir ⌘ I`, and authentic empty states (never mock data when live). |
+| Repo header | `web/src/components/origin/RepoHeaderBar.tsx` | Breadcrumb, `Search code` with `T` shortcut, `Code` dropdown (`CLI` / `HTTPS` / `SSH`), `Code` / `Pull Requests` / `Settings` pill tabs, branch control. |
+| PR review chrome & Code Tours | `web/src/components/origin/PRReviewLayout.tsx`, `CodeTour.tsx`, integrated in `PullRequestsView.tsx` | `Diff / Tour` toggle with `T`, `←/→` step navigation, ordered sections derived from real diff hunks, section checkboxes synced to viewed files, dotted-underline glossary, `+` Add to chat, `Ask Refweir ⌘ I`, helpfulness feedback on 4+ files. |
+| Shortcuts | `web/src/components/views/KeyboardShortcutsModal.tsx` | `T` (go to file / Diff↔Tour), `←/→` (Tour steps), `⌘ I`, `⌘ B` documented. |
+
+Tests: `web/src/components/origin/__tests__/OriginUI.test.tsx`, updated `GlobalHomeView.test.tsx`, `AppShell.test.tsx`, and `KeyboardShortcutsModal.test.tsx`.
+
 ---
 
 ## 1. Visual & documentary source inventory

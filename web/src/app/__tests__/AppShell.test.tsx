@@ -6,11 +6,15 @@ describe('AppShell', () => {
   it('renders children and nav items', () => {
     render(<AppShell><div>content here</div></AppShell>);
     expect(screen.getByText('content here')).toBeTruthy();
-    expect(screen.getByText('Inbox')).toBeTruthy();
-    expect(screen.getByText('Runs')).toBeTruthy();
+    expect(screen.getByText('New Agent')).toBeTruthy();
+    expect(screen.getByText('Automations')).toBeTruthy();
+    expect(screen.getByText('Dashboard')).toBeTruthy();
     expect(screen.getByText('Reviews')).toBeTruthy();
     expect(screen.getByText('Policies')).toBeTruthy();
-    expect(screen.getByText('Repos')).toBeTruthy();
+    expect(screen.getByText('Codebase')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Inbox' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Runs' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Repos' })).toBeInTheDocument();
   });
 
   it('implements accessible Primer tablist semantics on rail navigation', () => {

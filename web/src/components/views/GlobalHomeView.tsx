@@ -31,6 +31,9 @@ import {
 } from '@/lib/api'
 import { useRepositoriesQuery, useSafeQueryClient, queryKeys, useClusterInfoQuery, useAgentActivitiesQuery } from '@/lib/queries'
 import { cn } from '@/lib/utils'
+import { CodebaseHome } from '@/components/origin/CodebaseHome'
+import { SyncFromGitHubModal } from '@/components/origin/SyncFromGitHubModal'
+import { useUIStore } from '@/lib/store'
 
 export interface GlobalHomeViewProps {
   onSelectRepo: (repoName: string) => void
@@ -178,6 +181,8 @@ export const GlobalHomeView: React.FC<GlobalHomeViewProps> = ({
 
   // Real or sandbox repositories
   const queryClient = useSafeQueryClient()
+  const { newShell } = useUIStore()
+  const [syncModalOpen, setSyncModalOpen] = useState(false)
   const { data: queryRepos } = useRepositoriesQuery()
   const { data: clusterInfo } = useClusterInfoQuery()
   const { data: rawActivities } = useAgentActivitiesQuery()
@@ -357,6 +362,33 @@ export const GlobalHomeView: React.FC<GlobalHomeViewProps> = ({
     setRepos((prev) => [newRepo, ...prev])
     queryClient.invalidateQueries({ queryKey: queryKeys.repos.all })
     onSelectRepo(newRepo.name)
+  }
+
+  if (newShell) {
+    return (
+      <>
+        <CodebaseHome
+          repos={repos}
+          codebaseName={clusterInfo?.publicUrl ? new URL(clusterInfo.publicUrl).hostname : 'Codebase'}
+          recentIds={[]}
+          loading={!queryRepos}
+          onSelectRepo={(repo) => onSelectRepo(repo.full_name || repo.name)}
+          onCreateRepo={() => setIsCreateModalOpen(true)}
+          onSyncRepo={() => setSyncModalOpen(true)}
+          onOpenSettings={() => onSelectTab('settings')}
+          onAskAgent={() => onSelectTab('agents')}
+        />
+        <CreateRepoModal
+          isOpen={isCreateModalOpen}
+          onClose={() => setIsCreateModalOpen(false)}
+          onSuccess={handleRepoCreated}
+        />
+        <SyncFromGitHubModal
+          isOpen={syncModalOpen}
+          onClose={() => setSyncModalOpen(false)}
+        />
+      </>
+    )
   }
 
   return (

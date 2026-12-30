@@ -15,6 +15,8 @@ const SHORTCUT_GROUPS = [
       { keys: ['⌘', 'K'], label: 'Open Command Palette' },
       { keys: ['/'], label: 'Focus global search' },
       { keys: ['?'], label: 'Open Keyboard Shortcuts cheat sheet' },
+      { keys: ['⌘', 'I'], label: 'Ask Refweir about this page' },
+      { keys: ['⌘', 'B'], label: 'Toggle sidebar' },
       { keys: ['esc'], label: 'Close dialog, drawer, or modal' },
     ],
   },
@@ -27,6 +29,7 @@ const SHORTCUT_GROUPS = [
       { keys: ['g', 'p'], label: 'Go to Pull Requests' },
       { keys: ['g', 'a'], label: 'Go to Agent Console' },
       { keys: ['g', 's'], label: 'Go to Repository Settings' },
+      { keys: ['T'], label: 'Go to file / Search code in repository header' },
     ],
   },
   {
@@ -37,6 +40,8 @@ const SHORTCUT_GROUPS = [
       { keys: ['w'], label: 'Toggle ignore whitespace changes (-w)' },
       { keys: ['s'], label: 'Toggle Split (side-by-side) vs Unified diff' },
       { keys: ['c'], label: 'Add inline review comment on active line' },
+      { keys: ['T'], label: 'Toggle Diff / Tour view on changed files' },
+      { keys: ['←', '→'], label: 'Previous / next Tour step' },
     ],
   },
   {

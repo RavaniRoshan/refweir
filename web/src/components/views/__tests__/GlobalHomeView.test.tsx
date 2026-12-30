@@ -1,7 +1,8 @@
-import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import React from 'react'
 import { GlobalHomeView } from '../GlobalHomeView'
+import { useUIStore } from '@/lib/store'
 import * as api from '@/lib/api'
 
 vi.mock('@/lib/api', async () => {
@@ -12,79 +13,48 @@ vi.mock('@/lib/api', async () => {
   }
 })
 
-describe('GlobalHomeView', () => {
-  it('renders top repositories and filters repositories based on search input', () => {
-    const onSelectRepo = vi.fn()
-    const onSelectTab = vi.fn()
-
-    render(<GlobalHomeView onSelectRepo={onSelectRepo} onSelectTab={onSelectTab} />)
-
-    expect(screen.getByText(/top repositories/i)).toBeInTheDocument()
-    expect(screen.getByText('shiva/refweir.dev')).toBeInTheDocument()
-    expect(screen.getByText('shiva/agentic-mcp-bridge')).toBeInTheDocument()
-
-    // Filter by text
-    const searchInput = screen.getByPlaceholderText('Find a repository...')
-    fireEvent.change(searchInput, { target: { value: 'terraform' } })
-
-    expect(screen.getByText('shiva/iac-terraform-enterprise')).toBeInTheDocument()
-    expect(screen.queryByText('shiva/sqlite-git-wal')).not.toBeInTheDocument()
+describe('GlobalHomeView (Origin-inspired codebase home)', () => {
+  beforeEach(() => {
+    useUIStore.setState({ newShell: true })
   })
 
-  it('calls onSelectRepo when clicking a repository', () => {
+  it('renders Recently Viewed cards, All Repos table, and filters by Find repo', () => {
     const onSelectRepo = vi.fn()
-    const onSelectTab = vi.fn()
+    render(<GlobalHomeView onSelectRepo={onSelectRepo} onSelectTab={vi.fn()} />)
 
-    render(<GlobalHomeView onSelectRepo={onSelectRepo} onSelectTab={onSelectTab} />)
+    expect(screen.getByRole('heading', { name: 'Recently Viewed' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'All Repos' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Sync from GitHub/i })).toBeInTheDocument()
+    const table = screen.getByRole('table', { name: 'All repositories' })
+    expect(within(table).getByRole('button', { name: 'refweir.dev' })).toBeInTheDocument()
 
-    fireEvent.click(screen.getByText('shiva/refweir.dev'))
-    expect(onSelectRepo).toHaveBeenCalledWith('refweir.dev')
+    fireEvent.change(screen.getByPlaceholderText('Find repo...'), { target: { value: 'terraform' } })
+    expect(within(table).getByRole('button', { name: 'iac-terraform-enterprise' })).toBeInTheDocument()
+    expect(within(table).queryByRole('button', { name: 'sqlite-git-wal' })).not.toBeInTheDocument()
   })
 
-  it('filters activity feed by event type (Agents, Pull Requests, Commits)', () => {
+  it('calls onSelectRepo with full name when clicking a repository', () => {
     const onSelectRepo = vi.fn()
-    const onSelectTab = vi.fn()
+    render(<GlobalHomeView onSelectRepo={onSelectRepo} onSelectTab={vi.fn()} />)
 
-    render(<GlobalHomeView onSelectRepo={onSelectRepo} onSelectTab={onSelectTab} />)
-
-    expect(screen.getByText('Activity')).toBeInTheDocument()
-    expect(screen.getByText('Refweir Agent (Autonomous)')).toBeInTheDocument()
-
-    // Filter by PRs only
-    const prFilterBtn = screen.getByRole('button', { name: /pull requests/i })
-    fireEvent.click(prFilterBtn)
-
-    expect(screen.queryByText('Refweir Agent (Autonomous)')).not.toBeInTheDocument()
-    expect(screen.getByText(/#5 feat: add UserProfileView/i)).toBeInTheDocument()
-
-    // Filter by Commits
-    const commitFilterBtn = screen.getByRole('button', { name: /commits/i })
-    fireEvent.click(commitFilterBtn)
-
-    expect(screen.getByText('Roshan Ravani')).toBeInTheDocument()
-    expect(screen.queryByText(/#5 feat: add UserProfileView/i)).not.toBeInTheDocument()
+    const table = screen.getByRole('table', { name: 'All repositories' })
+    fireEvent.click(within(table).getByRole('button', { name: 'refweir.dev' }))
+    expect(onSelectRepo).toHaveBeenCalledWith('shiva/refweir.dev')
   })
 
-  it('renders cluster telemetry metrics and triggers agent console tab callback', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({ mcpMountedToolsCount: 46 }),
-    }))
+  it('opens the Sync from GitHub modal with explicit source-of-truth copy', () => {
+    render(<GlobalHomeView onSelectRepo={vi.fn()} onSelectTab={vi.fn()} />)
+    fireEvent.click(screen.getByRole('button', { name: /Sync from GitHub/i }))
+    expect(screen.getByText(/Refweir keeps a mirror; GitHub stays the source/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
+  })
 
-    const onSelectRepo = vi.fn()
+  it('exposes Ask Refweir and Settings callbacks', () => {
     const onSelectTab = vi.fn()
-
-    render(<GlobalHomeView onSelectRepo={onSelectRepo} onSelectTab={onSelectTab} />)
-
-    expect(screen.getByText('Cluster Telemetry')).toBeInTheDocument()
-    expect(screen.getByText('Online (8080)')).toBeInTheDocument()
-    expect(screen.getByText('Port 2222')).toBeInTheDocument()
-    expect(screen.getByText('SQLite WAL')).toBeInTheDocument()
-    expect(await screen.findByText('46')).toBeInTheDocument()
-
-    const openAgentBtn = screen.getByRole('button', { name: /open agent console/i })
-    fireEvent.click(openAgentBtn)
+    render(<GlobalHomeView onSelectRepo={vi.fn()} onSelectTab={onSelectTab} />)
+    fireEvent.click(screen.getByRole('button', { name: /Ask Refweir/i }))
     expect(onSelectTab).toHaveBeenCalledWith('agents')
-    vi.unstubAllGlobals()
+    fireEvent.click(screen.getByRole('button', { name: /Settings/i }))
+    expect(onSelectTab).toHaveBeenCalledWith('settings')
   })
 })

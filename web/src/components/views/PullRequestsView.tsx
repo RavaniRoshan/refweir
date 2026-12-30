@@ -32,6 +32,7 @@ import { LivingAvatar } from '@/components/ui/LivingAvatar'
 import { MergeBox } from '@/components/ui/MergeBox'
 import { CreatePullRequestModal } from '@/components/modals/CreatePullRequestModal'
 import { InlineDiffViewer } from './InlineDiffViewer'
+import { CodeTour, type TourSection } from '@/components/origin/CodeTour'
 import {
   type PullRequest,
   type RepoInfo,
@@ -57,6 +58,18 @@ function getAuthorName(author: any): string {
   return author.name || author.login || 'dev'
 }
 
+/** Ordered review sections derived strictly from real diff hunks (no invented PR narrative). */
+function buildTourSections(
+  hunks: Array<{ oldPath: string; newPath: string; additions: number; deletions: number; status: string }>
+): TourSection[] {
+  return hunks.map((hunk, idx) => ({
+    id: `tour-file-${idx}`,
+    title: hunk.newPath || hunk.oldPath,
+    files: [hunk.newPath || hunk.oldPath],
+    summary: `${hunk.status} file · ${hunk.additions} added, ${hunk.deletions} removed in this pull request.`,
+  }))
+}
+
 export const PullRequestsView: React.FC<PullRequestsViewProps> = ({
   repo,
   onSelectAgentConsole: _onSelectAgentConsole,
@@ -79,6 +92,8 @@ export const PullRequestsView: React.FC<PullRequestsViewProps> = ({
   })
   const [selectedPr, setSelectedPr] = useState<PullRequest | null>(null)
   const [activeSubTab, setActiveSubTab] = useState<'conversation' | 'diff' | 'checks'>('conversation')
+  const [reviewMode, setReviewMode] = useState<'diff' | 'tour'>('diff')
+  const [viewedFiles, setViewedFiles] = useState<string[]>([])
   const [newCommentText, setNewCommentText] = useState('')
   const [commentTab, setCommentTab] = useState<'write' | 'preview'>('write')
   const [isReviewing, setIsReviewing] = useState(false)
@@ -682,17 +697,34 @@ git push origin feature/agent-capabilities`
                   </div>
                 )}
 
-                {/* Sub-tab: Files Changed (Diff View) */}
+                {/* Sub-tab: Files Changed (Diff / Tour) */}
                 {activeSubTab === 'diff' && (
-                  <InlineDiffViewer
-                    owner={owner}
-                    repoName={repoName}
-                    prNumber={selectedPr.number}
-                    diffHunks={selectedPr.diffHunks || []}
-                    comments={selectedPr.comments || []}
-                    onRefreshComments={refreshComments}
-                    isPrOpen={selectedPr.state === 'open'}
-                  />
+                  <CodeTour
+                    sections={buildTourSections(selectedPr.diffHunks || [])}
+                    mode={reviewMode}
+                    onModeChange={setReviewMode}
+                    viewedFiles={viewedFiles}
+                    onViewedFilesChange={setViewedFiles}
+                    onAddToChat={() => {
+                      window.dispatchEvent(new CustomEvent('refweir_navigate_tab', { detail: 'agents' }))
+                    }}
+                    onAskAgent={() => {
+                      window.dispatchEvent(new CustomEvent('refweir_navigate_tab', { detail: 'agents' }))
+                    }}
+                    onCopySectionLink={(section) => {
+                      navigator.clipboard?.writeText(`${window.location.origin}${window.location.pathname}#${section.id}`).catch(() => {})
+                    }}
+                  >
+                    <InlineDiffViewer
+                      owner={owner}
+                      repoName={repoName}
+                      prNumber={selectedPr.number}
+                      diffHunks={selectedPr.diffHunks || []}
+                      comments={selectedPr.comments || []}
+                      onRefreshComments={refreshComments}
+                      isPrOpen={selectedPr.state === 'open'}
+                    />
+                  </CodeTour>
                 )}
 
                 {/* Sub-tab: Checks & CI Policy */}

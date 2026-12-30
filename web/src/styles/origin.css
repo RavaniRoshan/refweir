@@ -1,0 +1,268 @@
+/* Origin-inspired forge grammar, expressed entirely in Refweir semantic tokens.
+   Adopted from the documented Origin interface patterns (see
+   docs/origin-ui-reference.md): calm neutral surfaces, hairline dividers,
+   filled nav pills, dense repository lists, and two-column review chrome.
+   No Origin/Cursor marks or brand colours are reused. */
+
+.origin-root {
+  color: var(--text-1);
+  background: var(--canvas);
+}
+
+.origin-rail {
+  background: var(--raised);
+  border-right: 1px solid var(--hairline);
+}
+
+.origin-nav-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  border-radius: 6px;
+  padding: 0.4375rem 0.625rem;
+  font-size: 0.8125rem;
+  color: var(--text-2);
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+  cursor: pointer;
+  text-align: left;
+}
+
+.origin-nav-pill:hover {
+  background: color-mix(in oklch, var(--raised) 60%, var(--text-1) 6%);
+  color: var(--text-1);
+}
+
+.origin-nav-pill[data-active='true'] {
+  background: var(--slab);
+  color: var(--text-1);
+  font-weight: 600;
+  box-shadow: var(--shadow-2xs);
+}
+
+.origin-pill-tab {
+  border-radius: 6px;
+  padding: 0.3125rem 0.6875rem;
+  font-size: 0.8125rem;
+  color: var(--text-2);
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+
+.origin-pill-tab:hover {
+  color: var(--text-1);
+  background: var(--raised);
+}
+
+.origin-pill-tab[data-active='true'] {
+  background: var(--raised);
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.origin-card {
+  background: var(--slab);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  transition: border-color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+
+.origin-card:hover {
+  border-color: color-mix(in oklch, var(--hairline) 70%, var(--text-1) 20%);
+}
+
+.origin-btn-solid {
+  border-radius: 6px;
+  background: var(--text-1);
+  color: var(--slab);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 0.375rem 0.75rem;
+  transition: opacity var(--dur-1) var(--ease-out);
+}
+
+.origin-btn-solid:hover {
+  opacity: 0.86;
+}
+
+.origin-btn-outline {
+  border-radius: 6px;
+  background: var(--slab);
+  border: 1px solid var(--hairline);
+  color: var(--text-1);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 0.375rem 0.75rem;
+  transition: background var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+
+.origin-btn-outline:hover {
+  background: var(--raised);
+  border-color: color-mix(in oklch, var(--hairline) 70%, var(--text-1) 20%);
+}
+
+.origin-input {
+  border-radius: 6px;
+  border: 1px solid var(--hairline);
+  background: var(--slab);
+  color: var(--text-1);
+  font-size: 0.8125rem;
+  padding: 0.375rem 0.625rem;
+}
+
+.origin-input::placeholder {
+  color: var(--text-3);
+}
+
+.origin-input:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 1px;
+}
+
+.origin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.origin-table th {
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-2);
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.origin-table td {
+  padding: 0.625rem 0.75rem;
+  font-size: 0.8125rem;
+  border-bottom: 1px solid color-mix(in oklch, var(--hairline) 70%, transparent);
+}
+
+.origin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.origin-table tbody tr:hover {
+  background: var(--raised);
+}
+
+.origin-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 999px;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  background: var(--success-soft);
+  color: var(--success);
+  border: 1px solid color-mix(in oklch, var(--success) 24%, transparent);
+}
+
+.origin-status-pill[data-tone='neutral'] {
+  background: var(--raised);
+  color: var(--text-2);
+  border-color: var(--hairline);
+}
+
+.origin-status-pill[data-tone='active'] {
+  background: var(--signal-soft);
+  color: var(--signal);
+  border-color: color-mix(in oklch, var(--signal) 24%, transparent);
+}
+
+.origin-status-pill[data-tone='danger'] {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: color-mix(in oklch, var(--danger) 24%, transparent);
+}
+
+.origin-callout {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: 8px;
+  border: 1px solid color-mix(in oklch, var(--success) 28%, transparent);
+  background: var(--success-soft);
+  color: var(--text-1);
+  padding: 0.625rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.origin-sidebar-section {
+  border-bottom: 1px solid var(--hairline);
+  padding: 0.75rem 0;
+}
+
+.origin-sidebar-section:last-child {
+  border-bottom: 0;
+}
+
+.origin-tour-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.origin-tour-step:hover {
+  background: var(--raised);
+  color: var(--text-1);
+}
+
+.origin-tour-step[data-active='true'] {
+  background: var(--signal-soft);
+  color: var(--signal);
+  font-weight: 600;
+}
+
+.origin-term {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--text-3);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.origin-ask-chip {
+  position: sticky;
+  bottom: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--slab);
+  color: var(--text-2);
+  box-shadow: var(--shadow-sm);
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+  transition: color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+
+.origin-ask-chip:hover {
+  color: var(--text-1);
+  border-color: color-mix(in oklch, var(--hairline) 60%, var(--text-1) 30%);
+}
+
+.origin-kbd {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  padding: 0 0.25rem;
+  color: var(--text-3);
+  background: var(--canvas);
+}
+
+.origin-modal {
+  background: var(--slab);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  box-shadow: var(--shadow-lg);
+}

@@ -4,6 +4,7 @@
 @import "./styles/typography.css";
 @import "./styles/agent.css";
 @import "./styles/motion.css";
+@import "./styles/origin.css";
 
 @custom-variant dark (&:is(.dark *));
 

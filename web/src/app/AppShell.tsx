@@ -5,10 +5,16 @@ import {
   CheckSquare,
   Shield,
   FolderGit2,
-  ChevronLeft,
-  ChevronRight,
+
   Sun,
   Moon,
+  Send,
+  Bot,
+  LayoutDashboard,
+  Box,
+  Search,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { useUIStore } from '@/lib/store';
 import { CommandPalette } from '@/components/CommandPalette';
@@ -22,11 +28,11 @@ export interface AppShellProps {
 }
 
 const NAV_ITEMS = [
-  { id: 'inbox', label: 'Inbox', icon: Inbox },
-  { id: 'runs', label: 'Runs', icon: Play },
-  { id: 'reviews', label: 'Reviews', icon: CheckSquare },
-  { id: 'policies', label: 'Policies', icon: Shield },
-  { id: 'repos', label: 'Repos', icon: FolderGit2 },
+  { id: 'inbox', label: 'Inbox', icon: Inbox, short: 'Dashboard', shortIcon: LayoutDashboard },
+  { id: 'runs', label: 'Runs', icon: Play, short: 'Automations', shortIcon: Bot },
+  { id: 'reviews', label: 'Reviews', icon: CheckSquare, short: 'Reviews', shortIcon: CheckSquare },
+  { id: 'policies', label: 'Policies', icon: Shield, short: 'Policies', shortIcon: Shield },
+  { id: 'repos', label: 'Repos', icon: FolderGit2, short: 'Codebase', shortIcon: Box },
 ] as const;
 
 export function AppShell({ children, activeNav, onNavChange, onTabChange }: AppShellProps) {
@@ -137,34 +143,59 @@ export function AppShell({ children, activeNav, onNavChange, onTabChange }: AppS
         aria-hidden="true"
       />
 
-      {/* Global rail */}
+      {/* Global rail — Origin-inspired filled pills, top actions, and agent entry */}
       <aside
         className={cn(
-          'flex flex-col border-r border-border bg-slab transition-all duration-200 shrink-0 select-none z-40',
-          sidebarOpen ? 'max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:w-56 max-md:shadow-2xl md:w-56' : 'w-14'
+          'origin-rail flex flex-col transition-all duration-200 shrink-0 select-none z-40',
+          sidebarOpen ? 'max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:w-56 max-md:shadow-2xl md:w-60' : 'w-14'
         )}
       >
-        <div className="flex h-12 items-center justify-between px-3 border-b border-border">
-          <span className={cn('font-semibold text-sm text-text-1 tracking-tight', !sidebarOpen && 'hidden')}>
-            Refweir
-          </span>
+        <div className="flex h-12 items-center justify-between px-3 border-b border-hairline">
+          <div className="flex items-center gap-2 min-w-0">
+            <Box className="w-4 h-4 text-text-1 shrink-0" aria-hidden="true" />
+            {sidebarOpen && <span className="font-semibold text-sm text-text-1 tracking-tight">Refweir</span>}
+          </div>
+          <div className="flex items-center gap-0.5">
+            {sidebarOpen && (
+              <button
+                onClick={() => setPaletteOpen(true)}
+                className="text-text-2 hover:text-text-1 cursor-pointer p-1 rounded-md hover:bg-raised transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-primary"
+                aria-label="Search navigation"
+              >
+                <Search className="w-4 h-4" />
+              </button>
+            )}
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="text-text-2 hover:text-text-1 cursor-pointer p-1 rounded-md hover:bg-raised transition-colors flex items-center justify-center focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-primary"
+              aria-label="Toggle sidebar"
+              aria-expanded={sidebarOpen}
+            >
+              {sidebarOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+
+        <div className="px-2 pt-2.5 space-y-1">
           <button
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="text-text-2 hover:text-text-1 text-xs cursor-pointer p-1 rounded-md hover:bg-raised transition-colors flex items-center justify-center focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-primary"
-            aria-label="Toggle sidebar"
-            aria-expanded={sidebarOpen}
+            onClick={() => { if (onTabChange) onTabChange('agents'); else handleNav('runs') }}
+            className="origin-nav-pill"
+            data-active={currentNav === 'runs'}
+            aria-label="New Agent"
+            title={!sidebarOpen ? 'New Agent' : undefined}
           >
-            {sidebarOpen ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+            <Send className="w-4 h-4 shrink-0" />
+            {sidebarOpen && <span>New Agent</span>}
           </button>
         </div>
 
         <nav
-          className="flex-1 overflow-y-auto py-2 space-y-0.5 px-1.5"
+          className="flex-1 overflow-y-auto py-2 space-y-0.5 px-2"
           role="tablist"
           aria-label="Global navigation"
         >
           {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
+            const Icon = item.shortIcon;
             const isActive = currentNav === item.id;
             return (
               <button
@@ -174,27 +205,22 @@ export function AppShell({ children, activeNav, onNavChange, onTabChange }: AppS
                 aria-label={item.label}
                 onClick={() => handleNav(item.id)}
                 title={!sidebarOpen ? item.label : undefined}
-                className={cn(
-                  'flex w-full items-center gap-3 px-2.5 py-2 text-sm rounded-md transition-colors cursor-pointer text-left focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-primary',
-                  isActive
-                    ? 'bg-secondary text-foreground font-medium'
-                    : 'text-text-2 hover:bg-raised hover:text-text-1',
-                  !sidebarOpen && 'justify-center px-0'
-                )}
+                data-active={isActive}
+                className={cn('origin-nav-pill', !sidebarOpen && 'justify-center px-0')}
               >
-                <Icon className={cn('w-4 h-4 shrink-0', isActive ? 'text-primary' : 'text-text-2')} />
-                {sidebarOpen && <span>{item.label}</span>}
+                <Icon className={cn('w-4 h-4 shrink-0', isActive ? 'text-text-1' : 'text-text-2')} />
+                {sidebarOpen && <span>{item.short}</span>}
               </button>
             );
           })}
         </nav>
 
-        <div className="border-t border-border p-2">
+        <div className="border-t border-hairline p-2">
           <button
             onClick={toggleTheme}
             className={cn(
-              'w-full text-xs text-text-2 hover:text-text-1 flex items-center gap-2 cursor-pointer p-2 rounded-md hover:bg-raised transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-primary',
-              !sidebarOpen && 'justify-center p-1.5'
+              'origin-nav-pill',
+              !sidebarOpen && 'justify-center px-0'
             )}
             aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
             title={!sidebarOpen ? (isDark ? 'Switch to light mode' : 'Switch to dark mode') : undefined}
