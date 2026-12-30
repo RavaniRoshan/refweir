@@ -54,6 +54,25 @@ describe('AppShell', () => {
     expect(themeBtn).toBeInTheDocument();
   });
 
+  it('renders a resumable onboarding chip only when dismissed and incomplete', () => {
+    const onResumeOnboarding = vi.fn();
+    const { rerender } = render(
+      <AppShell onboardingDismissed onboardingProgress={2} onResumeOnboarding={onResumeOnboarding}>
+        <div>content</div>
+      </AppShell>
+    );
+    const chip = screen.getByRole('button', { name: /Finish setup \(2 of 4 complete\)/i });
+    fireEvent.click(chip);
+    expect(onResumeOnboarding).toHaveBeenCalled();
+
+    rerender(
+      <AppShell onboardingDismissed={false} onboardingProgress={4} onResumeOnboarding={onResumeOnboarding}>
+        <div>content</div>
+      </AppShell>
+    );
+    expect(screen.queryByRole('button', { name: /Finish setup/i })).not.toBeInTheDocument();
+  });
+
   it('renders command palette trigger with accessible label and opens on click', async () => {
     render(<AppShell><div>content</div></AppShell>);
     const cmdBtn = screen.getByRole('button', { name: /open command palette/i });

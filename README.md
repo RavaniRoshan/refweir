@@ -233,7 +233,7 @@ Every pull request is validated by automated CI gates. Capability counts are syn
 # Run all Go unit and integration tests
 go test ./...
 
-# Run frontend Vitest automated test suite (54 test files, 242 tests)
+# Run frontend Vitest automated test suite (56 test files, 254 tests)
 cd web && npm test
 
 # Verify production frontend build

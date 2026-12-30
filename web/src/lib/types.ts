@@ -374,6 +374,8 @@ export interface ClusterSystemInfo {
   walStatus: string
   engine: string
   mcpMountedToolsCount?: number
+  demoMode?: boolean
+  demoRepo?: string
 }
 
 export interface DeployKeyItem {

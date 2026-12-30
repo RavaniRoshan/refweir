@@ -3,6 +3,7 @@ import {
   Inbox,
   Play,
   CheckSquare,
+  CircleHelp,
   Shield,
   FolderGit2,
 
@@ -25,6 +26,10 @@ export interface AppShellProps {
   activeNav?: string;
   onNavChange?: (nav: string) => void;
   onTabChange?: (tab: string) => void;
+  /** Persistent resume affordance when onboarding was skipped but not completed. */
+  onboardingDismissed?: boolean;
+  onboardingProgress?: number;
+  onResumeOnboarding?: () => void;
 }
 
 const NAV_ITEMS = [
@@ -35,7 +40,15 @@ const NAV_ITEMS = [
   { id: 'repos', label: 'Repos', icon: FolderGit2, short: 'Codebase', shortIcon: Box },
 ] as const;
 
-export function AppShell({ children, activeNav, onNavChange, onTabChange }: AppShellProps) {
+export function AppShell({
+  children,
+  activeNav,
+  onNavChange,
+  onTabChange,
+  onboardingDismissed = false,
+  onboardingProgress = 0,
+  onResumeOnboarding,
+}: AppShellProps) {
   const { sidebarOpen, setSidebarOpen, theme, setTheme } = useUIStore();
   const [internalNav, setInternalNav] = useState<string>('repos');
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -214,6 +227,21 @@ export function AppShell({ children, activeNav, onNavChange, onTabChange }: AppS
             );
           })}
         </nav>
+
+        {onboardingDismissed && onboardingProgress < 4 && onResumeOnboarding && (
+          <div className="border-t border-hairline px-2 pt-2">
+            <button
+              type="button"
+              onClick={onResumeOnboarding}
+              className="origin-nav-pill"
+              aria-label={`Finish setup (${onboardingProgress} of 4 complete)`}
+              title={!sidebarOpen ? `Finish setup (${onboardingProgress}/4)` : undefined}
+            >
+              <CircleHelp className="w-4 h-4 shrink-0 text-signal" />
+              {sidebarOpen && <span className="truncate">Finish setup ({onboardingProgress}/4)</span>}
+            </button>
+          </div>
+        )}
 
         <div className="border-t border-hairline p-2">
           <button

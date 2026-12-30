@@ -71,6 +71,9 @@ vi.mock('@/lib/api', async () => {
 describe('App End-to-End Navigation', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    localStorage.clear()
+    sessionStorage.clear()
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline test environment')))
   })
 
   it('renders repository overview with Code tab active by default', async () => {
@@ -218,25 +221,34 @@ describe('App End-to-End Navigation', () => {
     }
   })
 
-  it('shows onboarding checklist exactly once on fresh localStorage, and skip persists', async () => {
-    localStorage.clear()
+  it('auto-opens data-driven onboarding on a fresh live instance and skip persists', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockImplementation((url: string) => {
+      if (String(url).includes('/api/v1/system/info')) {
+        return Promise.resolve({ ok: true, json: async () => ({ publicUrl: 'http://127.0.0.1:8080', mcpUrl: 'http://127.0.0.1:8080/mcp' }) })
+      }
+      if (String(url).includes('/api/v1/repos')) {
+        return Promise.resolve({ ok: true, json: async () => [] })
+      }
+      return Promise.reject(new Error('offline'))
+    }))
     const { unmount } = render(<App />)
 
     await waitFor(() => {
-      expect(screen.getByRole('dialog', { name: /refweir quickstart checklist/i })).toBeInTheDocument()
+      expect(screen.getByRole('dialog', { name: 'Set up your forge' })).toBeInTheDocument()
     })
-    expect(screen.getByText('Create Personal Access Token')).toBeInTheDocument()
+    expect(screen.getByText(/1\. Install/i)).toBeInTheDocument()
 
-    const skipBtn = screen.getByRole('button', { name: /skip/i })
-    fireEvent.click(skipBtn)
-
-    expect(localStorage.getItem('refweir_onboarding_tour_completed')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: /Skip for now/i }))
+    expect(JSON.parse(localStorage.getItem('refweir_onboarding_v1') || '{}').dismissed).toBe(true)
     unmount()
 
+    useUIStore.setState({ newShell: true })
     render(<App />)
     await waitFor(() => {
-      expect(screen.queryByRole('dialog', { name: /refweir quickstart checklist/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('dialog', { name: 'Set up your forge' })).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /Finish setup \(0 of 4 complete\)/i })).toBeInTheDocument()
     })
+    useUIStore.setState({ newShell: false })
   })
 
   it('renders ViewFallback with accessible status role, polite live region, and CLS min-height', () => {

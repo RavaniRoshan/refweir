@@ -10,9 +10,19 @@ import { DemoBanner } from '@/components/views/DemoBanner'
 import { RepoOverview } from '@/components/views/RepoOverview'
 import { GlobalHomeView } from '@/components/views/GlobalHomeView'
 import { defaultRepo, getRepoInfo, getRepositories, isDemoModeActive } from '@/lib/api'
+import type { ClusterSystemInfo, RepositoryRecord } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { AppShell } from '@/app/AppShell'
 import { useUIStore } from '@/lib/store'
+import { useClusterInfoQuery } from '@/lib/queries'
+import {
+  computeOnboardingState,
+  loadOnboardingPrefs,
+  saveOnboardingPrefs,
+  type OnboardingPrefs,
+  type OnboardingStepId,
+} from '@/lib/onboarding'
+import { fetchUserTokens, getPullRequests } from '@/lib/api'
 import { ViewErrorBoundary } from '@/components/ui/ViewErrorBoundary'
 
 // Lazy-loaded views for bundle optimization & code splitting
@@ -37,8 +47,8 @@ const RulesetsView = lazy(() =>
 const WebhooksView = lazy(() =>
   import('@/components/views/WebhooksView').then((m) => ({ default: m.WebhooksView }))
 )
-const ProductTour = lazy(() =>
-  import('@/components/views/ProductTour').then((m) => ({ default: m.ProductTour }))
+const OnboardingModal = lazy(() =>
+  import('@/components/onboarding/OnboardingModal').then((m) => ({ default: m.OnboardingModal }))
 )
 const UserManualModal = lazy(() =>
   import('@/components/views/UserManualModal').then((m) => ({ default: m.UserManualModal }))
@@ -137,6 +147,66 @@ export default function App({ initialTab, initialShell }: AppProps = {}) {
   const [manualOpen, setManualOpen] = useState(false)
   const [currentRepo, setCurrentRepo] = useState(defaultRepo)
 
+  // Live onboarding state derived from real server signals.
+  const [onboardingPrefs, setOnboardingPrefs] = useState<OnboardingPrefs>(() => loadOnboardingPrefs())
+  const [onboardingStep, setOnboardingStep] = useState<OnboardingStepId>(() => loadOnboardingPrefs().activeStep)
+  const [onboardingRepos, setOnboardingRepos] = useState<RepositoryRecord[]>([])
+  const [onboardingTokens, setOnboardingTokens] = useState<Awaited<ReturnType<typeof fetchUserTokens>>>([])
+  const [hasMergedPr, setHasMergedPr] = useState(false)
+  const [tokenRefreshKey, setTokenRefreshKey] = useState(0)
+  const { data: clusterInfo } = useClusterInfoQuery()
+  const [staticSystemInfo, setStaticSystemInfo] = useState<Partial<ClusterSystemInfo>>({})
+
+  const updateOnboardingPrefs = (patch: Partial<OnboardingPrefs>) => {
+    setOnboardingPrefs((prev) => {
+      const next = { ...prev, ...patch }
+      saveOnboardingPrefs(next)
+      return next
+    })
+  }
+
+  const refreshOnboardingTokens = () => setTokenRefreshKey((n) => n + 1)
+
+  useEffect(() => {
+    let active = true
+    fetch('/api/v1/system/info')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (active && d) setStaticSystemInfo(d) })
+      .catch(() => {})
+    getRepositories()
+      .then((list) => { if (active) setOnboardingRepos(Array.isArray(list) ? list : []) })
+      .catch(() => {})
+    return () => { active = false }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    fetchUserTokens()
+      .then((list) => { if (active) setOnboardingTokens(Array.isArray(list) ? list : []) })
+      .catch(() => {})
+    return () => { active = false }
+  }, [tokenRefreshKey])
+
+  useEffect(() => {
+    const first = onboardingRepos[0]
+    if (!first) return
+    let active = true
+    const owner = first.full_name?.includes('/') ? first.full_name.split('/')[0] : 'shiva'
+    getPullRequests(owner, first.name)
+      .then((list) => { if (active) setHasMergedPr(Array.isArray(list) && list.some((p) => p.state === 'merged')) })
+      .catch(() => {})
+    return () => { active = false }
+  }, [onboardingRepos])
+
+  const onboardingSignals = computeOnboardingState({
+    systemInfo: { ...staticSystemInfo, ...clusterInfo },
+    hasServerInfo: Boolean(staticSystemInfo.publicUrl),
+    repos: onboardingRepos,
+    tokens: onboardingTokens,
+    hasMergedPr,
+    prefs: onboardingPrefs,
+  })
+
   const handleSelectRepo = (slug?: string) => {
     if (!slug) {
       setActiveTab('code')
@@ -156,16 +226,14 @@ export default function App({ initialTab, initialShell }: AppProps = {}) {
   }
 
   useEffect(() => {
-    // If first-time user hasn't completed tour yet, auto-open tour (unless in demo mode or ?notour=1)
-    if (systemInfo.demoMode || isDemoModeActive()) return
+    // Auto-open only on a genuinely fresh live instance (no repos, no dismissal).
     const p = new URLSearchParams(window.location.search)
-    if (p.get('notour') !== '1') {
-      const completed = localStorage.getItem('refweir_onboarding_tour_completed')
-      if (completed !== 'true') {
-        setTourOpen(true)
-      }
+    if (p.get('notour') === '1') return
+    if (onboardingSignals.shouldAutoOpen) {
+      setOnboardingStep(onboardingSignals.step)
+      setTourOpen(true)
     }
-  }, [systemInfo.demoMode])
+  }, [onboardingSignals.shouldAutoOpen, onboardingSignals.step])
 
   useEffect(() => {
     // In live mode, dynamically resolve the active primary repository from cluster
@@ -452,6 +520,13 @@ export default function App({ initialTab, initialShell }: AppProps = {}) {
           activeNav={shellNav}
           onNavChange={handleShellNavChange}
           onTabChange={(tab) => setActiveTab(tab as any)}
+          onboardingDismissed={onboardingPrefs.dismissed}
+          onboardingProgress={onboardingSignals.completedCount}
+          onResumeOnboarding={() => {
+            setOnboardingStep(onboardingSignals.step)
+            updateOnboardingPrefs({ dismissed: false })
+            setTourOpen(true)
+          }}
         >
           {content}
         </AppShell>
@@ -459,14 +534,25 @@ export default function App({ initialTab, initialShell }: AppProps = {}) {
         content
       )}
 
-      {/* Interactive First-Time Onboarding Tour */}
+      {/* Data-driven, resumable onboarding */}
       {tourOpen && (
-        <ViewErrorBoundary fallbackTitle="Failed to load onboarding tour">
+        <ViewErrorBoundary fallbackTitle="Failed to load onboarding">
           <Suspense fallback={null}>
-            <ProductTour
+            <OnboardingModal
               isOpen={tourOpen}
               onClose={() => setTourOpen(false)}
-              onOpenManual={() => setManualOpen(true)}
+              systemInfo={{ ...staticSystemInfo, ...clusterInfo }}
+              repos={onboardingRepos}
+              tokens={onboardingTokens}
+              prs={[]}
+              prefs={onboardingPrefs}
+              activeStep={onboardingStep}
+              onChangeStep={setOnboardingStep}
+              onUpdatePrefs={updateOnboardingPrefs}
+              onTokensChanged={refreshOnboardingTokens}
+              onOpenDocs={() => setManualOpen(true)}
+              onOpenCodebase={() => setActiveTab('code')}
+              onOpenPullRequests={() => setActiveTab('prs')}
             />
           </Suspense>
         </ViewErrorBoundary>

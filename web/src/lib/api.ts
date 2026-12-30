@@ -311,7 +311,7 @@ export async function fetchClusterInfo(signal?: AbortSignal): Promise<ClusterSys
     if (res.ok) return await res.json()
   } catch {}
   return {
-    version: 'v0.6.0-beta',
+    version: 'v0.6.0',
     publicUrl: `http://${window.location.host}`,
     gitHttpUrl: `${window.location.host}`,
     sshAddr: `${window.location.hostname}:2222`,
@@ -1382,13 +1382,23 @@ export async function createUserToken(name: string, scopes: string[] = ['repo', 
     const res = await fetch('/api/v1/user/tokens', {
       method: 'POST',
       headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, scopes }),
+      // UserCreateTokenHandler expects `scopes` as a space/comma-separated string.
+      body: JSON.stringify({ name, scopes: scopes.join(',') }),
     })
     if (!res.ok) {
       const text = await res.text()
       return { ok: false, error: text || 'Failed to generate token' }
     }
-    const token = await res.json()
+    const data = await res.json()
+    const token: PersonalAccessToken = {
+      id: data.id || '',
+      name: data.name || name,
+      token_prefix: data.keyPrefix || data.token_prefix || '',
+      raw_token: data.token || data.raw_token || '',
+      scopes,
+      expires_at: '',
+      created_at: new Date().toISOString(),
+    }
     return { ok: true, token }
   } catch (err: any) {
     if (isDemoModeActive()) {

@@ -30,6 +30,11 @@ vi.mock('@/lib/api', async () => {
 });
 
 describe('Root Router & QueryClient Provider Integration', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    sessionStorage.clear()
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline test environment')))
+  })
   it('configures TanStack router with intent preloading', () => {
     expect(router.options.defaultPreload).toBe('intent');
     expect(router.options.defaultPreloadStaleTime).toBe(30_000);
