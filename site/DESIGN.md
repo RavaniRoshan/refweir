@@ -1,44 +1,47 @@
-# Site Design — Blueprint Sheet (`site/DESIGN.md`)
+# Site Design — Manpage (`site/DESIGN.md`)
 
-**Revision:** 2026-12-30 — complete wipe and rebuild of the marketing landing page.
-**Supersedes:** the Originkit / pastel-band / capture-stage system (previously 118 KB `landing.css`, 12 marketing components, hero-62).
+**Revision:** 2026-12-31 — rebuild of the marketing landing in a 100% monospaced manpage system.
+**Supersedes:** Blueprint Sheet and the earlier Originkit / pastel-band system.
 
 ## 1. Principle
 
-Refweir is a single pure-Go binary with a narrow, enforceable contract: an agent gets a short-lived lease on `refs/heads/agent/*`, pushes plain Git, and a human merges through policy. The landing page should read like that contract — technical, quiet, legible, and honest — rather than like a feature wall.
+Refweir's marketing page reads like a manpage or a static-site README: one monospaced face, warm cream canvas, near-black ink, ASCII bracket markers, hairline rules, and one dark terminal mockup. No sans-serif, no display face, no italics, no gradients, no shadows, no photography, no decorative ornament.
 
-**Rules:**
-- **One surface, one ink, one accent.** The warm-paper neutral canvas (`--canvas`) and near-black ink (`--text-1`) from `site/app/global.css`; the brand indigo (`--patina`) is the only interactive accent. No pastel bands, no gradients, no drifting canvas, no decorative shadows.
-- **Hairlines and typography do the work.** 1px rules, strict 12-column grid, generous vertical rhythm, monospace section indices (`01 / THE CONTRACT`), one display headline scale.
-- **No invented product screenshots or fixtures.** Real commands and real policy facts replace mock PRs, mock leases, and "Demo data, seeded locally" captions.
-- **No decorative motion.** Only 120 ms copy-state feedback; everything honors `prefers-reduced-motion` and works without JavaScript (only the copy buttons are client components).
-- **No customer, endorsement, or unverified claim.** Client names are plain links to setup docs with a visible "No customer relationship, no vendor endorsement" note.
+**Rules**
+- **One font, one canvas.** Every text role uses the monospace stack (`JetBrains Mono → IBM Plex Mono → ui-monospace → SFMono-Regular → Menlo → Monaco → Consolas → Liberation Mono → Courier New`), since Berkeley Mono is commercial and the documented substitutes approximate its metrics. `--mp-canvas` `#fdfcfc` is the only body background; `--mp-ink` `#201d1d` is the brand color. The manpage surface stays cream in both light and dark device schemes; docs remain Fumadocs system-aware.
+- **ASCII is the iconography.** `[+]`, `[-]`, `[x]`, `[1]`..`[4]`, `+` / `−` FAQ toggles, and a 5-row block-pixel ASCII `REFWEIR` wordmark in the nav and dark TUI. No SVG icons on marketing surfaces.
+- **Only two radii.** `0px` for all containers; `4px` for every interactive element and the install snippet. No drop shadows.
+- **96px section rhythm** on desktop (64px tablet, 48px mobile), separated by 1px `rgba(15,0,0,0.12)` hairlines.
+- **One dark surface.** `#201d1d` is reserved exclusively for the hero TUI mockup and the small `[v0.7.0]` badge / primary button fill; the TUI shows the real bootstrap command and keybinding hints in `#9a9898`.
+- **Monochrome marketing chrome.** The Apple HIG semantic ramp from the reference system is not used on marketing CTAs; Refweir's status language lives in the product UI.
 
-## 2. Structure (six sections)
+## 2. Structure
 
-1. **Header** — wordmark `refweir` left; `Docs`, `Changelog`, `GitHub` links; one install pill to `#install`. Static, no floating capsule.
-2. **Hero** — declarative headline "Give agents a branch. Keep the merge." + one-sentence subhead + copyable install command + `Read the docs` link + spec line (`CGO_ENABLED=0 · SQLite WAL · Apache-2.0 · v0.7.0`).
-3. **01 / The contract** — three wide ruled rows: **Lease** (1-hour HMAC/Ed25519 lease, `refs/heads/agent/*`, `README.md:MAX`), **Branch** (plain Git over `:8080` Smart-HTTP or `:2222` pure-Go SSH, MCP at `/mcp` and `/mcp/readonly`), **Merge** (checks bound to head commit, rulesets, human authority). Each row carries a real monospace command or JSON shape and a doc link.
-4. **02 / Install** — one dark terminal panel with the two real commands (`install.sh | bash`, `refweird bootstrap ...`), a short note about the one-time API key, and `REFWEIR_LISTEN_ADDR` / `REFWEIR_SSH_ADDR` port-override hint.
-5. **03 / Works with** — monochrome compatibility strip listing Claude Code, Cursor, Cline, Codex CLI, any MCP client, and Git over SSH, each linking to a tested guide.
-6. **04 / Limits & sources** — four honest architectural limits (SQLite single-writer, go-git memory on >2 GB repos, LFS v1 experimental/frozen, SSO returns 501) plus a source list linking `THREAT_MODEL.md`, `CLAIMS.md`, `LAUNCH_READINESS.md`, `CHANGELOG.md`, and GitHub Releases, followed by a plain footer with Apache-2.0 and `/refweir` canonical origin.
+1. **Primary nav** — block-pixel ASCII `REFWEIR` wordmark, `Docs · Changelog · GitHub`, `Install` button; below 768px links collapse into a `[=]` `<details>` drawer while `Install` stays visible.
+2. **Hero** — `[v0.7.0] early release` chip, 38px/700 display headline, 16px/400 body, copyable `install.sh` snippet, `Get started` + `Read docs →` buttons.
+3. **Hero TUI mockup** — full-bleed dark rectangle with centered ASCII `REFWEIR` wordmark, `#302c2c` prompt row containing the real `refweird bootstrap ...` command, and `tab lease / ctrl-p commands / :8080 smart-http / :2222 ssh / /mcp json-rpc` hints.
+4. **`[+] What is Refweir?`** — `[+]` list rows for one binary, leases, storage, policy, each with a doc link.
+5. **`[x] The agent loop`** — `[1]`–`[4]` rows with real MCP JSON-RPC, clone, push, and merge lines.
+6. **`[+] Install`** — `curl` / `bootstrap` / `source` tab strip with 2px ash active underline, real copyable commands, and port-override note.
+7. **`[+] Works with`** — `[-]` rows linking to tested setup guides, with non-endorsement note.
+8. **`[+] FAQ`** — native `<details>` rows with `+` / `−` ASCII toggles.
+9. **`[-] Limits & sources`** — four honest limits plus source links.
+10. **Footer** — 5-up hairline-separated link grid collapsing 5→2→1, plus copyright and utility row.
 
-The `/changelog/` route uses the same `SiteNav` and `SiteFoot` chrome plus `home.css` classes for its entry list; no `.rw-*` styles remain.
+`/changelog/` uses the same manpage chrome with `[version]` headings and `[+]` group labels.
 
 ## 3. Files
 
 | Path | Role |
 | :--- | :--- |
-| `site/app/home.css` | Single stylesheet for landing and changelog chrome (~6 KB, replaces 118 KB `landing.css` and `originkit-section-theme.css`). |
-| `site/app/page.tsx` | Landing markup; server component except `CopyCommand`. |
-| `site/app/changelog/page.tsx` | Changelog markup using the same chrome. |
-| `site/components/home/site-nav.tsx`, `site-foot.tsx` | Shared static header and footer. |
-| `site/components/copy-command.tsx` | Existing client copy button, restyled via `home.css`. |
-
-Deleted: `site/app/landing.css`, `site/app/originkit-section-theme.css`, `site/components/originkit/**`, `site/components/marketing/**`.
+| `site/app/home.css` | Manpage stylesheet for landing and changelog. |
+| `site/app/page.tsx`, `site/app/changelog/page.tsx` | Landing and changelog markup. |
+| `site/components/home/wordmark.tsx` | Block-pixel ASCII `REFWEIR` wordmark. |
+| `site/components/home/site-nav.tsx`, `site-foot.tsx`, `install-tabs.tsx` | Shared chrome and tabbed install strip. |
+| `site/components/copy-command.tsx` | Copyable snippet with explicit clipboard-failure path. |
 
 ## 4. Verification gates
 
-- `cd site && npm run verify` at `/refweir` and with `NEXT_PUBLIC_BASE_PATH=""` (typecheck, build, check-links, claims-audit).
+- `cd site && npm run verify` at `/refweir` and with `NEXT_PUBLIC_BASE_PATH=""`.
 - `go test ./internal/claims -v`.
-- Playwright/manual check: zero horizontal overflow at 360 / 768 / 1440, contrast ≥ 4.5:1 for body text in light and dark, no `<img>` or `<canvas>` on the landing, skip link and every interactive control keyboard reachable.
+- Playwright finish-gate: zero horizontal overflow at 320 / 768 / 1024 / 1440, zero console errors, ≥ 4.5:1 text contrast on effective backgrounds, skip link first Tab stop, accessible headings and landmarks, working copy and tab controls, zero images/canvas on the landing.

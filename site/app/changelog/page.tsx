@@ -184,42 +184,42 @@ const ENTRIES: Entry[] = [
 
 export default function ChangelogPage() {
   return (
-    <div className="bp-page">
-      <a href="#main" className="bp-skip bp-focus">
+    <div className="mp-page">
+      <a href="#main" className="mp-skip mp-focus">
         Skip to content
       </a>
 
       <SiteNav current="changelog" />
 
-      <main id="main" className="bp-wrap bp-log">
-        <div className="bp-log__intro">
-          <span className="bp-index">Release history</span>
-          <h1 className="bp-h2">What shipped, and when.</h1>
-          <p className="bp-lead">
+      <main id="main" className="mp-wrap mp-log">
+        <div className="mp-hero mp-hero__inner">
+          <span className="mp-badge">[+] release history</span>
+          <h1 className="mp-display">What shipped, and when.</h1>
+          <p className="mp-body">
             Released work only. Unfinished capabilities are listed as frozen or absent rather than
             described as available, and the full history stays in the repository.
           </p>
           <p>
-            <a href={`${GITHUB}/blob/main/CHANGELOG.md`} className="bp-link bp-focus">
+            <a href={`${GITHUB}/blob/main/CHANGELOG.md`} className="mp-link mp-focus">
               Read CHANGELOG.md →
             </a>
           </p>
         </div>
 
         {ENTRIES.map((entry) => (
-          <article className="bp-log__entry" key={entry.id} id={entry.id}>
+          <article className="mp-log__entry" key={entry.id} id={entry.id}>
             <div>
-              <h2 className="bp-log__version">{entry.version}</h2>
-              <p className="bp-log__date">{entry.date}</p>
+              <h2 className="mp-log__version">[{entry.version}]</h2>
+              <p className="mp-log__date">{entry.date}</p>
             </div>
             <div>
-              <p className="bp-body bp-log__summary">
+              <p className="mp-body mp-log__summary">
                 {entry.summary}
               </p>
-              <div className="rw-log__groups">
+              <div>
                 {entry.groups.map((group) => (
-                  <div className="bp-log__group" key={group.title}>
-                    <h3>{group.title}</h3>
+                  <div className="mp-log__group" key={group.title}>
+                    <h3>[+] {group.title}</h3>
                     <ul>
                       {group.items.map((item, index) => (
                         <li key={index}>{item}</li>
@@ -232,8 +232,8 @@ export default function ChangelogPage() {
           </article>
         ))}
 
-        <p className="bp-log__more">
-          <Link prefetch={false} href="/docs/development/status/" className="bp-link bp-focus">
+        <p className="mp-sources">
+          <Link prefetch={false} href="/docs/development/status/" className="mp-link mp-focus">
             What is tested, experimental, or unavailable in this release →
           </Link>
         </p>

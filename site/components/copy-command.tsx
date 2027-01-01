@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-
 type CopyState = 'idle' | 'copied' | 'failed';
 
 interface CopyCommandProps {
@@ -12,9 +11,8 @@ interface CopyCommandProps {
 }
 
 /**
- * Command block with an explicit failure path: if the clipboard API is blocked
- * or unavailable, the command itself is selected so the reader can copy it by
- * hand, and the button says so instead of silently doing nothing.
+ * Monospaced install snippet with an explicit failure path: if the clipboard
+ * API is blocked, the command is selected for manual copy and the status says so.
  */
 export function CopyCommand({ command, label }: CopyCommandProps) {
   const [state, setState] = useState<CopyState>('idle');
@@ -47,18 +45,20 @@ export function CopyCommand({ command, label }: CopyCommandProps) {
   };
 
   return (
-    <div className="bp-cmd" data-state={state}>
-      <code className="bp-cmd__line">
-        <span ref={commandRef}>{command}</span>
-      </code>
-      <button type="button" onClick={onCopy} aria-label={label} className="bp-copy bp-focus">
-        {state === 'copied' ? 'Copied' : state === 'failed' ? 'Select' : 'Copy'}
-      </button>
-      <p className="bp-terminal__note" role="status" aria-live="polite" style={{ border: 0, padding: 0 }}>
+    <div className="mp-snippet-wrap">
+      <div className="mp-snippet" data-state={state}>
+        <code>
+          <span ref={commandRef}>{command}</span>
+        </code>
+        <button type="button" onClick={onCopy} aria-label={label} className="mp-copy mp-focus">
+          {state === 'copied' ? '[x]' : state === 'failed' ? '[+]' : '[copy]'}
+        </button>
+      </div>
+      <p className="mp-copy__status" role="status" aria-live="polite">
         {state === 'copied'
           ? 'Copied to clipboard.'
           : state === 'failed'
-            ? 'Clipboard blocked. The command is selected: copy it with Ctrl or Command + C.'
+            ? 'Clipboard blocked. Command selected: press Ctrl/Cmd+C.'
             : ''}
       </p>
     </div>
