@@ -91,7 +91,7 @@ export default function Home() {
             </p>
             <div className="bp-hero__actions">
               <a href="#install" className="bp-btn bp-focus">Install Refweir</a>
-              <Link href="/docs/getting-started/" className="bp-btn bp-btn--quiet bp-focus">
+              <Link prefetch={false} href="/docs/getting-started/" className="bp-btn bp-btn--quiet bp-focus">
                 Read the docs
               </Link>
             </div>
@@ -118,7 +118,7 @@ export default function Home() {
                   <div>
                     <h3 className="bp-h3 bp-row__title">{item.title}</h3>
                     <p className="bp-body">{item.body}</p>
-                    <Link href={item.href} className="bp-link bp-row__link bp-focus">
+                    <Link prefetch={false} href={item.href} className="bp-link bp-row__link bp-focus">
                       {item.link} →
                     </Link>
                   </div>
@@ -166,6 +166,7 @@ export default function Home() {
             <div className="bp-clients">
               {CLIENTS.map((client) => (
                 <Link
+                  prefetch={false}
                   key={client.name}
                   href={client.href}
                   className="bp-client bp-focus"
@@ -176,7 +177,7 @@ export default function Home() {
                 </Link>
               ))}
             </div>
-            <p className="bp-body" style={{ marginTop: '1rem' }}>
+            <p className="bp-body bp-clients__note">
               Each has a tested setup guide. No customer relationship, no vendor endorsement.
             </p>
           </div>
@@ -198,7 +199,7 @@ export default function Home() {
               ))}
             </div>
             <div className="bp-sources">
-              <Link href="/docs/" className="bp-link bp-focus">Documentation →</Link>
+              <Link prefetch={false} href="/docs/" className="bp-link bp-focus">Documentation →</Link>
               <a href={`${GITHUB}/blob/main/CHANGELOG.md`} className="bp-link bp-focus" target="_blank" rel="noreferrer">Changelog →</a>
               <a href={`${GITHUB}/blob/main/THREAT_MODEL.md`} className="bp-link bp-focus" target="_blank" rel="noreferrer">Threat model →</a>
               <a href={`${GITHUB}/blob/main/CLAIMS.md`} className="bp-link bp-focus" target="_blank" rel="noreferrer">Claims ledger →</a>

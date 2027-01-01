@@ -213,7 +213,7 @@ export default function ChangelogPage() {
               <p className="bp-log__date">{entry.date}</p>
             </div>
             <div>
-              <p className="bp-body" style={{ maxWidth: '46rem' }}>
+              <p className="bp-body bp-log__summary">
                 {entry.summary}
               </p>
               <div className="rw-log__groups">
@@ -232,8 +232,8 @@ export default function ChangelogPage() {
           </article>
         ))}
 
-        <p style={{ marginTop: '3rem' }}>
-          <Link href="/docs/development/status/" className="bp-link bp-focus">
+        <p className="bp-log__more">
+          <Link prefetch={false} href="/docs/development/status/" className="bp-link bp-focus">
             What is tested, experimental, or unavailable in this release →
           </Link>
         </p>

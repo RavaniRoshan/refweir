@@ -9,14 +9,15 @@ export function SiteNav({ current }: SiteNavProps) {
   return (
     <header className="bp-nav">
       <div className="bp-wrap bp-nav__inner">
-        <Link href="/" className="bp-nav__brand bp-focus" aria-label="Refweir home">
+        <Link prefetch={false} href="/" className="bp-nav__brand bp-focus" aria-label="Refweir home">
           <span className="bp-nav__mark" aria-hidden="true">R</span>
           <span>refweir</span>
         </Link>
         <nav aria-label="Primary">
           <div className="bp-nav__links">
-            <Link href="/docs/" className="bp-nav__link bp-focus">Docs</Link>
+            <Link prefetch={false} href="/docs/" className="bp-nav__link bp-focus">Docs</Link>
             <Link
+              prefetch={false}
               href="/changelog/"
               className="bp-nav__link bp-focus"
               aria-current={current === 'changelog' ? 'page' : undefined}
@@ -31,7 +32,7 @@ export function SiteNav({ current }: SiteNavProps) {
             >
               GitHub
             </a>
-            <Link href="/#install" className="bp-nav__cta bp-focus">Install</Link>
+            <Link prefetch={false} href="/#install" className="bp-nav__cta bp-focus">Install</Link>
           </div>
         </nav>
       </div>
