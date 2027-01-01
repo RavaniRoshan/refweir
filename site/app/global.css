@@ -198,9 +198,8 @@
   --color-fd-success: var(--pass);
 }
 
-/* Light — the literal palette, unchanged, for a device that asks for it. */
-@media (prefers-color-scheme: light) {
-  :root {
+/* Light — only when the reader explicitly selects the light theme. */
+html.light {
     color-scheme: light;
 
     --canvas: oklab(96.89% -0.006 -0.01);
@@ -246,7 +245,6 @@
     --inverse-ink: var(--slab);
     --inverse-accent: var(--patina-bright);
     --shadow-panel: 0 24px 56px -24px oklch(0 0 0 / 0.18);
-  }
 }
 
 /* shadcn semantic variables — aliases onto the unified tokens so registry

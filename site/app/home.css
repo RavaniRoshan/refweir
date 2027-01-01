@@ -4,20 +4,21 @@
    No sans-serif, no gradients, no shadows, no photography. */
 
 .mp-page {
-  --mp-canvas: #fdfcfc;
-  --mp-ink: #201d1d;
-  --mp-ink-deep: #0f0000;
-  --mp-surface-soft: #f8f7f7;
-  --mp-surface-card: #f1eeee;
-  --mp-surface-dark: #201d1d;
-  --mp-surface-dark-elevated: #302c2c;
-  --mp-hairline: rgba(15, 0, 0, 0.12);
-  --mp-hairline-strong: #646262;
-  --mp-body: #424245;
-  --mp-mute: #646262;
-  --mp-stone: #6e6e73;
-  --mp-ash: #9a9898;
-  --mp-on-dark: #fdfcfc;
+  /* Dark by default: the two brand values swap roles on a near-black field. */
+  --mp-canvas: #201d1d;
+  --mp-ink: #fdfcfc;
+  --mp-ink-deep: #d8d4d4;
+  --mp-surface-soft: #282424;
+  --mp-surface-card: #302c2c;
+  --mp-surface-dark: #fdfcfc;
+  --mp-surface-dark-elevated: #f1eeee;
+  --mp-hairline: rgba(253, 252, 252, 0.14);
+  --mp-hairline-strong: #8c8989;
+  --mp-body: #c7c3c3;
+  --mp-mute: #a8a4a4;
+  --mp-stone: #8c8989;
+  --mp-ash: #6e6e73;
+  --mp-on-dark: #201d1d;
 
   background: var(--mp-canvas);
   color: var(--mp-ink);
@@ -29,10 +30,19 @@
   -webkit-font-smoothing: antialiased;
 }
 
+.mp-page,
 .mp-page *,
 .mp-page *::before,
 .mp-page *::after {
   font-family: inherit;
+  scrollbar-width: none;
+}
+
+.mp-page::-webkit-scrollbar,
+.mp-page *::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 .mp-wrap {
@@ -365,8 +375,9 @@
   border-radius: 4px;
   font-size: 16px;
   line-height: 1.5;
-  overflow-x: auto;
-  white-space: pre;
+  overflow: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .mp-tui__hints {
@@ -382,9 +393,10 @@
 /* ── Install tabs + snippet ────────────────────────────────────────────── */
 .mp-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 0;
   border-bottom: 1px solid var(--mp-hairline-strong);
-  overflow-x: auto;
+  overflow: visible;
 }
 
 .mp-tab {
@@ -429,8 +441,9 @@
   font-size: 16px;
   line-height: 1.5;
   color: var(--mp-ink);
-  overflow-x: auto;
-  white-space: pre;
+  overflow: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   min-width: 0;
   flex: 1;
 }
