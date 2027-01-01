@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { IconCheck, IconCopy } from '@/components/icons';
+
 
 type CopyState = 'idle' | 'copied' | 'failed';
 
@@ -47,34 +47,14 @@ export function CopyCommand({ command, label }: CopyCommandProps) {
   };
 
   return (
-    <div className="rw-copy" data-state={state}>
-      <code className="rw-copy__command">
-        <span className="rw-copy__prompt" aria-hidden="true">
-          $
-        </span>
-        <span ref={commandRef} className="rw-copy__text">
-          {command}
-        </span>
+    <div className="bp-cmd" data-state={state}>
+      <code className="bp-cmd__line">
+        <span ref={commandRef}>{command}</span>
       </code>
-      <button type="button" onClick={onCopy} aria-label={label} className="rw-copy__button">
-        {state === 'copied' ? (
-          <>
-            <IconCheck className="rw-copy__icon rw-copy__icon--done" />
-            <span>Copied</span>
-          </>
-        ) : state === 'failed' ? (
-          <>
-            <IconCopy className="rw-copy__icon" />
-            <span>Select</span>
-          </>
-        ) : (
-          <>
-            <IconCopy className="rw-copy__icon" />
-            <span>Copy</span>
-          </>
-        )}
+      <button type="button" onClick={onCopy} aria-label={label} className="bp-copy bp-focus">
+        {state === 'copied' ? 'Copied' : state === 'failed' ? 'Select' : 'Copy'}
       </button>
-      <p className="rw-copy__hint" role="status" aria-live="polite">
+      <p className="bp-terminal__note" role="status" aria-live="polite" style={{ border: 0, padding: 0 }}>
         {state === 'copied'
           ? 'Copied to clipboard.'
           : state === 'failed'

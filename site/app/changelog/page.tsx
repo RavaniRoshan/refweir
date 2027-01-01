@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import '../landing.css';
-import { IconArrowUpRight } from '@/components/icons';
-import { Reveal } from '@/components/marketing/reveal';
-import { SiteFooter } from '@/components/marketing/site-footer';
-import { SiteHeader } from '@/components/marketing/site-header';
+import '../home.css';
+import { SiteNav } from '@/components/home/site-nav';
+import { SiteFoot } from '@/components/home/site-foot';
 
 export const metadata: Metadata = {
   title: 'Changelog',
@@ -29,6 +27,47 @@ interface Entry {
 }
 
 const ENTRIES: Entry[] = [
+  {
+    version: '0.7.0',
+    date: '2026-12-30',
+    summary:
+      'Origin-inspired forge UI and a data-driven four-step onboarding flow built entirely from live server signals.',
+    id: 'v0-7-0',
+    groups: [
+      {
+        title: 'Added',
+        items: [
+          <>Origin-inspired UI grammar in Refweir&apos;s own tokens: codebase home, Code dropdown with CLI/HTTPS/SSH clone tabs, <code>T</code> code search, and Diff / Tour review with checkboxes synced to viewed files.</>,
+          <>Four-step onboarding: install/bootstrap, real API token creation, MCP config with injected token, and first capability-lease → clone → push → PR loop. Skipping leaves a resumable <b>Finish setup</b> chip.</>,
+          <>Third-party UI research reference in <a href={`${GITHUB}/blob/main/docs/origin-ui-reference.md`}>docs/origin-ui-reference.md</a> and onboarding design in <a href={`${GITHUB}/blob/main/docs/onboarding-design.md`}>docs/onboarding-design.md</a>.</>,
+        ],
+      },
+      {
+        title: 'Fixed',
+        items: [
+          <>Token creation API sends <code>scopes</code> as a string matching the server handler and returns the one-time raw token.</>,
+          <>Offline cluster-info fallback no longer reports a fake <code>publicUrl</code> that would auto-open onboarding against an unreachable instance.</>,
+        ],
+      },
+    ],
+  },
+  {
+    version: '0.6.0',
+    date: '2026-12-27',
+    summary:
+      'Production launch: relative data directory normalization, capability-lease ceilings, fail-closed revocation checks, MCP body cap, /metrics guard, and clean release assets.',
+    id: 'v0-6-0',
+    groups: [
+      {
+        title: 'Fixed',
+        items: [
+          <>Relative <code>REFWEIR_DATA_DIR</code> and bootstrap <code>--data-dir</code> resolve to absolute paths; URL defaults derive from <code>REFWEIR_LISTEN_ADDR</code>.</>,
+          <>1-hour capability-lease TTL ceiling, protected-ref blocking, strict repository resolution, and fail-closed revocation lookup.</>,
+          <><code>refweird --help</code>, <code>refweir version</code>, non-loopback TLS warning, 4 MiB MCP body cap, and loopback/authenticated <code>/metrics</code>.</>,
+        ],
+      },
+    ],
+  },
   {
     version: 'Unreleased — renamed to Refweir',
     date: 'in progress',
@@ -145,46 +184,41 @@ const ENTRIES: Entry[] = [
 
 export default function ChangelogPage() {
   return (
-    <div className="rw-page">
-      <noscript>
-        <style>{'[data-reveal]{opacity:1!important;transform:none!important}'}</style>
-      </noscript>
-
-      <a href="#main" className="rw-skip">
+    <div className="bp-page">
+      <a href="#main" className="bp-skip bp-focus">
         Skip to content
       </a>
 
-      <SiteHeader current="changelog" />
-      <Reveal />
+      <SiteNav current="changelog" />
 
-      <main id="main" className="rw-shell rw-log">
-        <div className="rw-log__intro">
-          <h1 className="rw-display">What shipped, and when.</h1>
-          <p className="rw-lead">
+      <main id="main" className="bp-wrap bp-log">
+        <div className="bp-log__intro">
+          <span className="bp-index">Release history</span>
+          <h1 className="bp-h2">What shipped, and when.</h1>
+          <p className="bp-lead">
             Released work only. Unfinished capabilities are listed as frozen or absent rather than
             described as available, and the full history stays in the repository.
           </p>
           <p>
-            <a href={`${GITHUB}/blob/main/CHANGELOG.md`} className="rw-link">
-              Read CHANGELOG.md
-              <IconArrowUpRight className="rw-pill__arrow" />
+            <a href={`${GITHUB}/blob/main/CHANGELOG.md`} className="bp-link bp-focus">
+              Read CHANGELOG.md →
             </a>
           </p>
         </div>
 
         {ENTRIES.map((entry) => (
-          <article className="rw-log__entry" key={entry.id} id={entry.id}>
-            <div className="rw-log__when">
-              <h2 className="rw-log__version">{entry.version}</h2>
-              <p className="rw-log__date">{entry.date}</p>
+          <article className="bp-log__entry" key={entry.id} id={entry.id}>
+            <div>
+              <h2 className="bp-log__version">{entry.version}</h2>
+              <p className="bp-log__date">{entry.date}</p>
             </div>
             <div>
-              <p className="rw-body" style={{ marginBottom: '1.75rem', maxWidth: '46rem' }}>
+              <p className="bp-body" style={{ maxWidth: '46rem' }}>
                 {entry.summary}
               </p>
               <div className="rw-log__groups">
                 {entry.groups.map((group) => (
-                  <div className="rw-log__group" key={group.title}>
+                  <div className="bp-log__group" key={group.title}>
                     <h3>{group.title}</h3>
                     <ul>
                       {group.items.map((item, index) => (
@@ -199,13 +233,13 @@ export default function ChangelogPage() {
         ))}
 
         <p style={{ marginTop: '3rem' }}>
-          <Link href="/docs/development/status/" className="rw-link">
-            What is tested, experimental, or unavailable in this release
+          <Link href="/docs/development/status/" className="bp-link bp-focus">
+            What is tested, experimental, or unavailable in this release →
           </Link>
         </p>
       </main>
 
-      <SiteFooter />
+      <SiteFoot />
     </div>
   );
 }

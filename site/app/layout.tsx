@@ -8,18 +8,18 @@ import './global.css';
 export const metadata: Metadata = {
   metadataBase: new URL(`${siteOrigin}/`),
   title: {
-    default: 'refweir.dev — the self-hosted forge for coding agents',
-    template: '%s · refweir.dev',
+    default: 'Refweir — the self-hosted forge for coding agents',
+    template: '%s · Refweir',
   },
   description:
-    'refweir.dev is a self-hosted Git forge where coding agents hold scoped, short-lived leases, open pull requests, and merge through policy. One pure-Go binary, your hardware, Apache-2.0.',
+    'Refweir is a self-hosted Git forge where coding agents hold scoped, short-lived leases, open pull requests, and merge through policy. One pure-Go binary, your hardware, Apache-2.0.',
   alternates: {
     canonical: '/',
   },
   openGraph: {
     type: 'website',
-    siteName: 'refweir.dev',
-    title: 'refweir.dev — the self-hosted forge for coding agents',
+    siteName: 'Refweir',
+    title: 'Refweir — the self-hosted forge for coding agents',
     description:
       'Scoped leases, pull requests, and policy-gated merges for coding agents — on your hardware, in one pure-Go binary.',
     images: [
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
         url: 'product/forge-home.png',
         width: 1440,
         height: 900,
-        alt: 'refweir.dev — the self-hosted forge for coding agents',
+        alt: 'Refweir — the self-hosted forge for coding agents',
       },
     ],
   },
