@@ -363,6 +363,8 @@
 }
 
 .bp-cmd__line {
+  flex: 1;
+  min-width: 0;
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.8125rem;
   line-height: 1.7;
